@@ -344,7 +344,7 @@ export default function ProfilePage() {
       <AuthPanel
         fullPage
         initialView="login"
-        onSuccess={loadSession}
+        onSuccess={() => loadSession(true)}
         onSkip={() => router.push("/")}
       />
     );

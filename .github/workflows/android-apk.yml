@@ -43,6 +43,18 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Set Aven Logo as Android App Icon
+        run: |
+          for pair in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+            density="${pair%%:*}"
+            size="${pair##*:}"
+            dir="android/app/src/main/res/mipmap-${density}"
+            mkdir -p "$dir"
+            convert public/images/aven-logo.jpg -resize "${size}x${size}^" -gravity center -extent "${size}x${size}" "$dir/ic_launcher.png"
+            cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
+            cp "$dir/ic_launcher.png" "$dir/ic_launcher_foreground.png"
+          done
+
       - name: Build Debug APK
         run: |
           cd android
