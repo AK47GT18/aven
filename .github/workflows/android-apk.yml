@@ -45,15 +45,22 @@ jobs:
 
       - name: Set Aven Logo as Android App Icon
         run: |
-          for pair in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
-            density="${pair%%:*}"
-            size="${pair##*:}"
-            dir="android/app/src/main/res/mipmap-${density}"
-            mkdir -p "$dir"
-            convert public/images/aven-logo.jpg -resize "${size}x${size}^" -gravity center -extent "${size}x${size}" "$dir/ic_launcher.png"
-            cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
-            cp "$dir/ic_launcher.png" "$dir/ic_launcher_foreground.png"
-          done
+          python3 -m pip install --quiet pillow
+          python3 -c '
+          from PIL import Image
+          import os
+          img = Image.open("public/images/aven-logo.jpg").convert("RGBA")
+          w, h = img.size
+          s = min(w, h)
+          img = img.crop(((w - s) // 2, (h - s) // 2, (w + s) // 2, (h + s) // 2))
+          for density, size in [("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)]:
+              d = f"android/app/src/main/res/mipmap-{density}"
+              os.makedirs(d, exist_ok=True)
+              resized = img.resize((size, size), Image.Resampling.LANCZOS)
+              resized.save(f"{d}/ic_launcher.png")
+              resized.save(f"{d}/ic_launcher_round.png")
+              resized.save(f"{d}/ic_launcher_foreground.png")
+          '
 
       - name: Build Debug APK
         run: |
