@@ -10,6 +10,7 @@ import {
 } from "react-icons/lu";
 import { AppShell } from "@/components/AppShell";
 import { SkeletonCard } from "@/components/OpportunityCards";
+import { fetchWithCache, getCached } from "@/lib/client-cache";
 
 interface ContentItem {
   slug: string;
@@ -30,8 +31,18 @@ function ResourceDetailContent({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`/api/content/${slug}`)
-      .then((r) => (r.ok ? r.json() : null))
+    const cacheKey = `resources:detail:${slug}`;
+    const cached = getCached<ContentItem>(cacheKey);
+    if (cached) {
+      setItem(cached);
+      setLoading(false);
+      return;
+    }
+    fetchWithCache(
+      cacheKey,
+      () => fetch(`/api/content/${slug}`).then((r) => (r.ok ? r.json() : null)),
+      300_000
+    )
       .then(setItem)
       .finally(() => setLoading(false));
   }, [slug]);

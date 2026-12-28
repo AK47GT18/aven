@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     }),
     prisma.user.findUnique({
       where: { id: authResult.user.id },
-      select: { image: true },
+      select: { image: true, emailVerified: true },
     }),
   ]);
 
@@ -30,6 +30,7 @@ export async function GET(request: Request) {
       id: authResult.user.id,
       name: authResult.user.name,
       email: authResult.user.email,
+      emailVerified: Boolean(dbUser?.emailVerified),
       image: dbUser?.image ?? null,
       role: (authResult.user as { role?: string }).role ?? "user",
     },
@@ -39,6 +40,7 @@ export async function GET(request: Request) {
       district: null,
       experienceYears: 0,
       programme: null,
+      extraQualifications: [],
       licence: null,
       licenceLevel: null,
       skills: [],

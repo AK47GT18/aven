@@ -17,7 +17,7 @@ import {
   ScholarshipItem,
   SkeletonCard,
 } from "@/components/OpportunityCards";
-import { fetchWithCache, invalidateCache } from "@/lib/client-cache";
+import { fetchWithCache, getCached, invalidateCache } from "@/lib/client-cache";
 
 const HOME_CATEGORIES = [
   { label: "All", field: "" },
@@ -52,10 +52,31 @@ export default function HomePage() {
       if (selectedField) qs.set("field", selectedField);
       if (closingOnly) qs.set("closingSoon", "true");
       const qsStr = qs.toString();
+      const jobsCacheKey = `home:jobs:${qsStr}`;
+      const cachedJobs = getCached<{
+        items?: JobSummary[];
+        pagination?: { total?: number };
+      }>(jobsCacheKey);
+      const cachedSch = getCached<{
+        items?: ScholarshipItem[];
+        pagination?: { total?: number };
+      }>("home:scholarships");
+
+      if (cachedJobs && cachedSch) {
+        setJobs(cachedJobs.items ?? []);
+        setTotalJobs(
+          cachedJobs.pagination?.total ?? (cachedJobs.items ?? []).length
+        );
+        setScholarships(cachedSch.items ?? []);
+        setTotalScholarships(
+          cachedSch.pagination?.total ?? (cachedSch.items ?? []).length
+        );
+        setLoading(false);
+      }
 
       const [jobsRes, schRes, matchRes, savedRes] = await Promise.all([
         fetchWithCache(
-          `home:jobs:${qsStr}`,
+          jobsCacheKey,
           () => fetch(`/api/jobs?${qsStr}`).then((r) => r.json()),
           120_000
         ),

@@ -23,12 +23,21 @@ export async function GET(request: Request) {
     where: { userId: authResult.user.id },
   });
 
+  const extraQuals = Array.isArray(profile?.extraQualifications)
+    ? (profile.extraQualifications as Array<{
+        level?: string;
+        programme?: string | null;
+        field?: string | null;
+      }>)
+    : [];
+
   if (
     !profile ||
     (!profile.level &&
       !profile.field &&
       !profile.district &&
       !profile.licence &&
+      extraQuals.length === 0 &&
       (!profile.skills || profile.skills.length === 0))
   ) {
     return NextResponse.json({
@@ -39,11 +48,23 @@ export async function GET(request: Request) {
     });
   }
 
-  const [levelRows, fieldRow, jobs, scholarships] = await Promise.all([
+  const extraFieldNames = extraQuals
+    .map((q) => q.field?.trim())
+    .filter((f): f is string => Boolean(f));
+  const allUserFields = Array.from(
+    new Set([
+      ...(profile.field ? [profile.field] : []),
+      ...extraFieldNames,
+    ])
+  );
+
+  const [levelRows, fieldRows, jobs, scholarships] = await Promise.all([
     prisma.qualificationLevel.findMany({ orderBy: { rank: "asc" } }),
-    profile.field
-      ? prisma.careerField.findUnique({ where: { name: profile.field } })
-      : Promise.resolve(null),
+    allUserFields.length > 0
+      ? prisma.careerField.findMany({
+          where: { name: { in: allUserFields } },
+        })
+      : Promise.resolve([]),
     prisma.job.findMany({
       where: { status: "approved" },
       orderBy: [{ deadline: "asc" }, { createdAt: "desc" }],
@@ -57,11 +78,22 @@ export async function GET(request: Request) {
   ]);
 
   const rankMap = new Map(levelRows.map((l) => [l.name, l.rank]));
-  const userRank = profile.level ? (rankMap.get(profile.level) ?? 0) : 0;
-  const relatedFieldNames = new Set(fieldRow?.relatedFields ?? []);
+  const allRanks = [
+    ...(profile.level ? [rankMap.get(profile.level) ?? 0] : []),
+    ...extraQuals.map((q) => (q.level ? (rankMap.get(q.level) ?? 0) : 0)),
+  ];
+  const userRank = allRanks.length > 0 ? Math.max(...allRanks) : 0;
+  const relatedFieldNames = new Set(
+    fieldRows.flatMap((fr) => fr.relatedFields ?? [])
+  );
 
   const userKeywords = [
     ...(profile.skills ?? []),
+    ...(profile.programme ? [profile.programme] : []),
+    ...extraQuals.flatMap((q) => [
+      ...(q.programme ? [q.programme] : []),
+      ...(q.field ? [q.field] : []),
+    ]),
     ...(profile.licence ? [profile.licence] : []),
     ...(profile.licenceLevel ? [profile.licenceLevel] : []),
   ]
@@ -86,7 +118,7 @@ export async function GET(request: Request) {
   for (const job of jobs) {
     const jobRank = job.level ? (rankMap.get(job.level) ?? 0) : 0;
     const levelOk =
-      !profile.level || !job.level || jobRank <= userRank;
+      userRank === 0 || !job.level || jobRank <= userRank;
     const expOk =
       job.experienceYears == null ||
       job.experienceYears <= profile.experienceYears;
@@ -94,9 +126,11 @@ export async function GET(request: Request) {
     if (!levelOk || !expOk) continue;
 
     const exactField =
-      !profile.field ||
+      allUserFields.length === 0 ||
       !job.field ||
-      job.field.toLowerCase() === profile.field.toLowerCase();
+      allUserFields.some(
+        (uf) => uf.toLowerCase() === job.field!.toLowerCase()
+      );
 
     const districtOk =
       !profile.district ||

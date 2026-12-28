@@ -97,6 +97,16 @@ export const profileInputSchema = z.object({
   district: z.string().trim().max(100).optional().nullable(),
   experienceYears: z.coerce.number().int().min(0).max(50).default(0),
   programme: z.string().trim().max(200).optional().nullable(),
+  extraQualifications: z
+    .array(
+      z.object({
+        level: z.string().trim().min(1).max(80),
+        programme: z.string().trim().max(200).optional().nullable(),
+        field: z.string().trim().max(150).optional().nullable(),
+      })
+    )
+    .max(10)
+    .optional(),
   licence: z.string().trim().max(100).optional().nullable(),
   licenceLevel: z.string().trim().max(80).optional().nullable(),
   skills: z.array(z.string().trim().min(1).max(60)).max(25).optional(),

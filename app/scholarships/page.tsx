@@ -13,7 +13,7 @@ import {
   ScholarshipItem,
   SkeletonCard,
 } from "@/components/OpportunityCards";
-import { fetchWithCache, invalidateCache } from "@/lib/client-cache";
+import { fetchWithCache, getCached, invalidateCache } from "@/lib/client-cache";
 
 const LEVELS = ["Diploma", "Bachelors", "Masters", "PhD"];
 
@@ -52,19 +52,32 @@ export default function ScholarshipsPage() {
 
   const loadScholarships = useCallback(
     async (targetPage = 1, append = false) => {
+      const qs = new URLSearchParams();
+      if (query.trim()) qs.set("q", query.trim());
+      if (level) qs.set("level", level);
+      if (closingSoon) qs.set("closingSoon", "true");
+      qs.set("page", String(targetPage));
+      qs.set("limit", "20");
+
+      const qsStr = qs.toString();
+      const cacheKey = `scholarships:list:${qsStr}`;
+      const cached = getCached<{
+        items?: ScholarshipItem[];
+        pagination?: { page?: number; totalPages?: number };
+      }>(cacheKey);
+      if (cached && !append) {
+        setPage(cached.pagination?.page ?? 1);
+        setTotalPages(cached.pagination?.totalPages ?? 1);
+        setItems(cached.items ?? []);
+        setLoading(false);
+        return;
+      }
+
       if (append) setLoadingMore(true);
       else setLoading(true);
       try {
-        const qs = new URLSearchParams();
-        if (query.trim()) qs.set("q", query.trim());
-        if (level) qs.set("level", level);
-        if (closingSoon) qs.set("closingSoon", "true");
-        qs.set("page", String(targetPage));
-        qs.set("limit", "20");
-
-        const qsStr = qs.toString();
         const data = await fetchWithCache(
-          `scholarships:list:${qsStr}`,
+          cacheKey,
           () => fetch(`/api/scholarships?${qsStr}`).then((r) => r.json()),
           120_000
         );

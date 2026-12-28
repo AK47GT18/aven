@@ -10,7 +10,7 @@ import {
 } from "react-icons/hi2";
 import { AppShell } from "@/components/AppShell";
 import { JobCard, JobSummary, SkeletonCard } from "@/components/OpportunityCards";
-import { fetchWithCache, invalidateCache } from "@/lib/client-cache";
+import { fetchWithCache, getCached, invalidateCache } from "@/lib/client-cache";
 
 const LEVELS = ["JCE", "MSCE", "Certificate", "Diploma", "Bachelors", "Masters", "PhD"];
 const CATEGORIES = [
@@ -45,6 +45,8 @@ export default function JobsPage() {
   const [savedIds, setSavedIds] = useState<Record<string, string>>({});
   const [signedIn, setSignedIn] = useState(false);
 
+  const [profileDefaultApplied, setProfileDefaultApplied] = useState(false);
+
   const activeFilterCount =
     (level ? 1 : 0) +
     (category ? 1 : 0) +
@@ -73,22 +75,36 @@ export default function JobsPage() {
 
   const loadJobs = useCallback(
     async (targetPage = 1, append = false) => {
+      const qs = new URLSearchParams();
+      if (query.trim()) qs.set("q", query.trim());
+      if (level) qs.set("level", level);
+      if (category) qs.set("field", category);
+      if (district) qs.set("district", district);
+      qs.set("window", dateWindow);
+      if (closingSoon) qs.set("closingSoon", "true");
+      qs.set("page", String(targetPage));
+      qs.set("limit", "20");
+
+      const qsStr = qs.toString();
+      const cacheKey = `jobs:list:${qsStr}`;
+      const cached = getCached<{
+        items?: JobSummary[];
+        pagination?: { page?: number; totalPages?: number };
+      }>(cacheKey);
+
+      if (cached && !append) {
+        setPage(cached.pagination?.page ?? 1);
+        setTotalPages(cached.pagination?.totalPages ?? 1);
+        setJobs(cached.items ?? []);
+        setLoading(false);
+        return;
+      }
+
       if (append) setLoadingMore(true);
       else setLoading(true);
       try {
-        const qs = new URLSearchParams();
-        if (query.trim()) qs.set("q", query.trim());
-        if (level) qs.set("level", level);
-        if (category) qs.set("field", category);
-        if (district) qs.set("district", district);
-        qs.set("window", dateWindow);
-        if (closingSoon) qs.set("closingSoon", "true");
-        qs.set("page", String(targetPage));
-        qs.set("limit", "20");
-
-        const qsStr = qs.toString();
         const data = await fetchWithCache(
-          `jobs:list:${qsStr}`,
+          cacheKey,
           () => fetch(`/api/jobs?${qsStr}`).then((r) => r.json()),
           120_000
         );
@@ -112,7 +128,24 @@ export default function JobsPage() {
     if (q) setQuery(q);
     if (f) setCategory(f);
     loadSaved();
-  }, [loadSaved]);
+
+    if (!q && !f && !profileDefaultApplied) {
+      fetchWithCache(
+        "shell:profile",
+        () =>
+          fetch("/api/profile", { credentials: "include" })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
+        180_000
+      ).then((prof) => {
+        setProfileDefaultApplied(true);
+        const userField = prof?.profile?.field;
+        if (userField && userField !== "General") {
+          setCategory(userField);
+        }
+      });
+    }
+  }, [loadSaved, profileDefaultApplied]);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -192,8 +225,8 @@ export default function JobsPage() {
     <AppShell title="Jobs" subtitle="Search by title, qualification or district">
       <div className="space-y-4">
         {/* White Search Bar + Filter Popup Button */}
-        <div className="flex items-center gap-2.5">
-          <div className="flex-1 flex items-center gap-2.5 rounded-2xl bg-white border border-[#E2E8F0] px-3.5 py-2.5 shadow-2xs focus-within:border-[#16A34A] transition-colors">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="flex-1 min-w-0 flex items-center gap-2.5 rounded-2xl bg-white border border-[#E2E8F0] px-3.5 py-2.5 shadow-2xs focus-within:border-[#16A34A] transition-colors">
             <Search className="w-4 h-4 text-[#64748B] shrink-0" />
             <input
               type="text"
@@ -235,7 +268,7 @@ export default function JobsPage() {
 
             {/* Small Anchored Popover Menu */}
             {filterOpen && (
-              <div className="absolute right-0 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-white border border-[#E2E8F0] shadow-xl p-4 space-y-3.5 z-40">
+              <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] sm:w-80 rounded-2xl bg-white border border-[#E2E8F0] shadow-xl p-4 space-y-3.5 z-40">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-xs font-bold uppercase tracking-wider text-[#0F172A]">
                     Filter Jobs

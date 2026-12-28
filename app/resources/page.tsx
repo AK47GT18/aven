@@ -9,6 +9,7 @@ import {
 } from "react-icons/lu";
 import { AppShell } from "@/components/AppShell";
 import { SkeletonCard } from "@/components/OpportunityCards";
+import { fetchWithCache, getCached } from "@/lib/client-cache";
 
 interface ContentItem {
   id: string;
@@ -38,29 +39,50 @@ export default function ResourcesPage() {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    const qs = new URLSearchParams();
+    if (type) qs.set("type", type);
+    if (query.trim()) qs.set("q", query.trim());
+    const qsStr = qs.toString();
+    const cacheKey = `resources:list:${qsStr}`;
+
+    const cached = getCached<{ items?: ContentItem[] }>(cacheKey);
+    if (cached) {
+      setItems(cached.items ?? []);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
-      const qs = new URLSearchParams();
-      if (type) qs.set("type", type);
-      if (query.trim()) qs.set("q", query.trim());
-      const res = await fetch(`/api/content?${qs.toString()}`);
-      const data = await res.json();
+      const data = await fetchWithCache(
+        cacheKey,
+        () => fetch(`/api/content?${qsStr}`).then((r) => r.json()),
+        180_000
+      );
       setItems(data.items ?? []);
       if (!type && !query.trim()) {
         localStorage.setItem(CACHE_KEY, JSON.stringify(data.items ?? []));
       }
     } catch {
-      const cached = localStorage.getItem(CACHE_KEY);
-      if (cached) setItems(JSON.parse(cached));
+      const fallback = localStorage.getItem(CACHE_KEY);
+      if (fallback) setItems(JSON.parse(fallback));
     } finally {
       setLoading(false);
     }
   }, [type, query]);
 
   useEffect(() => {
-    const t = setTimeout(load, 200);
+    const qs = new URLSearchParams();
+    if (type) qs.set("type", type);
+    if (query.trim()) qs.set("q", query.trim());
+    const cacheKey = `resources:list:${qs.toString()}`;
+    if (getCached(cacheKey)) {
+      load();
+      return;
+    }
+    const t = setTimeout(load, 160);
     return () => clearTimeout(t);
-  }, [load]);
+  }, [load, type, query]);
 
   return (
     <AppShell

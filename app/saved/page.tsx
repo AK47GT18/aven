@@ -8,6 +8,7 @@ import {
 } from "react-icons/lu";
 import { AppShell } from "@/components/AppShell";
 import { formatDate, SkeletonCard } from "@/components/OpportunityCards";
+import { fetchWithCache, getCached, invalidateCache } from "@/lib/client-cache";
 
 type TrackerStatus = "saved" | "applied" | "interview";
 
@@ -40,6 +41,14 @@ export default function SavedPage() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
 
   const load = useCallback(async () => {
+    const cached = getCached<{ items?: SavedRecord[] }>("saved:list");
+    if (cached) {
+      setSignedIn(true);
+      setItems(cached.items ?? []);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await fetch("/api/saved", { credentials: "include" });
@@ -51,11 +60,12 @@ export default function SavedPage() {
       const data = await res.json();
       setItems(data.items ?? []);
       localStorage.setItem(CACHE_KEY, JSON.stringify(data.items ?? []));
+      await fetchWithCache("saved:list", async () => data, 120_000);
     } catch {
-      const cached = localStorage.getItem(CACHE_KEY);
-      if (cached) {
+      const fallback = localStorage.getItem(CACHE_KEY);
+      if (fallback) {
         setSignedIn(true);
-        setItems(JSON.parse(cached));
+        setItems(JSON.parse(fallback));
       }
     } finally {
       setLoading(false);
@@ -80,6 +90,8 @@ export default function SavedPage() {
 
   async function removeSaved(id: string) {
     setItems((prev) => prev.filter((x) => x.id !== id));
+    invalidateCache("saved:list");
+    invalidateCache("notifications:saved");
     await fetch(`/api/saved/${id}`, { method: "DELETE", credentials: "include" });
   }
 

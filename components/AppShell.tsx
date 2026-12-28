@@ -14,7 +14,7 @@ import {
   HiOutlineUser as UserIcon,
   HiOutlineXMark as XIcon,
 } from "react-icons/hi2";
-import { fetchWithCache } from "@/lib/client-cache";
+import { fetchWithCache, getCached } from "@/lib/client-cache";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: HomeIcon },
@@ -81,7 +81,7 @@ function AppShellInner({
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadHeaderMeta = useCallback(async () => {
-    const [profData, savedData, jobsData] = await Promise.all([
+    const [profData, savedData] = await Promise.all([
       fetchWithCache(
         "shell:profile",
         () =>
@@ -98,15 +98,20 @@ function AppShellInner({
             .catch(() => ({ items: [] })),
         90_000
       ),
-      fetchWithCache(
-        "notifications:newjobs",
-        () =>
-          fetch("/api/jobs?limit=5")
-            .then((r) => (r.ok ? r.json() : { items: [] }))
-            .catch(() => ({ items: [] })),
-        90_000
-      ),
     ]);
+
+    const userField = profData?.profile?.field || "";
+    const jobsUrl = userField
+      ? `/api/jobs?limit=5&field=${encodeURIComponent(userField)}`
+      : "/api/jobs?limit=5";
+    const jobsData = await fetchWithCache(
+      `notifications:newjobs:${userField || "all"}`,
+      () =>
+        fetch(jobsUrl)
+          .then((r) => (r.ok ? r.json() : { items: [] }))
+          .catch(() => ({ items: [] })),
+      90_000
+    );
 
     if (profData?.user?.name) {
       setUserName(profData.user.name.split(" ")[0]);
@@ -272,7 +277,7 @@ function AppShellInner({
   const notifCount = notifData.closingSaved.length + notifData.latestJobs.length;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen w-full overflow-x-hidden flex flex-col bg-[#F8FAFC] text-[#0F172A]">
       {/* Mobile-First Header + Expandable Top Search & Notification Popover */}
       <header
         ref={headerRef}
@@ -570,7 +575,7 @@ function AppShellInner({
       </header>
 
       {/* Main Content with bottom clearance for mobile nav */}
-      <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 pt-4 pb-24 md:pb-12">
+      <main className="flex-1 mx-auto w-full max-w-5xl min-w-0 px-4 sm:px-6 pt-4 pb-24 md:pb-12">
         {children}
       </main>
 

@@ -12,7 +12,7 @@ import {
 } from "react-icons/hi2";
 import { AppShell } from "@/components/AppShell";
 import { formatDate, SkeletonCard } from "@/components/OpportunityCards";
-import { fetchWithCache } from "@/lib/client-cache";
+import { fetchWithCache, getCached } from "@/lib/client-cache";
 
 interface ClosingSavedItem {
   id: string;
@@ -44,6 +44,19 @@ export default function NotificationsPage() {
   const loadNotifications = useCallback(async () => {
     setLoading(true);
     try {
+      const prof = await fetchWithCache(
+        "shell:profile",
+        () =>
+          fetch("/api/profile", { credentials: "include" })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
+        180_000
+      );
+      const userField = prof?.profile?.field || "";
+      const jobsUrl = userField
+        ? `/api/jobs?limit=8&field=${encodeURIComponent(userField)}`
+        : "/api/jobs?limit=8";
+
       const [savedRes, jobsRes] = await Promise.all([
         fetchWithCache(
           "notifications:saved",
@@ -54,10 +67,10 @@ export default function NotificationsPage() {
           90_000
         ),
         fetchWithCache(
-          "notifications:newjobs",
+          `notifications:newjobs:${userField || "all"}`,
           () =>
-            fetch("/api/jobs?limit=8")
-              .then((r) => (r.json()))
+            fetch(jobsUrl)
+              .then((r) => r.json())
               .catch(() => ({ items: [] })),
           90_000
         ),

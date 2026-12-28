@@ -10,8 +10,10 @@ import {
   HiOutlineBriefcase as Briefcase,
   HiOutlineCamera as Camera,
   HiOutlineCheckCircle as CheckCircle,
+  HiOutlineChevronDown as ChevronDown,
   HiOutlineChevronRight as ChevronRight,
   HiOutlineAcademicCap as GraduationCap,
+  HiOutlineInformationCircle as InfoCircle,
   HiOutlineKey as Key,
   HiOutlineLockClosed as LockClosed,
   HiOutlineArrowRightStartOnRectangle as LogOut,
@@ -26,12 +28,19 @@ import { AuthPanel } from "@/components/AuthPanel";
 import Loader5 from "@/components/ui/loader-5";
 import { invalidateCache } from "@/lib/client-cache";
 
+interface ExtraQualification {
+  level: string;
+  programme?: string | null;
+  field?: string | null;
+}
+
 interface UserProfile {
   level: string | null;
   field: string | null;
   district: string | null;
   experienceYears: number;
   programme: string | null;
+  extraQualifications?: ExtraQualification[];
   licence: string | null;
   licenceLevel: string | null;
   skills: string[];
@@ -45,16 +54,21 @@ export default function ProfilePage() {
     id: string;
     name: string;
     email: string;
+    emailVerified?: boolean;
     image?: string | null;
     role: string;
   } | null>(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const [pushPerm, setPushPerm] = useState<
+    "granted" | "denied" | "default" | "unsupported"
+  >("default");
   const [profile, setProfile] = useState<UserProfile>({
     level: null,
     field: null,
     district: null,
     experienceYears: 0,
     programme: null,
+    extraQualifications: [],
     licence: null,
     licenceLevel: null,
     skills: [],
@@ -67,6 +81,11 @@ export default function ProfilePage() {
     districts: string[];
   } | null>(null);
 
+  const [otpModalOpen, setOtpModalOpen] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSending, setOtpSending] = useState(false);
+  const [otpVerifying, setOtpVerifying] = useState(false);
+  const [otpError, setOtpError] = useState("");
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -85,6 +104,13 @@ export default function ProfilePage() {
   const [pwSaving, setPwSaving] = useState(false);
   const [pwError, setPwError] = useState("");
   const [newSkill, setNewSkill] = useState("");
+  const [qualOpen, setQualOpen] = useState(false);
+  const [howItWorksOpen, setHowItWorksOpen] = useState(false);
+  const [newExtraQual, setNewExtraQual] = useState<ExtraQualification>({
+    level: "",
+    programme: "",
+    field: "",
+  });
 
   const loadSession = useCallback(async () => {
     setLoading(true);
@@ -108,7 +134,17 @@ export default function ProfilePage() {
 
   useEffect(() => {
     loadSession();
+    if (typeof window !== "undefined") {
+      if (!("Notification" in window)) setPushPerm("unsupported");
+      else setPushPerm(Notification.permission);
+    }
   }, [loadSession]);
+
+  useEffect(() => {
+    if (!statusBanner) return;
+    const t = setTimeout(() => setStatusBanner(null), 5000);
+    return () => clearTimeout(t);
+  }, [statusBanner]);
 
   async function savePreferences(nextProfile?: UserProfile) {
     setSaving(true);
@@ -401,44 +437,124 @@ export default function ProfilePage() {
 
             <button
               type="button"
-              onClick={() =>
-                savePreferences({
+              onClick={async () => {
+                if (typeof window !== "undefined" && "Notification" in window && Notification.permission !== "granted") {
+                  const perm = await Notification.requestPermission();
+                  setPushPerm(perm);
+                  if (perm !== "granted") {
+                    setStatusBanner({
+                      tone: "error",
+                      text: "Please allow notifications in your browser settings.",
+                    });
+                    return;
+                  }
+                }
+                await savePreferences({
                   ...profile,
                   notificationsEnabled: !profile.notificationsEnabled,
-                })
-              }
+                });
+              }}
               className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 text-left hover:border-[#16A34A] transition"
             >
               <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--foreground-muted)]">
-                <span>Job Alerts</span>
-                <Bell className="w-4 h-4 text-[#16A34A]" />
+                <span>Push Alerts</span>
+                <Bell
+                  className={`w-4 h-4 ${
+                    profile.notificationsEnabled && pushPerm === "granted"
+                      ? "text-[#16A34A]"
+                      : "text-[#94A3B8]"
+                  }`}
+                />
               </div>
-              <div className="mt-2 font-display text-sm font-bold text-[var(--foreground)]">
-                {profile.notificationsEnabled ? "Enabled" : "Paused"}
+              <div
+                className={`mt-2 font-display text-sm font-bold ${
+                  profile.notificationsEnabled && pushPerm === "granted"
+                    ? "text-[#16A34A]"
+                    : "text-[#64748B]"
+                }`}
+              >
+                {profile.notificationsEnabled && pushPerm === "granted"
+                  ? "Active"
+                  : pushPerm === "denied"
+                    ? "Blocked"
+                    : "Off"}
               </div>
             </button>
           </div>
 
-          {/* Qualifications, Licence & Skills Section */}
+          {/* Collapsible Qualifications, Experience, Licence & Skills Section */}
           <section className="rounded-2xl bg-white border border-[#E2E8F0] p-5 sm:p-6 space-y-4 shadow-2xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="font-display text-sm sm:text-base font-bold text-[#0F172A]">
-                  Qualifications, Licence &amp; Skills
-                </h3>
-                <p className="text-xs text-[#64748B]">
-                  Used to match you with relevant Malawi jobs &amp; scholarships
-                </p>
-              </div>
               <button
                 type="button"
-                disabled={saving}
-                onClick={() => savePreferences()}
-                className="rounded-full bg-[#16A34A] text-white px-4 py-1.5 text-xs font-bold hover:bg-[#15803D] disabled:opacity-60 transition"
+                onClick={() => setQualOpen((v) => !v)}
+                className="flex-1 text-left flex items-center justify-between gap-2"
               >
-                {saving ? "Saving..." : "Save Changes"}
+                <div>
+                  <h3 className="font-display text-sm sm:text-base font-bold text-[#0F172A]">
+                    Qualifications, Experience &amp; Skills
+                  </h3>
+                  <p className="text-xs text-[#64748B]">
+                    {profile.level || "Any level"} ·{" "}
+                    {profile.field || "General"} ·{" "}
+                    {profile.experienceYears} yr(s) exp
+                    {(profile.skills ?? []).length > 0
+                      ? ` · ${(profile.skills ?? []).length} skill(s)`
+                      : ""}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#F1F5F9] px-3 py-1 text-[11px] font-semibold text-[#334155] shrink-0">
+                  {qualOpen ? "Collapse" : "Edit"}
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${
+                      qualOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </span>
               </button>
             </div>
+
+            {/* How Matching Works Explainer */}
+            <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5">
+              <button
+                type="button"
+                onClick={() => setHowItWorksOpen((v) => !v)}
+                className="w-full flex items-center justify-between gap-2 text-xs font-semibold text-[#15803D]"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <InfoCircle className="w-4 h-4 shrink-0" />
+                  How job &amp; scholarship matching works
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform ${
+                    howItWorksOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {howItWorksOpen && (
+                <ul className="mt-2.5 space-y-1.5 text-[11px] text-[#475569] leading-relaxed border-t border-[#E2E8F0] pt-2.5">
+                  <li>
+                    <strong className="text-[#0F172A]">1. Qualification &amp; Field:</strong>{" "}
+                    We prioritize roles matching your level (e.g. MSCE, Diploma, Bachelors) and career field, followed by related fields.
+                  </li>
+                  <li>
+                    <strong className="text-[#0F172A]">2. Papers, Skills &amp; Licences:</strong>{" "}
+                    Keywords from your degree/programme, driving class, professional board, and skills are matched against job titles and requirements.
+                  </li>
+                  <li>
+                    <strong className="text-[#0F172A]">3. District &amp; Experience:</strong>{" "}
+                    Roles in your preferred district (plus Nationwide/Remote) and within your years of experience rank first.
+                  </li>
+                  <li>
+                    <strong className="text-[#0F172A]">4. Default Feed:</strong>{" "}
+                    Your Jobs tab and notifications filter to your selected Career Field automatically—choose &ldquo;General&rdquo; or clear the filter anytime to see all jobs.
+                  </li>
+                </ul>
+              )}
+            </div>
+
+            {qualOpen && (
+              <div className="space-y-4 pt-2 border-t border-[#F1F5F9]">
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div className="space-y-1">
@@ -518,11 +634,11 @@ export default function ProfilePage() {
 
               <div className="space-y-1">
                 <label className="text-[11px] font-semibold text-[#64748B]">
-                  Licence / Permit
+                  Professional or Driving Licence (optional)
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Class CE, NMCM, ACCA"
+                  placeholder="e.g. Driving Class CE, NMCM, ACCA"
                   value={profile.licence ?? ""}
                   onChange={(e) =>
                     setProfile({ ...profile, licence: e.target.value || null })
@@ -534,7 +650,7 @@ export default function ProfilePage() {
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
                   <label className="text-[11px] font-semibold text-[#64748B]">
-                    Licence Grade
+                    Class / Grade (optional)
                   </label>
                   <input
                     type="text"
@@ -567,6 +683,110 @@ export default function ProfilePage() {
                     className="w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#16A34A]"
                   />
                 </div>
+              </div>
+            </div>
+
+            {/* Additional Qualifications / Papers (e.g. extra MSCE, Diploma, Masters) */}
+            <div className="space-y-2 pt-2 border-t border-[#F1F5F9]">
+              <label className="block text-[11px] font-semibold text-[#64748B]">
+                Additional Papers / Qualifications (optional)
+              </label>
+
+              {(profile.extraQualifications ?? []).length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {(profile.extraQualifications ?? []).map((eq, idx) => (
+                    <span
+                      key={`${eq.level}-${eq.programme ?? ""}-${idx}`}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-1 text-xs font-semibold text-[#15803D]"
+                    >
+                      <span>
+                        {eq.level}
+                        {eq.programme ? ` · ${eq.programme}` : ""}
+                        {eq.field ? ` (${eq.field})` : ""}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Remove qualification"
+                        onClick={() =>
+                          setProfile({
+                            ...profile,
+                            extraQualifications: (
+                              profile.extraQualifications ?? []
+                            ).filter((_, i) => i !== idx),
+                          })
+                        }
+                        className="text-[#15803D] hover:text-red-600"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <select
+                  value={newExtraQual.level}
+                  onChange={(e) =>
+                    setNewExtraQual({ ...newExtraQual, level: e.target.value })
+                  }
+                  className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#16A34A]"
+                >
+                  <option value="">Add level (e.g. MSCE)</option>
+                  {(reference?.levels ?? []).map((l) => (
+                    <option key={l.name} value={l.name}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  placeholder="Paper / Degree title"
+                  value={newExtraQual.programme ?? ""}
+                  onChange={(e) =>
+                    setNewExtraQual({
+                      ...newExtraQual,
+                      programme: e.target.value,
+                    })
+                  }
+                  className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:border-[#16A34A]"
+                />
+                <select
+                  value={newExtraQual.field ?? ""}
+                  onChange={(e) =>
+                    setNewExtraQual({ ...newExtraQual, field: e.target.value })
+                  }
+                  className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#16A34A]"
+                >
+                  <option value="">Career field (optional)</option>
+                  {(reference?.fields ?? []).map((f) => (
+                    <option key={f.name} value={f.name}>
+                      {f.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!newExtraQual.level) return;
+                    const next: ExtraQualification = {
+                      level: newExtraQual.level,
+                      programme: newExtraQual.programme?.trim() || null,
+                      field: newExtraQual.field || null,
+                    };
+                    setProfile({
+                      ...profile,
+                      extraQualifications: [
+                        ...(profile.extraQualifications ?? []),
+                        next,
+                      ],
+                    });
+                    setNewExtraQual({ level: "", programme: "", field: "" });
+                  }}
+                  className="rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#16A34A] hover:border-[#16A34A] transition"
+                >
+                  + Add Paper
+                </button>
               </div>
             </div>
 
@@ -645,6 +865,19 @@ export default function ProfilePage() {
                 </button>
               </div>
             </div>
+
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => savePreferences()}
+                className="rounded-full bg-[#16A34A] text-white px-5 py-2 text-xs font-bold hover:bg-[#15803D] disabled:opacity-60 transition"
+              >
+                {saving ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+            </div>
+            )}
           </section>
 
           {/* Preferences & Security Sections */}
@@ -702,6 +935,7 @@ export default function ProfilePage() {
                     return;
                   }
                   const perm = await Notification.requestPermission();
+                  setPushPerm(perm);
                   if (perm !== "granted") {
                     setStatusBanner({
                       tone: "error",
@@ -732,10 +966,20 @@ export default function ProfilePage() {
               >
                 <span className="flex items-center gap-3">
                   <Bell className="w-4 h-4 text-[#16A34A]" />
-                  Enable Mobile Push Alerts
+                  Mobile Push Alerts
                 </span>
-                <span className="text-[11px] font-semibold text-[#16A34A]">
-                  {profile.notificationsEnabled ? "Active" : "Turn on"}
+                <span
+                  className={`text-[11px] font-semibold ${
+                    profile.notificationsEnabled && pushPerm === "granted"
+                      ? "text-[#16A34A]"
+                      : "text-[#64748B]"
+                  }`}
+                >
+                  {profile.notificationsEnabled && pushPerm === "granted"
+                    ? "Active"
+                    : pushPerm === "denied"
+                      ? "Blocked in browser"
+                      : "Off · Turn on"}
                 </span>
               </button>
 
@@ -759,6 +1003,42 @@ export default function ProfilePage() {
 
               <button
                 type="button"
+                onClick={async () => {
+                  if (!user?.email) return;
+                  setOtpError("");
+                  setOtpCode("");
+                  setOtpModalOpen(true);
+                  if (!user.emailVerified) {
+                    setOtpSending(true);
+                    await fetch("/api/auth/email-otp/send-verification-otp", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      credentials: "include",
+                      body: JSON.stringify({
+                        email: user.email,
+                        type: "email-verification",
+                      }),
+                    }).catch(() => null);
+                    setOtpSending(false);
+                  }
+                }}
+                className="w-full px-5 py-4 flex items-center justify-between text-xs font-semibold hover:bg-[var(--surface-muted)]/50"
+              >
+                <span className="flex items-center gap-3">
+                  <ShieldCheck className="w-4 h-4 text-[#16A34A]" />
+                  2FA &amp; Email Verification (OTP)
+                </span>
+                <span
+                  className={`text-[11px] font-semibold ${
+                    user.emailVerified ? "text-[#16A34A]" : "text-amber-600"
+                  }`}
+                >
+                  {user.emailVerified ? "Verified · 2FA Ready" : "Verify now"}
+                </span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => {
                   setPwError("");
                   setPasswordOpen(true);
@@ -774,17 +1054,16 @@ export default function ProfilePage() {
                 </span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setPrivacyOpen(true)}
+              <Link
+                href="/privacy"
                 className="w-full px-5 py-4 flex items-center justify-between text-xs font-semibold hover:bg-[var(--surface-muted)]/50"
               >
                 <span className="flex items-center gap-3">
                   <ShieldCheck className="w-4 h-4 text-[#16A34A]" />
-                  Privacy Policy &amp; Data Use
+                  Privacy Policy, Data Use &amp; Rules
                 </span>
                 <ChevronRight className="w-4 h-4 text-[var(--foreground-muted)]" />
-              </button>
+              </Link>
 
               <button
                 type="button"
@@ -1060,6 +1339,132 @@ export default function ProfilePage() {
               {pwSaving ? "Updating password..." : "Update Password"}
             </button>
           </form>
+        </div>
+      )}
+
+      {/* Email Verification & 2FA OTP Modal */}
+      {otpModalOpen && user && (
+        <div className="fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-base font-bold">
+                2FA &amp; Email Verification
+              </h3>
+              <button type="button" onClick={() => setOtpModalOpen(false)}>
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {user.emailVerified ? (
+              <div className="space-y-3">
+                <div className="rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] p-3.5 text-xs text-[#15803D] font-medium">
+                  Your email <strong>{user.email}</strong> is verified. You can sign in
+                  anytime using a 6-digit Email OTP code from the Login screen.
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOtpModalOpen(false)}
+                  className="w-full rounded-xl bg-[#16A34A] text-white py-2.5 text-xs font-bold"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setOtpError("");
+                  if (otpCode.trim().length < 6) {
+                    setOtpError("Enter the 6-digit code sent to your email.");
+                    return;
+                  }
+                  setOtpVerifying(true);
+                  try {
+                    const res = await fetch("/api/auth/email-otp/verify-email", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      credentials: "include",
+                      body: JSON.stringify({
+                        email: user.email,
+                        otp: otpCode.trim(),
+                      }),
+                    });
+                    const d = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                      throw new Error(d.message || d.error || "Invalid OTP code.");
+                    }
+                    setUser({ ...user, emailVerified: true });
+                    setOtpModalOpen(false);
+                    setStatusBanner({
+                      tone: "success",
+                      text: "Email verified! 2FA Email OTP sign-in is now active.",
+                    });
+                  } catch (err) {
+                    setOtpError(
+                      err instanceof Error ? err.message : "Verification failed."
+                    );
+                  } finally {
+                    setOtpVerifying(false);
+                  }
+                }}
+                className="space-y-3"
+              >
+                <p className="text-xs text-[#475569]">
+                  {otpSending
+                    ? `Sending a 6-digit verification code to ${user.email}...`
+                    : `Enter the 6-digit verification code sent to ${user.email}.`}
+                </p>
+
+                {otpError && (
+                  <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700">
+                    {otpError}
+                  </div>
+                )}
+
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="000000"
+                  value={otpCode}
+                  onChange={(e) =>
+                    setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
+                  className="w-full text-center font-[family-name:var(--font-mono)] tracking-[0.5em] text-lg font-bold rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] px-4 py-3 outline-none focus:border-[#16A34A]"
+                />
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={otpSending}
+                    onClick={async () => {
+                      setOtpSending(true);
+                      await fetch("/api/auth/email-otp/send-verification-otp", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "include",
+                        body: JSON.stringify({
+                          email: user.email,
+                          type: "email-verification",
+                        }),
+                      }).catch(() => null);
+                      setOtpSending(false);
+                    }}
+                    className="flex-1 rounded-xl border border-[var(--border)] py-2.5 text-xs font-semibold"
+                  >
+                    {otpSending ? "Sending..." : "Resend Code"}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={otpVerifying}
+                    className="flex-1 rounded-xl bg-[#16A34A] text-white py-2.5 text-xs font-bold hover:bg-[#15803D] disabled:opacity-60"
+                  >
+                    {otpVerifying ? "Verifying..." : "Verify & Enable 2FA"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
         </div>
       )}
 

@@ -88,6 +88,7 @@ model Profile {
   district             String?
   experienceYears      Int      @default(0)
   programme            String?
+  extraQualifications  Json     @default("[]")
   licence              String?
   licenceLevel         String?
   skills               String[] @default([])

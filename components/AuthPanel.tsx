@@ -14,6 +14,7 @@ import {
   LuUser as User,
   LuX as X,
 } from "react-icons/lu";
+import { invalidateCache } from "@/lib/client-cache";
 
 type AuthView =
   | "login"
@@ -282,6 +283,7 @@ export function AuthPanel({
         email: cleanEmail,
         password,
       });
+      invalidateCache();
       await onSuccess({ isNewSignup: false });
     } catch (err) {
       triggerError(err instanceof Error ? err.message : "Invalid credentials");
@@ -383,6 +385,7 @@ export function AuthPanel({
         // Proceed if OTP check is unavailable
       }
 
+      invalidateCache();
       await onSuccess({ isNewSignup: true });
     } catch (err) {
       triggerError(
@@ -456,6 +459,7 @@ export function AuthPanel({
         email: cleanEmail,
         otp: otp.trim(),
       });
+      invalidateCache();
       await onSuccess({ isNewSignup: true });
     } catch (err) {
       triggerError(
@@ -997,10 +1001,10 @@ export function AuthPanel({
                 <div className="space-y-3">
                   {/* Independent Driving Licence Section */}
                   <div className="rounded-2xl bg-[#EFF3F1] p-3.5 space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F291A]">
-                        <Truck className="w-4 h-4 text-[#16A34A]" />
-                        Driving Licence (Optional)
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0F291A]">
+                        <Truck className="w-4 h-4 text-[#16A34A] shrink-0" />
+                        Do you have a Driving Licence?
                       </span>
                       <button
                         type="button"
@@ -1008,13 +1012,13 @@ export function AuthPanel({
                           setHasDriving((v) => !v);
                           if (hasDriving) setDrivingClass("");
                         }}
-                        className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                        className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold transition ${
                           hasDriving
                             ? "bg-[#16A34A] text-white"
                             : "bg-white text-[#475569] border border-[#CBD5E1]"
                         }`}
                       >
-                        {hasDriving ? "Yes, I drive" : "No"}
+                        {hasDriving ? "Yes, I have one" : "No licence"}
                       </button>
                     </div>
 
@@ -1203,6 +1207,17 @@ export function AuthPanel({
                 Continue browsing as guest
               </button>
             )}
+
+            <p className="mt-2 text-center text-[10px] text-[#94A3B8]">
+              By continuing, you agree to our{" "}
+              <a
+                href="/privacy"
+                className="underline hover:text-[#16A34A]"
+              >
+                Privacy Policy &amp; Rules
+              </a>
+              .
+            </p>
           </div>
         </div>
       </div>
