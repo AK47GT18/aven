@@ -1,6 +1,64 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import resourcesSeed from "@/data/resources-content.json";
+
+let docsSynced = false;
+
+async function ensureDocTemplatesSeeded() {
+  if (docsSynced) return;
+  docsSynced = true;
+  const officialSlugs = [
+    "official-cv-template-pdf",
+    "official-job-cover-letter-pdf",
+    "official-scholarship-letter-pdf",
+    "official-application-guide-pdf",
+  ];
+  const entries = (resourcesSeed as Array<{
+    slug: string;
+    type: string;
+    title: string;
+    summary: string;
+    body: string;
+    tags: string[];
+    level: string | null;
+    field: string | null;
+    fileUrl: string | null;
+    fileFormat: string | null;
+  }>).filter((r) => officialSlugs.includes(r.slug));
+
+  await Promise.all(
+    entries.map((item) =>
+      prisma.content.upsert({
+        where: { slug: item.slug },
+        update: {
+          title: item.title,
+          summary: item.summary,
+          body: item.body,
+          tags: item.tags,
+          fileUrl: item.fileUrl,
+          fileFormat: item.fileFormat,
+          isPublished: true,
+        },
+        create: {
+          slug: item.slug,
+          type: item.type,
+          title: item.title,
+          summary: item.summary,
+          body: item.body,
+          tags: item.tags,
+          level: item.level,
+          field: item.field,
+          fileUrl: item.fileUrl,
+          fileFormat: item.fileFormat,
+          isPublished: true,
+        },
+      })
+    )
+  ).catch(() => {
+    docsSynced = false;
+  });
+}
 
 export async function GET(request: Request) {
   const ip = getClientIp(request);
@@ -8,6 +66,8 @@ export async function GET(request: Request) {
   if (!rl.allowed) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
+
+  await ensureDocTemplatesSeeded();
 
   const { searchParams } = new URL(request.url);
   const type = (searchParams.get("type")?.trim() || "").slice(0, 60);

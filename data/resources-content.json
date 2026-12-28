@@ -82,5 +82,53 @@
     "field": null,
     "fileUrl": null,
     "fileFormat": null
+  },
+  {
+    "slug": "official-cv-template-pdf",
+    "type": "cv_template",
+    "title": "Aven Official CV Template (PDF)",
+    "summary": "Clean 1-page ATS-friendly CV template with Profile, Education, XYZ Experience, Projects, Certifications, and Skills.",
+    "body": "[FULL NAME]\n[Town, Country] | [Phone] | [Professional email] | [LinkedIn or portfolio]\n\nPROFILE\n[Profession or field] with [strongest skills or experience] who has [best proof]. Seeking [role] at [organisation] to [value you will add].\n\nEDUCATION\n[Qualification and subject], [Institution]\n[Grade, if strong] | Relevant: [courses or research project]\n\nEXPERIENCE (newest first)\n[Job title], [Organisation], [Town] [Month Year] – [Month Year / Present]\n- [Verb] [X: result], measured by [Y: proof], by [Z: method].\n- [Second achievement]\n- [Teamwork or responsibility]\n\nPROJECTS / VOLUNTEERING\n[Name], [your role]\n- [What you did and what changed]\n\nCERTIFICATIONS AND REGISTRATION\n[Certificate], [Issuer], [ID or verification link], [valid until, if it expires]\n[Professional body], [registration status and number]\n\nSKILLS\nTechnical: [skills the advert asks for]\nTools: [software, equipment]\nLanguages: [language: level]",
+    "tags": ["CV", "Template", "PDF", "ATS"],
+    "level": null,
+    "field": null,
+    "fileUrl": "/docs/CV Template.pdf",
+    "fileFormat": "pdf"
+  },
+  {
+    "slug": "official-job-cover-letter-pdf",
+    "type": "cover_letter_template",
+    "title": "Job Cover Letter Template (PDF)",
+    "summary": "Structured Malawi job application cover letter using Proof 1 & Proof 2 achievements.",
+    "body": "[Your name]\n[Town] | [Phone] | [Email]\n\n[Date of sending]\n\n[Name]\n[Title]\n[Organisation]\n[Address]\n\nDear [Title Surname / Sir or Madam],\n\nApplication for [job title], Ref. [number]\n\nWhy you are writing: I am applying for [role], advertised on [source]. I am a [profession] with [qualification or strength].\n\nWhy them: [Organisation]'s work in [specific thing] interests me because [reason].\n\nProof 1: You need [requirement]. At [place], I [action], which [result].\n\nProof 2: You also need [requirement]. At [place], I [action], which [result].\n\nClose: I would welcome an interview and can start [date or notice period]. Thank you for your consideration.\n\nYours [sincerely if named / faithfully if not],\n[Signature]\n[Name]",
+    "tags": ["Cover Letter", "Job Application", "PDF"],
+    "level": null,
+    "field": null,
+    "fileUrl": "/docs/Job_Cover Letter Template.pdf",
+    "fileFormat": "pdf"
+  },
+  {
+    "slug": "official-scholarship-letter-pdf",
+    "type": "cover_letter_template",
+    "title": "Scholarship Motivation Letter Template (PDF)",
+    "summary": "Step-by-step scholarship motivation letter covering academic fit, leadership, course choice, and impact after the award.",
+    "body": "[Your name and contacts]\n[Date]\n[Scholarship committee and address]\n\nDear [Name / Members of the Selection Committee],\n\n[Scholarship name]: [Course], [University]\n\n[Opening] I am applying for [scholarship] to study [course] at [university]. My goal is to [specific goal].\n[Motivation] I became committed to [field] when [real experience or problem you saw].\n[Academic fit] My studies in [subject] gave me [knowledge]. In [research or project], I [action and result].\n[Experience and leadership] As [role], I [XYZ achievement]. I also led or served [who], resulting in [change].\n[Why this course] [Two named modules, research groups or features] will close my gap in [skill].\n[Why this scholarship] My goals match its aim of [stated aim] because [evidence].\n[After the award] Within [timeframe], I will [realistic plan] to benefit [community or country].\n[Need, only if asked] Without funding, [honest, brief circumstance].\n[Close] Thank you for considering my application.\n\nYours [sincerely / faithfully],\n[Signature]\n[Name]",
+    "tags": ["Scholarship", "Motivation Letter", "PDF"],
+    "level": null,
+    "field": null,
+    "fileUrl": "/docs/Scholarship Letter Template.pdf",
+    "fileFormat": "pdf"
+  },
+  {
+    "slug": "official-application-guide-pdf",
+    "type": "guide",
+    "title": "Complete Application Guide & XYZ Formula (PDF)",
+    "summary": "3-page guide on writing XYZ achievements, tailoring CVs by profession, certifying Malawi documents, and avoiding scams.",
+    "body": "HOW TO USE THE TEMPLATES\n- Replace every [BRACKET] and delete anything that does not apply.\n- The advert or scholarship call overrides this guide: its format, page limit, documents, and order.\n- Write a new version for each application.\n\nWRITING ACHIEVEMENTS (XYZ FORMULA)\nAccomplished [X: result], as measured by [Y: proof], by doing [Z: method].\n\nCERTIFIED COPIES IN MALAWI\nMany institutions require copies certified as true by a Commissioner for Oaths (lawyer or District Commissioner) or the awarding institution. Certify first, then scan upright and readable as Surname_Firstname_Role.pdf.\n\nWHAT TO LEAVE OFF BY DEFAULT\nAge, date of birth, marital status, religion, tribe, photo, ID numbers, and salary history unless specifically requested.\n\nAVOID SCAMS\nNever pay to get a job or an interview. Verify the advert on the organisation's official site before sending documents.",
+    "tags": ["Guide", "XYZ Formula", "PDF", "Malawi"],
+    "level": null,
+    "field": null,
+    "fileUrl": "/docs/Application Guide.pdf",
+    "fileFormat": "pdf"
   }
 ]

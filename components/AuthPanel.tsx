@@ -1,15 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   LuChevronLeft as ChevronLeft,
   LuEye as Eye,
   LuEyeOff as EyeOff,
+  LuGraduationCap as GradCap,
   LuInfo as Info,
   LuLoaderCircle as Loader,
   LuLock as Lock,
   LuMail as Mail,
+  LuTruck as Truck,
   LuUser as User,
+  LuX as X,
 } from "react-icons/lu";
 
 type AuthView =
@@ -21,7 +24,65 @@ type AuthView =
   | "forgot-email"
   | "forgot-reset";
 
+interface ReferenceProgramme {
+  id: string;
+  institution: string;
+  levelName: string;
+  programme: string;
+  fieldName: string;
+}
+
+interface ReferenceField {
+  id: string;
+  name: string;
+  relatedFields: string[];
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const LEVELS = [
+  "JCE",
+  "MSCE",
+  "Certificate",
+  "Diploma",
+  "Bachelors",
+  "Masters",
+  "PhD",
+];
+const DRIVING_CLASSES = [
+  "Class A (Motorcycle)",
+  "Class B (Light Vehicle)",
+  "Class C1 (Medium Truck)",
+  "Class C (Heavy Truck)",
+  "Class CE (Articulated / Trailer)",
+  "Class PSV (Passenger Service)",
+  "Class D (Earthmoving / Plant)",
+];
+
+/**
+ * Checks if a typed qualification/paper is obvious rubbish (e.g. "asdf", "12345", "xxxxxx", no vowels).
+ */
+function isGibberishPaper(raw: string): boolean {
+  const clean = raw.trim();
+  if (!clean) return false;
+  if (clean.length < 3) return true;
+  if (!/[a-zA-Z]{2,}/.test(clean)) return true;
+  if (/[^a-zA-Z0-9\s&(),.'/-]/.test(clean)) return true;
+  if (/(.)\1{3,}/i.test(clean)) return true; // 4+ identical chars in a row
+  const lettersOnly = clean.replace(/[^a-zA-Z]/g, "");
+  if (lettersOnly.length >= 5 && !/[aeiouAEIOU]/.test(lettersOnly)) return true;
+  if (/^(asdf|qwer|zxcv|test|rubbish|blah|none|na|n\/a|xyz)+$/i.test(clean)) {
+    return true;
+  }
+  const tokens = clean.toLowerCase().split(/\s+/).filter(Boolean);
+  if (
+    tokens.length === 1 &&
+    tokens[0].length >= 6 &&
+    !/[aeiou]{1}/i.test(tokens[0].slice(0, 5))
+  ) {
+    return true;
+  }
+  return false;
+}
 
 function LeafAccent({ className = "" }: { className?: string }) {
   return (
@@ -67,22 +128,95 @@ export function AuthPanel({
   onSkip?: () => void;
 }) {
   const [view, setView] = useState<AuthView>(initialView);
+  const [signupStep, setSignupStep] = useState<1 | 2 | 3>(1);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Step 2: Qualification & Paper matching
   const [signupLevel, setSignupLevel] = useState("");
-  const [signupLicence, setSignupLicence] = useState("");
-  const [signupLicenceLevel, setSignupLicenceLevel] = useState("");
-  const [signupSkills, setSignupSkills] = useState("");
+  const [signupProgramme, setSignupProgramme] = useState("");
+  const [signupField, setSignupField] = useState("");
+  const [refProgrammes, setRefProgrammes] = useState<ReferenceProgramme[]>([]);
+  const [refFields, setRefFields] = useState<ReferenceField[]>([]);
+
+  // Step 3: Independent Driving + Other Licences & Skills
+  const [hasDriving, setHasDriving] = useState(false);
+  const [drivingClass, setDrivingClass] = useState("");
+  const [otherLicence, setOtherLicence] = useState("");
+  const [skillInput, setSkillInput] = useState("");
+  const [skillsList, setSkillsList] = useState<string[]>([]);
+
   const [otp, setOtp] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const [showExtras, setShowExtras] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
+
+  useEffect(() => {
+    fetch("/api/reference?includeProgrammes=1")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.programmes) setRefProgrammes(data.programmes);
+        if (data?.fields) setRefFields(data.fields);
+      })
+      .catch(() => null);
+  }, []);
+
+  const paperEvaluation = useMemo(() => {
+    const q = signupProgramme.trim();
+    if (!q) {
+      return {
+        status: "empty" as const,
+        matchedProgrammes: [] as ReferenceProgramme[],
+        matchedFields: [] as ReferenceField[],
+      };
+    }
+    if (isGibberishPaper(q)) {
+      return {
+        status: "invalid" as const,
+        matchedProgrammes: [] as ReferenceProgramme[],
+        matchedFields: [] as ReferenceField[],
+      };
+    }
+
+    const tokens = q
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((t) => t.length >= 2);
+
+    const matchedProgrammes = refProgrammes
+      .filter((p) => {
+        const hay = `${p.programme} ${p.fieldName} ${p.institution}`.toLowerCase();
+        return tokens.some((t) => hay.includes(t));
+      })
+      .slice(0, 5);
+
+    const matchedFields = refFields
+      .filter((f) => {
+        const hay = `${f.name} ${f.relatedFields.join(" ")}`.toLowerCase();
+        return tokens.some((t) => hay.includes(t));
+      })
+      .slice(0, 4);
+
+    if (matchedProgrammes.length === 0 && matchedFields.length === 0) {
+      return {
+        status: "not_found" as const,
+        matchedProgrammes,
+        matchedFields,
+      };
+    }
+
+    return {
+      status: "matched" as const,
+      matchedProgrammes,
+      matchedFields,
+    };
+  }, [signupProgramme, refProgrammes, refFields]);
 
   const triggerError = (message: string) => {
     setError(message);
@@ -92,6 +226,7 @@ export function AuthPanel({
   const switchView = (next: AuthView) => {
     setError(null);
     setInfo(null);
+    setSignupStep(1);
     setView(next);
   };
 
@@ -155,24 +290,49 @@ export function AuthPanel({
     }
   }
 
-  async function handleRegister(e: React.FormEvent) {
+  async function handleRegisterStepSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (name.trim().length < 2) {
-      triggerError("Please enter your full name.");
-      return;
-    }
-    const cleanEmail = validEmail();
-    if (!cleanEmail) return;
-    if (password.length < 8) {
-      triggerError("Password must be at least 8 characters.");
-      return;
-    }
-    if (password !== confirmPassword) {
-      triggerError("Passwords do not match.");
+
+    if (signupStep === 1) {
+      if (name.trim().length < 2) {
+        triggerError("Please enter your full name.");
+        return;
+      }
+      if (!validEmail()) return;
+      if (password.length < 8) {
+        triggerError("Password must be at least 8 characters.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        triggerError("Passwords do not match.");
+        return;
+      }
+      setSignupStep(2);
       return;
     }
 
+    if (signupStep === 2) {
+      if (signupProgramme.trim() && paperEvaluation.status === "invalid") {
+        triggerError(
+          "Invalid qualification — please type a real degree/paper or clear the field."
+        );
+        return;
+      }
+      if (
+        signupProgramme.trim() &&
+        paperEvaluation.status === "not_found" &&
+        !signupField
+      ) {
+        setSignupField("General");
+      }
+      setSignupStep(3);
+      return;
+    }
+
+    // Step 3: Submit registration + save profile
+    const cleanEmail = validEmail();
+    if (!cleanEmail) return;
     setSubmitting(true);
     try {
       await postAuth("/api/auth/sign-up/email", {
@@ -181,31 +341,26 @@ export function AuthPanel({
         password,
       });
 
-      const skills = signupSkills
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
+      const finalLicence = hasDriving
+        ? drivingClass || "Driving Licence"
+        : otherLicence.trim() || null;
 
-      if (
-        signupLevel ||
-        signupLicence.trim() ||
-        signupLicenceLevel.trim() ||
-        skills.length > 0
-      ) {
-        await fetch("/api/profile", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            level: signupLevel || null,
-            licence: signupLicence.trim() || null,
-            licenceLevel: signupLicenceLevel.trim() || null,
-            skills,
-            experienceYears: 0,
-            notificationsEnabled: true,
-          }),
-        }).catch(() => null);
-      }
+      await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          level: signupLevel || null,
+          programme: signupProgramme.trim() || null,
+          field: signupField || null,
+          licence: finalLicence,
+          licenceLevel:
+            hasDriving && otherLicence.trim() ? otherLicence.trim() : null,
+          skills: skillsList,
+          experienceYears: 0,
+          notificationsEnabled: true,
+        }),
+      }).catch(() => null);
 
       try {
         const settingsRes = await fetch("/api/admin/settings");
@@ -376,7 +531,7 @@ export function AuthPanel({
     view === "login"
       ? handleLogin
       : view === "register"
-        ? handleRegister
+        ? handleRegisterStepSubmit
         : view === "otp-request"
           ? handleSendOtpLogin
           : view === "otp-verify"
@@ -393,12 +548,12 @@ export function AuthPanel({
         fullPage ? "min-h-[100dvh] md:p-6" : "p-2 sm:p-4 rounded-3xl"
       }`}
     >
-      {/* Responsive Hybrid: 1-to-1 Mobile Phone Layout + Left-Image Curved Desktop Split */}
+      {/* Responsive Hybrid: Curved Botanical Header on Mobile (Login & Register) + Left-Image Curved Desktop Split */}
       <div
         className={`relative w-full bg-white overflow-hidden grid grid-cols-1 md:grid-cols-[1.1fr_1fr] ${
           fullPage
-            ? "min-h-[100dvh] md:min-h-[600px] md:max-w-5xl md:rounded-[32px] md:shadow-[0_24px_60px_rgba(15,41,26,0.10)] md:border md:border-[#E2ECE6]"
-            : "max-w-5xl rounded-[32px] shadow-[0_24px_60px_rgba(15,41,26,0.10)] border border-[#E2ECE6] md:min-h-[580px]"
+            ? "min-h-[100dvh] md:min-h-[640px] md:max-w-5xl md:rounded-[32px] md:shadow-[0_24px_60px_rgba(15,41,26,0.10)] md:border md:border-[#E2ECE6]"
+            : "max-w-5xl rounded-[32px] shadow-[0_24px_60px_rgba(15,41,26,0.10)] border border-[#E2ECE6] md:min-h-[620px]"
         }`}
       >
         {/* DESKTOP LEFT PANEL: Full Botanical Leaves + Smooth Curved White Edge */}
@@ -448,20 +603,33 @@ export function AuthPanel({
 
         {/* RIGHT PANEL (Mobile full screen / Desktop form column) */}
         <div className="relative flex flex-col bg-white">
-          {/* MOBILE TOP SECTION: Curved Botanical Leaves on Login / Clean Back on Register */}
+          {/* MOBILE TOP SECTION: Curved Botanical Leaves on BOTH Login & Register */}
           <div className="md:hidden">
-            {view === "login" ? (
-              <div className="relative h-48 w-full overflow-hidden bg-[#0B2919] shrink-0">
+            {view === "login" || view === "register" ? (
+              <div className="relative h-44 w-full overflow-hidden bg-[#0B2919] shrink-0">
                 <img
                   src="/images/auth-leaves.jpg?v=2"
                   alt="Aven Malawi"
                   className="h-full w-full object-cover opacity-90"
                 />
-                <div className="absolute inset-0 bg-[#052E16]/25 flex items-center justify-center pb-8">
+                {view === "register" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (signupStep > 1) setSignupStep((s) => (s - 1) as 1 | 2 | 3);
+                      else switchView("login");
+                    }}
+                    aria-label="Back"
+                    className="absolute top-4 left-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#14532D] shadow-sm"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                )}
+                <div className="absolute inset-0 bg-[#052E16]/25 flex items-center justify-center pb-7">
                   <svg
                     viewBox="0 0 64 64"
                     fill="none"
-                    className="w-14 h-14 drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]"
+                    className="w-12 h-12 drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]"
                   >
                     <path
                       d="M32 10L14 50H23L27 40H37L41 50H50L32 10ZM29.2 33.5L32 26.2L34.8 33.5H29.2Z"
@@ -469,11 +637,10 @@ export function AuthPanel({
                     />
                   </svg>
                 </div>
-                {/* Deep Curved Wave matching reference image */}
                 <svg
                   viewBox="0 0 1440 220"
                   preserveAspectRatio="none"
-                  className="absolute -bottom-px left-0 w-full h-20 text-white fill-current"
+                  className="absolute -bottom-px left-0 w-full h-16 text-white fill-current"
                 >
                   <path d="M0,125 C280,235 760,210 1440,30 L1440,220 L0,220 Z" />
                 </svg>
@@ -492,11 +659,11 @@ export function AuthPanel({
             )}
           </div>
 
-          {/* Decorative Leaf Accent on Right Edge (exact reference detail) */}
+          {/* Decorative Leaf Accent on Right Edge */}
           <LeafAccent
             className={`pointer-events-none absolute right-[-10px] w-16 h-16 opacity-90 ${
-              view === "login"
-                ? "top-[180px] md:top-6"
+              view === "login" || view === "register"
+                ? "top-[164px] md:top-6"
                 : "top-6"
             }`}
           />
@@ -504,144 +671,151 @@ export function AuthPanel({
           {/* FORM BODY */}
           <div
             key={shakeKey}
-            className={`mx-auto w-full max-w-sm px-6 pb-6 pt-2 sm:px-8 md:py-10 flex-1 flex flex-col justify-center ${
+            className={`mx-auto w-full max-w-md px-6 pb-6 pt-1 sm:px-8 md:py-8 flex-1 flex flex-col justify-center ${
               shakeKey > 0 ? "animate-auth-shake" : ""
             }`}
           >
-          <div className="text-center space-y-1 mb-5">
-            <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#14532D]">
-              {view === "login"
-                ? "Welcome back"
-                : view === "register"
-                  ? "Register"
-                  : view === "otp-request" || view === "otp-verify"
-                    ? "Sign in with OTP"
-                    : view === "verify-signup-otp"
-                      ? "Verify email"
-                      : "Reset password"}
-            </h1>
-            <p className="text-xs text-[#6C8575]">
-              {view === "login"
-                ? "login to your account"
-                : view === "register"
-                  ? "Create your new account"
-                  : view === "otp-request"
-                    ? "We'll send a 6-digit code to your email"
-                    : view === "otp-verify" || view === "verify-signup-otp"
-                      ? "Enter the 6-digit code sent to your email"
-                      : view === "forgot-email"
-                        ? "Enter your email to receive a reset code"
-                        : "Enter the 6-digit code and new password"}
-            </p>
-          </div>
+            {view === "register" && signupStep > 1 && (
+              <button
+                type="button"
+                onClick={() => setSignupStep((s) => (s - 1) as 1 | 2 | 3)}
+                className="hidden md:inline-flex items-center gap-1 text-xs font-semibold text-[#4A6355] hover:text-[#16A34A] mb-2 w-fit"
+              >
+                <ChevronLeft className="w-4 h-4" /> Back to Step {signupStep - 1}
+              </button>
+            )}
 
-          {info && (
-            <div className="mb-3 flex items-start gap-2 rounded-xl bg-[#DCFCE7] border border-[#BBF7D0] p-2.5 text-xs font-medium text-[#15803D]">
-              <Info className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{info}</span>
+            <div className="text-center space-y-1 mb-5">
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#14532D]">
+                {view === "login"
+                  ? "Welcome back"
+                  : view === "register"
+                    ? signupStep === 1
+                      ? "Register"
+                      : signupStep === 2
+                        ? "Your Qualifications"
+                        : "Driving & Skills"
+                    : view === "otp-request" || view === "otp-verify"
+                      ? "Sign in with OTP"
+                      : view === "verify-signup-otp"
+                        ? "Verify email"
+                        : "Reset password"}
+              </h1>
+              <p className="text-xs sm:text-sm text-[#6C8575]">
+                {view === "login"
+                  ? "login to your account"
+                  : view === "register"
+                    ? signupStep === 1
+                      ? "Step 1 of 3 · Create your account"
+                      : signupStep === 2
+                        ? "Step 2 of 3 · Match your papers & field"
+                        : "Step 3 of 3 · Driving licence & skills"
+                    : view === "otp-request"
+                      ? "We'll send a 6-digit code to your email"
+                      : view === "otp-verify" || view === "verify-signup-otp"
+                        ? "Enter the 6-digit code sent to your email"
+                        : view === "forgot-email"
+                          ? "Enter your email to receive a reset code"
+                          : "Enter the 6-digit code and new password"}
+              </p>
+
+              {view === "register" && (
+                <div className="flex items-center justify-center gap-1.5 pt-1.5">
+                  {[1, 2, 3].map((s) => (
+                    <span
+                      key={s}
+                      className={`h-1.5 rounded-full transition-all ${
+                        s === signupStep
+                          ? "w-7 bg-[#16A34A]"
+                          : s < signupStep
+                            ? "w-3 bg-[#16A34A]/50"
+                            : "w-3 bg-[#E2ECE6]"
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
-          )}
 
-          <form onSubmit={submitHandler} noValidate className="space-y-3">
-            {view === "register" && (
-              <div
-                className={`flex items-center gap-3 rounded-xl bg-[#EFF3F1] border px-3.5 py-2.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
-                  error ? "border-red-400" : "border-transparent"
-                }`}
-              >
-                <User className="w-4 h-4 text-[#6C8575] shrink-0" />
-                <input
-                  type="text"
-                  placeholder="Full Name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-transparent text-sm text-[#0F291A] placeholder:text-[#7A9184] outline-none"
-                />
+            {info && (
+              <div className="mb-3 flex items-start gap-2 rounded-xl bg-[#DCFCE7] border border-[#BBF7D0] p-3 text-xs font-medium text-[#15803D]">
+                <Info className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{info}</span>
               </div>
             )}
 
-            {(view === "login" ||
-              view === "register" ||
-              view === "otp-request" ||
-              view === "forgot-email") && (
-              <div
-                className={`flex items-center gap-3 rounded-xl bg-[#EFF3F1] border px-3.5 py-2.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
-                  error ? "border-red-400" : "border-transparent"
-                }`}
-              >
-                <Mail className="w-4 h-4 text-[#6C8575] shrink-0" />
-                <input
-                  type="email"
-                  placeholder="Enter Email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-transparent text-sm text-[#0F291A] placeholder:text-[#7A9184] outline-none"
-                />
-              </div>
-            )}
+            <form onSubmit={submitHandler} noValidate className="space-y-3.5">
+              {/* STEP 1 OF REGISTER: Account Details (Larger Inputs) */}
+              {view === "register" && signupStep === 1 && (
+                <>
+                  <div
+                    className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
+                      error ? "border-red-400" : "border-transparent"
+                    }`}
+                  >
+                    <User className="w-5 h-5 text-[#6C8575] shrink-0" />
+                    <input
+                      type="text"
+                      placeholder="Full Name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
+                    />
+                  </div>
+                </>
+              )}
 
-            {(view === "otp-verify" ||
-              view === "verify-signup-otp" ||
-              view === "forgot-reset") && (
-              <input
-                type="text"
-                inputMode="numeric"
-                maxLength={6}
-                placeholder="6-Digit OTP"
-                value={otp}
-                onChange={(e) =>
-                  setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
-                }
-                className={`w-full text-center font-[family-name:var(--font-mono)] tracking-[0.45em] text-base font-bold rounded-xl bg-[#EFF3F1] text-[#0F291A] border px-4 py-2.5 outline-none transition-all focus:bg-white focus:border-[#16A34A] ${
-                  error ? "border-red-400" : "border-transparent"
-                }`}
-              />
-            )}
-
-            {view === "login" && (
-              <div
-                className={`flex items-center gap-3 rounded-xl bg-[#EFF3F1] border px-3.5 py-2.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
-                  error ? "border-red-400" : "border-transparent"
-                }`}
-              >
-                <Lock className="w-4 h-4 text-[#6C8575] shrink-0" />
-                <input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-transparent text-sm text-[#0F291A] placeholder:text-[#7A9184] outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="text-[#6C8575] hover:text-[#0F291A]"
-                >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                </button>
-              </div>
-            )}
-
-            {(view === "register" || view === "forgot-reset") && (
-              <>
+              {(view === "login" ||
+                (view === "register" && signupStep === 1) ||
+                view === "otp-request" ||
+                view === "forgot-email") && (
                 <div
-                  className={`flex items-center gap-3 rounded-xl bg-[#EFF3F1] border px-3.5 py-2.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
+                  className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
                     error ? "border-red-400" : "border-transparent"
                   }`}
                 >
-                  <Lock className="w-4 h-4 text-[#6C8575] shrink-0" />
+                  <Mail className="w-5 h-5 text-[#6C8575] shrink-0" />
+                  <input
+                    type="email"
+                    placeholder="Enter Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
+                  />
+                </div>
+              )}
+
+              {(view === "otp-verify" ||
+                view === "verify-signup-otp" ||
+                view === "forgot-reset") && (
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="6-Digit OTP"
+                  value={otp}
+                  onChange={(e) =>
+                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
+                  className={`w-full text-center font-[family-name:var(--font-mono)] tracking-[0.45em] text-lg font-bold rounded-2xl bg-[#EFF3F1] text-[#0F291A] border px-4 py-3.5 outline-none transition-all focus:bg-white focus:border-[#16A34A] ${
+                    error ? "border-red-400" : "border-transparent"
+                  }`}
+                />
+              )}
+
+              {view === "login" && (
+                <div
+                  className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
+                    error ? "border-red-400" : "border-transparent"
+                  }`}
+                >
+                  <Lock className="w-5 h-5 text-[#6C8575] shrink-0" />
                   <input
                     type={showPassword ? "text" : "password"}
-                    placeholder={
-                      view === "forgot-reset" ? "New Password" : "Password"
-                    }
+                    placeholder="Password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-transparent text-sm text-[#0F291A] placeholder:text-[#7A9184] outline-none"
+                    className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
                   />
                   <button
                     type="button"
@@ -649,203 +823,386 @@ export function AuthPanel({
                     className="text-[#6C8575] hover:text-[#0F291A]"
                   >
                     {showPassword ? (
-                      <EyeOff className="w-4 h-4" />
+                      <EyeOff className="w-5 h-5" />
                     ) : (
-                      <Eye className="w-4 h-4" />
+                      <Eye className="w-5 h-5" />
                     )}
                   </button>
                 </div>
+              )}
 
-                <div
-                  className={`flex items-center gap-3 rounded-xl bg-[#EFF3F1] border px-3.5 py-2.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
-                    error ? "border-red-400" : "border-transparent"
-                  }`}
-                >
-                  <Lock className="w-4 h-4 text-[#6C8575] shrink-0" />
-                  <input
-                    type={showConfirm ? "text" : "password"}
-                    placeholder="Confirm password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full bg-transparent text-sm text-[#0F291A] placeholder:text-[#7A9184] outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirm((v) => !v)}
-                    className="text-[#6C8575] hover:text-[#0F291A]"
+              {((view === "register" && signupStep === 1) ||
+                view === "forgot-reset") && (
+                <>
+                  <div
+                    className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
+                      error ? "border-red-400" : "border-transparent"
+                    }`}
                   >
-                    {showConfirm ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-              </>
-            )}
+                    <Lock className="w-5 h-5 text-[#6C8575] shrink-0" />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      placeholder={
+                        view === "forgot-reset" ? "New Password" : "Password"
+                      }
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="text-[#6C8575] hover:text-[#0F291A]"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-5 h-5" />
+                      ) : (
+                        <Eye className="w-5 h-5" />
+                      )}
+                    </button>
+                  </div>
 
-            {view === "register" && (
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setShowExtras((v) => !v)}
-                  className="text-[11px] font-semibold text-[#16A34A] hover:underline"
-                >
-                  {showExtras
-                    ? "Hide qualification & skills"
-                    : "+ Add qualification, licence & skills (optional)"}
-                </button>
+                  <div
+                    className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
+                      error ? "border-red-400" : "border-transparent"
+                    }`}
+                  >
+                    <Lock className="w-5 h-5 text-[#6C8575] shrink-0" />
+                    <input
+                      type={showConfirm ? "text" : "password"}
+                      placeholder="Confirm password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirm((v) => !v)}
+                      className="text-[#6C8575] hover:text-[#0F291A]"
+                    >
+                      {showConfirm ? (
+                        <EyeOff className="w-5 h-5" />
+                      ) : (
+                        <Eye className="w-5 h-5" />
+                      )}
+                    </button>
+                  </div>
+                </>
+              )}
 
-                {showExtras && (
-                  <div className="mt-2 space-y-2">
-                    <div className="grid grid-cols-2 gap-2">
-                      <select
-                        value={signupLevel}
-                        onChange={(e) => setSignupLevel(e.target.value)}
-                        className="rounded-xl bg-[#EFF3F1] px-3 py-2 text-xs text-[#0F291A] outline-none focus:ring-1 focus:ring-[#16A34A]"
+              {/* STEP 2 OF REGISTER: Qualification Level & Smart Degree/Paper Matching */}
+              {view === "register" && signupStep === 2 && (
+                <div className="space-y-3">
+                  <select
+                    value={signupLevel}
+                    onChange={(e) => setSignupLevel(e.target.value)}
+                    className="w-full rounded-2xl bg-[#EFF3F1] px-4 py-3.5 text-[15px] text-[#0F291A] outline-none focus:bg-white focus:ring-2 focus:ring-[#16A34A]"
+                  >
+                    <option value="">Select Qualification Level</option>
+                    {LEVELS.map((l) => (
+                      <option key={l} value={l}>
+                        {l}
+                      </option>
+                    ))}
+                  </select>
+
+                  <div
+                    className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
+                      paperEvaluation.status === "invalid"
+                        ? "border-red-400"
+                        : "border-transparent"
+                    }`}
+                  >
+                    <GradCap className="w-5 h-5 text-[#6C8575] shrink-0" />
+                    <input
+                      type="text"
+                      placeholder="Type your degree, diploma or paper (e.g. Accounting)"
+                      value={signupProgramme}
+                      onChange={(e) => setSignupProgramme(e.target.value)}
+                      className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
+                    />
+                  </div>
+
+                  {/* Live Validation & Matching Feedback */}
+                  {paperEvaluation.status === "invalid" && (
+                    <p className="text-xs font-semibold text-red-600 px-1">
+                      Invalid qualification — please type a real degree, diploma, or paper.
+                    </p>
+                  )}
+
+                  {paperEvaluation.status === "matched" && (
+                    <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-3 space-y-1.5 max-h-40 overflow-y-auto">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#16A34A]">
+                        Matched Papers &amp; Fields (tap to select)
+                      </p>
+                      {paperEvaluation.matchedProgrammes.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => {
+                            setSignupProgramme(p.programme);
+                            setSignupField(p.fieldName);
+                            if (!signupLevel) setSignupLevel(p.levelName);
+                          }}
+                          className="w-full text-left rounded-xl px-2.5 py-1.5 text-xs hover:bg-[#ECFDF5] transition"
+                        >
+                          <span className="font-semibold text-[#0F172A] block truncate">
+                            {p.programme}
+                          </span>
+                          <span className="text-[11px] text-[#64748B]">
+                            {p.levelName} · {p.fieldName} ({p.institution})
+                          </span>
+                        </button>
+                      ))}
+                      {paperEvaluation.matchedFields.map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setSignupField(f.name)}
+                          className="w-full text-left rounded-xl px-2.5 py-1.5 text-xs hover:bg-[#ECFDF5] transition"
+                        >
+                          <span className="font-semibold text-[#15803D]">
+                            Field: {f.name}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {paperEvaluation.status === "not_found" && (
+                    <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3 flex items-center justify-between gap-2">
+                      <p className="text-xs text-amber-800">
+                        We don&apos;t have that exact paper in our list yet.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSignupField("General")}
+                        className="shrink-0 rounded-full bg-amber-600 text-white px-3 py-1 text-[11px] font-bold hover:bg-amber-700"
                       >
-                        <option value="">Qualification</option>
-                        {[
-                          "JCE",
-                          "MSCE",
-                          "Certificate",
-                          "Diploma",
-                          "Bachelors",
-                          "Masters",
-                          "PhD",
-                        ].map((l) => (
-                          <option key={l} value={l}>
-                            {l}
+                        Use General
+                      </button>
+                    </div>
+                  )}
+
+                  {signupField && (
+                    <p className="text-xs font-semibold text-[#16A34A] px-1">
+                      Matched Career Field: {signupField}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* STEP 3 OF REGISTER: Independent Driving Licence + Other Skills */}
+              {view === "register" && signupStep === 3 && (
+                <div className="space-y-3">
+                  {/* Independent Driving Licence Section */}
+                  <div className="rounded-2xl bg-[#EFF3F1] p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F291A]">
+                        <Truck className="w-4 h-4 text-[#16A34A]" />
+                        Driving Licence (Optional)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setHasDriving((v) => !v);
+                          if (hasDriving) setDrivingClass("");
+                        }}
+                        className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                          hasDriving
+                            ? "bg-[#16A34A] text-white"
+                            : "bg-white text-[#475569] border border-[#CBD5E1]"
+                        }`}
+                      >
+                        {hasDriving ? "Yes, I drive" : "No"}
+                      </button>
+                    </div>
+
+                    {hasDriving && (
+                      <select
+                        value={drivingClass}
+                        onChange={(e) => setDrivingClass(e.target.value)}
+                        className="w-full rounded-xl bg-white border border-[#CBD5E1] px-3 py-2.5 text-xs font-medium text-[#0F291A] outline-none focus:border-[#16A34A]"
+                      >
+                        <option value="">Select Driving Class</option>
+                        {DRIVING_CLASSES.map((dc) => (
+                          <option key={dc} value={dc}>
+                            {dc}
                           </option>
                         ))}
                       </select>
-                      <input
-                        type="text"
-                        placeholder="Licence (e.g. Class CE)"
-                        value={signupLicence}
-                        onChange={(e) => setSignupLicence(e.target.value)}
-                        className="rounded-xl bg-[#EFF3F1] px-3 py-2 text-xs text-[#0F291A] placeholder:text-[#7A9184] outline-none focus:ring-1 focus:ring-[#16A34A]"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <input
-                        type="text"
-                        placeholder="Grade / level"
-                        value={signupLicenceLevel}
-                        onChange={(e) => setSignupLicenceLevel(e.target.value)}
-                        className="rounded-xl bg-[#EFF3F1] px-3 py-2 text-xs text-[#0F291A] placeholder:text-[#7A9184] outline-none focus:ring-1 focus:ring-[#16A34A]"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Skills (e.g. Driving, Excel)"
-                        value={signupSkills}
-                        onChange={(e) => setSignupSkills(e.target.value)}
-                        className="rounded-xl bg-[#EFF3F1] px-3 py-2 text-xs text-[#0F291A] placeholder:text-[#7A9184] outline-none focus:ring-1 focus:ring-[#16A34A]"
-                      />
-                    </div>
+                    )}
                   </div>
-                )}
-              </div>
-            )}
 
-            {view === "login" && (
-              <div className="flex items-center justify-between text-xs font-medium pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => switchView("otp-request")}
-                  className="text-[#16A34A] hover:underline"
-                >
-                  Sign in with OTP
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchView("forgot-email")}
-                  className="text-[#6C8575] hover:text-[#14532D] hover:underline"
-                >
-                  Forgot Password?
-                </button>
-              </div>
-            )}
+                  {/* Other Professional Licence */}
+                  <input
+                    type="text"
+                    placeholder="Other licence / board (e.g. NMCM, ICAM, TEVETA)"
+                    value={otherLicence}
+                    onChange={(e) => setOtherLicence(e.target.value)}
+                    className="w-full rounded-2xl bg-[#EFF3F1] px-4 py-3.5 text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none focus:bg-white focus:ring-2 focus:ring-[#16A34A]"
+                  />
 
-            {error && (
-              <p
-                role="alert"
-                className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"
+                  {/* Skills Chips */}
+                  <div className="space-y-2">
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Add a skill (e.g. Excel, Plumbing, Sales)"
+                        value={skillInput}
+                        onChange={(e) => setSkillInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            const clean = skillInput.trim();
+                            if (clean && !skillsList.includes(clean)) {
+                              setSkillsList([...skillsList, clean]);
+                            }
+                            setSkillInput("");
+                          }
+                        }}
+                        className="flex-1 rounded-2xl bg-[#EFF3F1] px-4 py-3 text-sm text-[#0F291A] placeholder:text-[#7A9184] outline-none focus:bg-white focus:ring-2 focus:ring-[#16A34A]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const clean = skillInput.trim();
+                          if (clean && !skillsList.includes(clean)) {
+                            setSkillsList([...skillsList, clean]);
+                          }
+                          setSkillInput("");
+                        }}
+                        className="rounded-2xl bg-[#16A34A] text-white px-4 text-xs font-bold hover:bg-[#15803D]"
+                      >
+                        Add
+                      </button>
+                    </div>
+                    {skillsList.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {skillsList.map((sk) => (
+                          <span
+                            key={sk}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] text-[#15803D] px-3 py-1 text-xs font-semibold"
+                          >
+                            {sk}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSkillsList(skillsList.filter((s) => s !== sk))
+                              }
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {view === "login" && (
+                <div className="flex items-center justify-between text-xs font-medium pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => switchView("otp-request")}
+                    className="text-[#16A34A] hover:underline"
+                  >
+                    Sign in with OTP
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => switchView("forgot-email")}
+                    className="text-[#6C8575] hover:text-[#14532D] hover:underline"
+                  >
+                    Forgot Password?
+                  </button>
+                </div>
+              )}
+
+              {error && (
+                <p
+                  role="alert"
+                  className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"
+                >
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full rounded-full bg-[#16A34A] text-white py-3.5 text-sm font-bold shadow-sm hover:bg-[#15803D] disabled:opacity-70 transition-all active:scale-[0.99] flex items-center justify-center gap-2 mt-1"
               >
-                {error}
+                {submitting ? (
+                  <>
+                    <Loader className="w-4 h-4 animate-spin" />
+                    <span>
+                      {view === "login"
+                        ? "Signing in..."
+                        : view === "register"
+                          ? "Creating account..."
+                          : view === "otp-request" || view === "forgot-email"
+                            ? "Sending code..."
+                            : view === "forgot-reset"
+                              ? "Updating..."
+                              : "Verifying..."}
+                    </span>
+                  </>
+                ) : view === "login" ? (
+                  "Login"
+                ) : view === "register" ? (
+                  signupStep < 3 ? (
+                    "Continue"
+                  ) : (
+                    "Sign Up"
+                  )
+                ) : view === "otp-request" || view === "forgot-email" ? (
+                  "Send 6-Digit Code"
+                ) : view === "forgot-reset" ? (
+                  "Update Password"
+                ) : (
+                  "Verify & Continue"
+                )}
+              </button>
+            </form>
+
+            {view === "verify-signup-otp" && (
+              <button
+                type="button"
+                onClick={() => onSuccess({ isNewSignup: true })}
+                className="mt-3 w-full text-center text-xs font-semibold text-[#4A6355] hover:underline"
+              >
+                Verify later &amp; continue
+              </button>
+            )}
+
+            {(view === "login" || view === "register") && (
+              <p className="mt-5 text-center text-xs text-[#6C8575]">
+                {view === "login"
+                  ? "Don't have an account? "
+                  : "Already have an account? "}
+                <button
+                  type="button"
+                  onClick={() =>
+                    switchView(view === "login" ? "register" : "login")
+                  }
+                  className="font-bold text-[#16A34A] underline underline-offset-2"
+                >
+                  {view === "login" ? "Signup" : "Log in"}
+                </button>
               </p>
             )}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full rounded-full bg-[#16A34A] text-white py-3 text-sm font-bold shadow-sm hover:bg-[#15803D] disabled:opacity-70 transition-all active:scale-[0.99] flex items-center justify-center gap-2 mt-1"
-            >
-              {submitting ? (
-                <>
-                  <Loader className="w-4 h-4 animate-spin" />
-                  <span>
-                    {view === "login"
-                      ? "Signing in..."
-                      : view === "register"
-                        ? "Creating account..."
-                        : view === "otp-request" || view === "forgot-email"
-                          ? "Sending code..."
-                          : view === "forgot-reset"
-                            ? "Updating..."
-                            : "Verifying..."}
-                  </span>
-                </>
-              ) : view === "login" ? (
-                "Login"
-              ) : view === "register" ? (
-                "Sign Up"
-              ) : view === "otp-request" || view === "forgot-email" ? (
-                "Send 6-Digit Code"
-              ) : view === "forgot-reset" ? (
-                "Update Password"
-              ) : (
-                "Verify & Continue"
-              )}
-            </button>
-          </form>
-
-          {view === "verify-signup-otp" && (
-            <button
-              type="button"
-              onClick={() => onSuccess({ isNewSignup: true })}
-              className="mt-3 w-full text-center text-xs font-semibold text-[#4A6355] hover:underline"
-            >
-              Verify later &amp; continue
-            </button>
-          )}
-
-          {(view === "login" || view === "register") && (
-            <p className="mt-5 text-center text-xs text-[#6C8575]">
-              {view === "login"
-                ? "Don't have an account? "
-                : "Already have an account? "}
+            {onSkip && (
               <button
                 type="button"
-                onClick={() =>
-                  switchView(view === "login" ? "register" : "login")
-                }
-                className="font-bold text-[#16A34A] underline underline-offset-2"
+                onClick={onSkip}
+                className="mt-2.5 w-full text-center text-[11px] font-medium text-[#7A9184] hover:text-[#14532D] hover:underline"
               >
-                {view === "login" ? "Signup" : "Log in"}
+                Continue browsing as guest
               </button>
-            </p>
-          )}
-
-          {onSkip && (
-            <button
-              type="button"
-              onClick={onSkip}
-              className="mt-2.5 w-full text-center text-[11px] font-medium text-[#7A9184] hover:text-[#14532D] hover:underline"
-            >
-              Continue browsing as guest
-            </button>
-          )}
+            )}
           </div>
         </div>
       </div>
