@@ -18,6 +18,11 @@ import {
   SkeletonCard,
 } from "@/components/OpportunityCards";
 import { fetchWithCache, getCached, invalidateCache } from "@/lib/client-cache";
+import {
+  getMobileNotificationPermission,
+  requestMobileNotificationPermission,
+  showMobileNotification,
+} from "@/lib/mobile-notify";
 
 const HOME_CATEGORIES = [
   { label: "All", field: "" },
@@ -138,30 +143,22 @@ export default function HomePage() {
       return;
     }
     setCheckingOnboarding(false);
-    if (typeof window !== "undefined" && "Notification" in window) {
-      setPushReady(Notification.permission === "granted");
-    }
+    getMobileNotificationPermission().then((perm) =>
+      setPushReady(perm === "granted")
+    );
     loadData();
   }, [loadData, router]);
 
   async function enableQuickAlerts() {
-    if (typeof window === "undefined" || !("Notification" in window)) {
-      router.push("/notifications");
-      return;
-    }
-    const perm = await Notification.requestPermission();
+    const perm = await requestMobileNotificationPermission();
     if (perm === "granted") {
       setPushReady(true);
-      const reg = await navigator.serviceWorker
-        ?.register("/sw.js")
-        .catch(() => null);
-      if (reg) {
-        reg.showNotification("Aven Mobile Alerts Enabled", {
-          body: "You will be notified when new positions open.",
-          icon: "/images/aven-logo.jpg",
-          badge: "/icon.svg",
-        });
-      }
+      await navigator.serviceWorker?.register("/sw.js").catch(() => null);
+      await showMobileNotification({
+        title: "Aven Malawi Alerts Active",
+        body: "You will get alerts when new jobs open or saved listings are closing.",
+        url: "/notifications",
+      });
     } else {
       router.push("/notifications");
     }

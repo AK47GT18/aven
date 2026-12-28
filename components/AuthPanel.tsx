@@ -315,9 +315,20 @@ export function AuthPanel({
     }
 
     if (signupStep === 2) {
+      if (!signupLevel) {
+        triggerError("Please select your qualification level.");
+        return;
+      }
+      const needsPaper = !["JCE", "MSCE"].includes(signupLevel);
       if (signupProgramme.trim() && paperEvaluation.status === "invalid") {
         triggerError(
-          "Invalid qualification — please type a real degree/paper or clear the field."
+          "Invalid qualification — please type a real degree, diploma, or paper."
+        );
+        return;
+      }
+      if (needsPaper && !signupProgramme.trim() && !signupField) {
+        triggerError(
+          "Enter your degree/paper or select General to continue."
         );
         return;
       }
@@ -894,37 +905,79 @@ export function AuthPanel({
                 </>
               )}
 
-              {/* STEP 2 OF REGISTER: Qualification Level & Smart Degree/Paper Matching */}
+              {/* STEP 2 OF REGISTER: Clean Qualification Pills & Smart Degree/Paper Matching */}
               {view === "register" && signupStep === 2 && (
-                <div className="space-y-3">
-                  <select
-                    value={signupLevel}
-                    onChange={(e) => setSignupLevel(e.target.value)}
-                    className="w-full rounded-2xl bg-[#EFF3F1] px-4 py-3.5 text-[15px] text-[#0F291A] outline-none focus:bg-white focus:ring-2 focus:ring-[#16A34A]"
-                  >
-                    <option value="">Select Qualification Level</option>
-                    {LEVELS.map((l) => (
-                      <option key={l} value={l}>
-                        {l}
-                      </option>
-                    ))}
-                  </select>
+                <div className="space-y-3.5">
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6C8575]">
+                      Highest Qualification Level
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {LEVELS.map((l) => {
+                        const active = signupLevel === l;
+                        return (
+                          <button
+                            key={l}
+                            type="button"
+                            onClick={() => {
+                              setSignupLevel(l);
+                              setError(null);
+                              if (l === "JCE" || l === "MSCE") {
+                                setSignupField((prev) => prev || "General");
+                              }
+                            }}
+                            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition ${
+                              active
+                                ? "bg-[#16A34A] border-[#16A34A] text-white shadow-2xs"
+                                : "bg-[#F8FAFC] border-[#E2E8F0] text-[#334155] hover:border-[#16A34A]/60"
+                            }`}
+                          >
+                            {l}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
 
-                  <div
-                    className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
-                      paperEvaluation.status === "invalid"
-                        ? "border-red-400"
-                        : "border-transparent"
-                    }`}
-                  >
-                    <GradCap className="w-5 h-5 text-[#6C8575] shrink-0" />
-                    <input
-                      type="text"
-                      placeholder="Type your degree, diploma or paper (e.g. Accounting)"
-                      value={signupProgramme}
-                      onChange={(e) => setSignupProgramme(e.target.value)}
-                      className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
-                    />
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#6C8575]">
+                      Degree, Diploma or Paper{" "}
+                      {signupLevel === "JCE" || signupLevel === "MSCE"
+                        ? "(optional)"
+                        : ""}
+                    </label>
+                    <div
+                      className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
+                        paperEvaluation.status === "invalid"
+                          ? "border-red-400 bg-red-50/40"
+                          : "border-transparent"
+                      }`}
+                    >
+                      <GradCap className="w-5 h-5 text-[#6C8575] shrink-0" />
+                      <input
+                        type="text"
+                        placeholder="e.g. Computer Engineering, Accounting, Nursing"
+                        value={signupProgramme}
+                        onChange={(e) => {
+                          setSignupProgramme(e.target.value);
+                          setError(null);
+                        }}
+                        className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
+                      />
+                      {signupProgramme && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSignupProgramme("");
+                            setSignupField("");
+                          }}
+                          aria-label="Clear paper"
+                          className="text-[#6C8575] hover:text-[#0F291A]"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {/* Live Validation & Matching Feedback */}
@@ -935,7 +988,7 @@ export function AuthPanel({
                   )}
 
                   {paperEvaluation.status === "matched" && (
-                    <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-3 space-y-1.5 max-h-40 overflow-y-auto">
+                    <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-3 space-y-1.5 max-h-36 overflow-y-auto">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-[#16A34A]">
                         Matched Papers &amp; Fields (tap to select)
                       </p>
@@ -947,6 +1000,7 @@ export function AuthPanel({
                             setSignupProgramme(p.programme);
                             setSignupField(p.fieldName);
                             if (!signupLevel) setSignupLevel(p.levelName);
+                            setError(null);
                           }}
                           className="w-full text-left rounded-xl px-2.5 py-1.5 text-xs hover:bg-[#ECFDF5] transition"
                         >
@@ -962,7 +1016,10 @@ export function AuthPanel({
                         <button
                           key={f.id}
                           type="button"
-                          onClick={() => setSignupField(f.name)}
+                          onClick={() => {
+                            setSignupField(f.name);
+                            setError(null);
+                          }}
                           className="w-full text-left rounded-xl px-2.5 py-1.5 text-xs hover:bg-[#ECFDF5] transition"
                         >
                           <span className="font-semibold text-[#15803D]">
@@ -980,7 +1037,10 @@ export function AuthPanel({
                       </p>
                       <button
                         type="button"
-                        onClick={() => setSignupField("General")}
+                        onClick={() => {
+                          setSignupField("General");
+                          setError(null);
+                        }}
                         className="shrink-0 rounded-full bg-amber-600 text-white px-3 py-1 text-[11px] font-bold hover:bg-amber-700"
                       >
                         Use General
@@ -988,10 +1048,28 @@ export function AuthPanel({
                     </div>
                   )}
 
-                  {signupField && (
-                    <p className="text-xs font-semibold text-[#16A34A] px-1">
-                      Matched Career Field: {signupField}
-                    </p>
+                  {signupField ? (
+                    <div className="flex items-center justify-between rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-2 text-xs font-semibold text-[#15803D]">
+                      <span>Matched Field: {signupField}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSignupField("")}
+                        className="text-[11px] underline"
+                      >
+                        Change
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSignupField("General");
+                        setError(null);
+                      }}
+                      className="text-xs font-semibold text-[#64748B] hover:text-[#16A34A] underline"
+                    >
+                      Or continue with General / All Fields
+                    </button>
                   )}
                 </div>
               )}

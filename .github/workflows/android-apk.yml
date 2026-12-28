@@ -38,21 +38,31 @@ jobs:
 
       - name: Install Capacitor & Android platform
         run: |
-          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/push-notifications
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/push-notifications @capacitor/local-notifications
           rm -rf android
           npx cap add android
           npx cap sync android
+          python3 -c '
+          p = "android/app/src/main/AndroidManifest.xml"
+          txt = open(p).read()
+          perm = "<uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />"
+          if perm not in txt:
+              txt = txt.replace("<application", perm + "\n    <application", 1)
+              open(p, "w").write(txt)
+          '
 
-      - name: Set Aven Logo as Android App Icon
+      - name: Set Aven Logo & White Splash Screen
         run: |
           python3 -m pip install --quiet pillow
           python3 -c '
           from PIL import Image
-          import os
+          import os, glob
+
           img = Image.open("public/images/aven-logo.jpg").convert("RGBA")
           w, h = img.size
           s = min(w, h)
           img = img.crop(((w - s) // 2, (h - s) // 2, (w + s) // 2, (h + s) // 2))
+
           for density, size in [("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)]:
               d = f"android/app/src/main/res/mipmap-{density}"
               os.makedirs(d, exist_ok=True)
@@ -60,6 +70,21 @@ jobs:
               resized.save(f"{d}/ic_launcher.png")
               resized.save(f"{d}/ic_launcher_round.png")
               resized.save(f"{d}/ic_launcher_foreground.png")
+
+          # White adaptive icon background
+          bg_path = "android/app/src/main/res/values/ic_launcher_background.xml"
+          os.makedirs(os.path.dirname(bg_path), exist_ok=True)
+          with open(bg_path, "w") as f:
+              f.write("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <color name=\"ic_launcher_background\">#FFFFFF</color>\n</resources>\n")
+
+          # White splash screens with centered Aven logo
+          splash = Image.new("RGBA", (1080, 1920), (255, 255, 255, 255))
+          logo_sm = img.resize((320, 320), Image.Resampling.LANCZOS)
+          splash.paste(logo_sm, ((1080 - 320) // 2, (1920 - 320) // 2), logo_sm)
+          for sp_dir in glob.glob("android/app/src/main/res/drawable*"):
+              sp_file = os.path.join(sp_dir, "splash.png")
+              if os.path.exists(sp_file):
+                  splash.save(sp_file)
           '
 
       - name: Build Debug APK

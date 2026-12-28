@@ -13,6 +13,11 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { formatDate, SkeletonCard } from "@/components/OpportunityCards";
 import { fetchWithCache, getCached } from "@/lib/client-cache";
+import {
+  getMobileNotificationPermission,
+  requestMobileNotificationPermission,
+  showMobileNotification,
+} from "@/lib/mobile-notify";
 
 interface ClosingSavedItem {
   id: string;
@@ -109,31 +114,20 @@ export default function NotificationsPage() {
   }, []);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      if (!("Notification" in window)) {
-        setPushState("unsupported");
-      } else {
-        setPushState(Notification.permission);
-      }
-    }
+    getMobileNotificationPermission().then(setPushState);
     loadNotifications();
   }, [loadNotifications]);
 
   async function enableMobilePush() {
-    if (typeof window === "undefined" || !("Notification" in window)) return;
-    const perm = await Notification.requestPermission();
+    const perm = await requestMobileNotificationPermission();
     setPushState(perm);
     if (perm === "granted") {
-      const reg = await navigator.serviceWorker
-        ?.register("/sw.js")
-        .catch(() => null);
-      if (reg) {
-        reg.showNotification("Aven Mobile Alerts Active", {
-          body: "We will notify you when new jobs open or saved items are closing.",
-          icon: "/images/aven-logo.jpg",
-          badge: "/icon.svg",
-        });
-      }
+      await navigator.serviceWorker?.register("/sw.js").catch(() => null);
+      await showMobileNotification({
+        title: "Aven Malawi Alerts Active",
+        body: "We will notify you when new jobs open or saved items are closing.",
+        url: "/notifications",
+      });
     }
   }
 

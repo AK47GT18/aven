@@ -29,6 +29,11 @@ import { AppShell } from "@/components/AppShell";
 import { AuthPanel } from "@/components/AuthPanel";
 import Loader5 from "@/components/ui/loader-5";
 import { getCached, invalidateCache, setCached } from "@/lib/client-cache";
+import {
+  getMobileNotificationPermission,
+  requestMobileNotificationPermission,
+  showMobileNotification,
+} from "@/lib/mobile-notify";
 
 interface ExtraQualification {
   level: string;
@@ -165,8 +170,7 @@ export default function ProfilePage() {
   useEffect(() => {
     loadSession();
     if (typeof window !== "undefined") {
-      if (!("Notification" in window)) setPushPerm("unsupported");
-      else setPushPerm(Notification.permission);
+      getMobileNotificationPermission().then(setPushPerm);
 
       const onBeforeInstall = (e: Event) => {
         e.preventDefault();
@@ -339,6 +343,14 @@ export default function ProfilePage() {
     setUser(null);
   }
 
+  if (loading && !user) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <Loader5 label="Loading..." />
+      </div>
+    );
+  }
+
   if (!loading && !user) {
     return (
       <AuthPanel
@@ -352,11 +364,7 @@ export default function ProfilePage() {
 
   return (
     <AppShell title="Profile & Security" subtitle="Account, password & job matching">
-      {loading ? (
-        <div className="py-20 flex items-center justify-center">
-          <Loader5 label="Loading your profile..." />
-        </div>
-      ) : !user ? null : (
+      {!user ? null : (
         <div className="max-w-3xl mx-auto space-y-5">
           {statusBanner && (
             <div
@@ -480,21 +488,29 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={async () => {
-                if (typeof window !== "undefined" && "Notification" in window && Notification.permission !== "granted") {
-                  const perm = await Notification.requestPermission();
+                if (pushPerm !== "granted") {
+                  const perm = await requestMobileNotificationPermission();
                   setPushPerm(perm);
                   if (perm !== "granted") {
                     setStatusBanner({
                       tone: "error",
-                      text: "Please allow notifications in your browser settings.",
+                      text: "Please allow notifications in your phone/browser settings.",
                     });
                     return;
                   }
                 }
+                const nextEnabled = !profile.notificationsEnabled;
                 await savePreferences({
                   ...profile,
-                  notificationsEnabled: !profile.notificationsEnabled,
+                  notificationsEnabled: nextEnabled,
                 });
+                if (nextEnabled) {
+                  await showMobileNotification({
+                    title: "Aven Malawi Alerts Active",
+                    body: "You will be notified when new jobs open or saved items are closing.",
+                    url: "/notifications",
+                  });
+                }
               }}
               className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 text-left hover:border-[#16A34A] transition"
             >
@@ -969,36 +985,25 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={async () => {
-                  if (typeof window === "undefined" || !("Notification" in window)) {
-                    setStatusBanner({
-                      tone: "error",
-                      text: "Push notifications are not supported on this browser.",
-                    });
-                    return;
-                  }
-                  const perm = await Notification.requestPermission();
+                  const perm = await requestMobileNotificationPermission();
                   setPushPerm(perm);
                   if (perm !== "granted") {
                     setStatusBanner({
                       tone: "error",
-                      text: "Please allow notifications in your browser settings.",
+                      text: "Please allow notifications in your phone/browser settings.",
                     });
                     return;
                   }
-                  const reg = await navigator.serviceWorker
-                    ?.register("/sw.js")
-                    .catch(() => null);
+                  await navigator.serviceWorker?.register("/sw.js").catch(() => null);
                   await savePreferences({
                     ...profile,
                     notificationsEnabled: true,
                   });
-                  if (reg) {
-                    reg.showNotification("Mobile Push Alerts Active", {
-                      body: "You will be alerted whenever new matching positions open.",
-                      icon: "/images/aven-logo.jpg",
-                      badge: "/icon.svg",
-                    });
-                  }
+                  await showMobileNotification({
+                    title: "Mobile Push Alerts Active",
+                    body: "You will be alerted whenever new matching positions open or saved items are closing.",
+                    url: "/notifications",
+                  });
                   setStatusBanner({
                     tone: "success",
                     text: "Mobile push notifications enabled for new open positions.",

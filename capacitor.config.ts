@@ -4,6 +4,7 @@ const config: CapacitorConfig = {
   appId: "mw.aven.app",
   appName: "Aven Malawi",
   webDir: "public",
+  backgroundColor: "#FFFFFF",
   server: {
     url: "https://aven-theta-lemon.vercel.app",
     cleartext: false,
@@ -11,6 +12,11 @@ const config: CapacitorConfig = {
   plugins: {
     PushNotifications: {
       presentationOptions: ["badge", "sound", "alert"],
+    },
+    SplashScreen: {
+      launchShowDuration: 1500,
+      backgroundColor: "#FFFFFF",
+      showSpinner: false,
     },
   },
 };

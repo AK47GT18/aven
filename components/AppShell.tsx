@@ -15,6 +15,10 @@ import {
   HiOutlineXMark as XIcon,
 } from "react-icons/hi2";
 import { fetchWithCache, getCached } from "@/lib/client-cache";
+import {
+  getMobileNotificationPermission,
+  showMobileNotification,
+} from "@/lib/mobile-notify";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: HomeIcon },
@@ -145,49 +149,74 @@ function AppShellInner({
     loadHeaderMeta();
   }, [loadHeaderMeta]);
 
-  // Register Service Worker & notify when a brand new position opens
+  // Register Service Worker & notify when a new position opens or a saved listing is closing soon
   useEffect(() => {
     if (typeof window === "undefined") return;
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => null);
     }
-    if (!("Notification" in window) || Notification.permission !== "granted") {
-      return;
-    }
 
-    const checkNewPositions = async () => {
+    const checkAlerts = async () => {
       try {
-        const res = await fetch("/api/jobs?limit=1");
-        if (!res.ok) return;
-        const data = await res.json();
-        const latest = data?.items?.[0];
-        if (!latest?.id) return;
+        const perm = await getMobileNotificationPermission();
+        if (perm !== "granted") return;
 
-        const lastSeenId = localStorage.getItem("aven:last-notified-job-id");
-        if (!lastSeenId) {
-          localStorage.setItem("aven:last-notified-job-id", latest.id);
-          return;
+        // 1. Newly opened position
+        const res = await fetch("/api/jobs?limit=1");
+        if (res.ok) {
+          const data = await res.json();
+          const latest = data?.items?.[0];
+          if (latest?.id) {
+            const lastSeenId = localStorage.getItem("aven:last-notified-job-id");
+            if (!lastSeenId) {
+              localStorage.setItem("aven:last-notified-job-id", latest.id);
+            } else if (lastSeenId !== latest.id) {
+              localStorage.setItem("aven:last-notified-job-id", latest.id);
+              await showMobileNotification({
+                title: `New Position: ${latest.title}`,
+                body: `${latest.company}${
+                  latest.district ? ` · ${latest.district}` : ""
+                }`,
+                url: `/jobs/${latest.id}`,
+                tag: `job-${latest.id}`,
+              });
+            }
+          }
         }
-        if (lastSeenId !== latest.id) {
-          localStorage.setItem("aven:last-notified-job-id", latest.id);
-          const reg = await navigator.serviceWorker?.getRegistration();
-          const noticeTitle = `New Position Open: ${latest.title}`;
-          const noticeBody = `${latest.company}${
-            latest.district ? ` · ${latest.district}` : ""
-          }`;
-          if (reg) {
-            reg.showNotification(noticeTitle, {
-              body: noticeBody,
-              icon: "/images/aven-logo.jpg",
-              badge: "/icon.svg",
-              data: { url: `/jobs/${latest.id}` },
-              tag: `job-${latest.id}`,
-            });
-          } else {
-            new Notification(noticeTitle, {
-              body: noticeBody,
-              icon: "/images/aven-logo.jpg",
-            });
+
+        // 2. Saved listing closing within 7 days (once per day per item)
+        const savedRes = await fetch("/api/saved", { credentials: "include" }).catch(
+          () => null
+        );
+        if (savedRes && savedRes.ok) {
+          const savedData = await savedRes.json().catch(() => null);
+          const now = Date.now();
+          const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+          const todayKey = new Date().toISOString().slice(0, 10);
+
+          for (const s of savedData?.items ?? []) {
+            const target = s.job || s.scholarship;
+            if (!target?.deadline) continue;
+            const diff = new Date(target.deadline).getTime() - now;
+            if (diff > 0 && diff <= sevenDaysMs) {
+              const seenKey = `aven:closing-alert:${s.id}:${todayKey}`;
+              if (!localStorage.getItem(seenKey)) {
+                localStorage.setItem(seenKey, "1");
+                const daysLeft = Math.max(
+                  1,
+                  Math.ceil(diff / (24 * 60 * 60 * 1000))
+                );
+                await showMobileNotification({
+                  title: `Closing in ${daysLeft}d: ${target.title}`,
+                  body: s.job
+                    ? `${target.company} — Apply before it closes`
+                    : `${target.provider || "Scholarship"} — Deadline approaching`,
+                  url: s.job ? `/jobs/${target.id}` : `/scholarships/${target.id}`,
+                  tag: `closing-${s.id}`,
+                });
+                break;
+              }
+            }
           }
         }
       } catch {
@@ -195,7 +224,7 @@ function AppShellInner({
       }
     };
 
-    const timer = setTimeout(checkNewPositions, 2000);
+    const timer = setTimeout(checkAlerts, 2000);
     return () => clearTimeout(timer);
   }, []);
 
