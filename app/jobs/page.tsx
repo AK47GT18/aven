@@ -452,7 +452,7 @@ export default function JobsPage() {
           </div>
         ) : (
           <>
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid gap-3 md:grid-cols-2 min-w-0">
               {jobs.map((job, i) => (
                 <JobCard
                   key={job.id}

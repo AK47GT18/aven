@@ -75,6 +75,25 @@ export async function GET(request: Request) {
           { title: { contains: "messenger", mode: "insensitive" as const } },
         ],
       });
+    } else if (/ict|computer|software|tech|stem|data|network|systems/i.test(field)) {
+      andConditions.push({
+        OR: [
+          { field: { contains: "ICT", mode: "insensitive" as const } },
+          { field: { contains: "Computer", mode: "insensitive" as const } },
+          { field: { contains: "Engineering", mode: "insensitive" as const } },
+          { title: { contains: "software", mode: "insensitive" as const } },
+          { title: { contains: "developer", mode: "insensitive" as const } },
+          { title: { contains: "engineer", mode: "insensitive" as const } },
+          { title: { contains: "ict", mode: "insensitive" as const } },
+          { title: { contains: "it ", mode: "insensitive" as const } },
+          { title: { contains: "data", mode: "insensitive" as const } },
+          { title: { contains: "systems", mode: "insensitive" as const } },
+          { title: { contains: "network", mode: "insensitive" as const } },
+          { title: { contains: "tech", mode: "insensitive" as const } },
+          { description: { contains: "software", mode: "insensitive" as const } },
+          { description: { contains: "computer science", mode: "insensitive" as const } },
+        ],
+      });
     } else {
       andConditions.push({
         OR: [

@@ -77,9 +77,9 @@ export function JobCard({
   return (
     <div
       style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
-      className="animate-card-enter group rounded-2xl bg-white border border-[#E2E8F0] p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:border-[#CBD5E1] hover:shadow-[0_4px_12px_rgba(15,23,42,0.05)] transition-all"
+      className="animate-card-enter min-w-0 w-full max-w-full overflow-hidden group rounded-2xl bg-white border border-[#E2E8F0] p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:border-[#CBD5E1] hover:shadow-[0_4px_12px_rgba(15,23,42,0.05)] transition-all"
     >
-      <div className="flex items-start gap-3.5">
+      <div className="flex items-start gap-3.5 min-w-0">
         <Link
           href={`/jobs/${job.id}`}
           className={`w-11 h-11 rounded-xl border flex items-center justify-center overflow-hidden shrink-0 ${
@@ -100,7 +100,7 @@ export function JobCard({
         </Link>
 
         <Link href={`/jobs/${job.id}`} className="flex-1 min-w-0">
-          <h3 className="font-display font-bold text-[15px] leading-snug text-[#0F172A] line-clamp-2 group-hover:text-[#16A34A] transition-colors">
+          <h3 className="font-display font-bold text-[15px] leading-snug text-[#0F172A] line-clamp-2 break-words group-hover:text-[#16A34A] transition-colors">
             {job.title}
           </h3>
           <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-[#475569] truncate">
@@ -175,9 +175,9 @@ export function ScholarshipCard({
   return (
     <div
       style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
-      className="animate-card-enter group rounded-2xl bg-white border border-[#E2E8F0] p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:border-[#CBD5E1] hover:shadow-[0_4px_12px_rgba(15,23,42,0.05)] transition-all"
+      className="animate-card-enter min-w-0 w-full max-w-full overflow-hidden group rounded-2xl bg-white border border-[#E2E8F0] p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:border-[#CBD5E1] hover:shadow-[0_4px_12px_rgba(15,23,42,0.05)] transition-all"
     >
-      <div className="flex items-start gap-3.5">
+      <div className="flex items-start gap-3.5 min-w-0">
         <Link
           href={`/scholarships/${scholarship.id}`}
           className="w-11 h-11 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center text-[#334155] shrink-0"
@@ -186,7 +186,7 @@ export function ScholarshipCard({
         </Link>
 
         <Link href={`/scholarships/${scholarship.id}`} className="flex-1 min-w-0">
-          <h3 className="font-display font-bold text-[15px] leading-snug text-[#0F172A] line-clamp-2 group-hover:text-[#16A34A] transition-colors">
+          <h3 className="font-display font-bold text-[15px] leading-snug text-[#0F172A] line-clamp-2 break-words group-hover:text-[#16A34A] transition-colors">
             {scholarship.title}
           </h3>
           <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-[#475569] truncate">

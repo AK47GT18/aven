@@ -87,6 +87,36 @@ export async function GET(request: Request) {
     fieldRows.flatMap((fr) => fr.relatedFields ?? [])
   );
 
+  // Computer Engineering / STEM / ICT fields cover Computer Science, Software, IT, and Engineering roles
+  const hasStemOrCompEng =
+    allUserFields.some((f) => /computer|ict|software|engineering|stem|tech/i.test(f)) ||
+    /computer|software|ict|engineering/i.test(profile.programme ?? "");
+
+  if (hasStemOrCompEng) {
+    relatedFieldNames.add("ICT and Computer Science");
+    relatedFieldNames.add("Engineering");
+    relatedFieldNames.add("Computer Engineering");
+    relatedFieldNames.add("Information Technology");
+    relatedFieldNames.add("Mathematics and Statistics");
+  }
+
+  const stemKeywords = hasStemOrCompEng
+    ? [
+        "software",
+        "developer",
+        "engineer",
+        "ict",
+        "computer",
+        "systems",
+        "network",
+        "data",
+        "tech",
+        "it officer",
+        "programmer",
+        "devops",
+      ]
+    : [];
+
   const userKeywords = [
     ...(profile.skills ?? []),
     ...(profile.programme ? [profile.programme] : []),
@@ -94,6 +124,7 @@ export async function GET(request: Request) {
       ...(q.programme ? [q.programme] : []),
       ...(q.field ? [q.field] : []),
     ]),
+    ...stemKeywords,
     ...(profile.licence ? [profile.licence] : []),
     ...(profile.licenceLevel ? [profile.licenceLevel] : []),
   ]

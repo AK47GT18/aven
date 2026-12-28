@@ -26,7 +26,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { AuthPanel } from "@/components/AuthPanel";
 import Loader5 from "@/components/ui/loader-5";
-import { invalidateCache } from "@/lib/client-cache";
+import { getCached, invalidateCache, setCached } from "@/lib/client-cache";
 
 interface ExtraQualification {
   level: string;
@@ -112,18 +112,41 @@ export default function ProfilePage() {
     field: "",
   });
 
-  const loadSession = useCallback(async () => {
+  const loadSession = useCallback(async (force = false) => {
+    const cached = !force
+      ? getCached<{
+          user: typeof user;
+          profile: UserProfile;
+          reference: typeof reference;
+        }>("profile:page:data")
+      : null;
+
+    if (cached) {
+      setUser(cached.user);
+      setProfile(cached.profile);
+      if (cached.reference) setReference(cached.reference);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
       const [profRes, refRes] = await Promise.all([
         fetch("/api/profile", { credentials: "include" }),
         fetch("/api/reference"),
       ]);
-      if (refRes.ok) setReference(await refRes.json());
+      const nextRef = refRes.ok ? await refRes.json() : null;
+      if (nextRef) setReference(nextRef);
+
       if (profRes.ok) {
         const data = await profRes.json();
         setUser(data.user);
         setProfile(data.profile);
+        setCached(
+          "profile:page:data",
+          { user: data.user, profile: data.profile, reference: nextRef },
+          300_000
+        );
       } else {
         setUser(null);
       }
@@ -163,6 +186,7 @@ export default function ProfilePage() {
         setPrefsOpen(false);
         invalidateCache("shell:profile");
         invalidateCache("home:matches");
+        invalidateCache("profile:page:data");
         setStatusBanner({
           tone: "success",
           text: "Matching preferences updated.",
@@ -225,6 +249,7 @@ export default function ProfilePage() {
         throw new Error(data?.error || "Could not update profile picture.");
       }
       setUser((prev) => (prev ? { ...prev, image: data.image } : prev));
+      invalidateCache("profile:page:data");
       setStatusBanner({ tone: "success", text: "Profile picture updated." });
     } catch (err) {
       setStatusBanner({
@@ -373,9 +398,6 @@ export default function ProfilePage() {
                   <h2 className="font-display text-lg font-bold truncate">
                     {user.name}
                   </h2>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#16A34A]">
-                    · {user.role}
-                  </span>
                 </div>
                 <p className="font-mono text-xs text-[var(--foreground-secondary)] truncate">
                   {user.email}
@@ -1394,6 +1416,7 @@ export default function ProfilePage() {
                       throw new Error(d.message || d.error || "Invalid OTP code.");
                     }
                     setUser({ ...user, emailVerified: true });
+                    invalidateCache("profile:page:data");
                     setOtpModalOpen(false);
                     setStatusBanner({
                       tone: "success",
