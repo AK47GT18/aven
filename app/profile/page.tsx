@@ -85,6 +85,7 @@ export default function ProfilePage() {
   });
   const [pwSaving, setPwSaving] = useState(false);
   const [pwError, setPwError] = useState("");
+  const [newSkill, setNewSkill] = useState("");
 
   const loadSession = useCallback(async () => {
     setLoading(true);
@@ -418,6 +419,234 @@ export default function ProfilePage() {
               </div>
             </button>
           </div>
+
+          {/* Qualifications, Licence & Skills Section */}
+          <section className="rounded-2xl bg-white border border-[#E2E8F0] p-5 sm:p-6 space-y-4 shadow-2xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-sm sm:text-base font-bold text-[#0F172A]">
+                  Qualifications, Licence &amp; Skills
+                </h3>
+                <p className="text-xs text-[#64748B]">
+                  Used to match you with relevant Malawi jobs &amp; scholarships
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => savePreferences()}
+                className="rounded-full bg-[#16A34A] text-white px-4 py-1.5 text-xs font-bold hover:bg-[#15803D] disabled:opacity-60 transition"
+              >
+                {saving ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-[#64748B]">
+                  Qualification Level
+                </label>
+                <select
+                  value={profile.level ?? ""}
+                  onChange={(e) =>
+                    setProfile({ ...profile, level: e.target.value || null })
+                  }
+                  className="w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#16A34A]"
+                >
+                  <option value="">Any level</option>
+                  {(reference?.levels ?? []).map((l) => (
+                    <option key={l.name} value={l.name}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-[#64748B]">
+                  Programme / Certificate Title
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. BSc Computer Science, MSCE"
+                  value={profile.programme ?? ""}
+                  onChange={(e) =>
+                    setProfile({ ...profile, programme: e.target.value || null })
+                  }
+                  className="w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:border-[#16A34A]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-[#64748B]">
+                  Career Field
+                </label>
+                <select
+                  value={profile.field ?? ""}
+                  onChange={(e) =>
+                    setProfile({ ...profile, field: e.target.value || null })
+                  }
+                  className="w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#16A34A]"
+                >
+                  <option value="">Any field</option>
+                  {(reference?.fields ?? []).map((f) => (
+                    <option key={f.name} value={f.name}>
+                      {f.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-[#64748B]">
+                  Preferred District
+                </label>
+                <select
+                  value={profile.district ?? ""}
+                  onChange={(e) =>
+                    setProfile({ ...profile, district: e.target.value || null })
+                  }
+                  className="w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#16A34A]"
+                >
+                  <option value="">Any district</option>
+                  {(reference?.districts ?? []).map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-[#64748B]">
+                  Licence / Permit
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Class CE, NMCM, ACCA"
+                  value={profile.licence ?? ""}
+                  onChange={(e) =>
+                    setProfile({ ...profile, licence: e.target.value || null })
+                  }
+                  className="w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:border-[#16A34A]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-semibold text-[#64748B]">
+                    Licence Grade
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. PSV, Grade 1"
+                    value={profile.licenceLevel ?? ""}
+                    onChange={(e) =>
+                      setProfile({
+                        ...profile,
+                        licenceLevel: e.target.value || null,
+                      })
+                    }
+                    className="w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:border-[#16A34A]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-semibold text-[#64748B]">
+                    Experience (yrs)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={50}
+                    value={profile.experienceYears}
+                    onChange={(e) =>
+                      setProfile({
+                        ...profile,
+                        experienceYears: Number.parseInt(e.target.value, 10) || 0,
+                      })
+                    }
+                    className="w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#16A34A]"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Interactive Skills Chips */}
+            <div className="space-y-2 pt-1">
+              <label className="block text-[11px] font-semibold text-[#64748B]">
+                Skills
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {(profile.skills ?? []).length === 0 ? (
+                  <span className="text-xs text-[#94A3B8]">
+                    No skills added yet. Add skills below for better job matches.
+                  </span>
+                ) : (
+                  (profile.skills ?? []).map((skill) => (
+                    <span
+                      key={skill}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#F1F5F9] border border-[#E2E8F0] px-3 py-1 text-xs font-semibold text-[#0F172A]"
+                    >
+                      {skill}
+                      <button
+                        type="button"
+                        aria-label={`Remove ${skill}`}
+                        onClick={() =>
+                          setProfile({
+                            ...profile,
+                            skills: (profile.skills ?? []).filter(
+                              (s) => s !== skill
+                            ),
+                          })
+                        }
+                        className="text-[#94A3B8] hover:text-red-600"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </span>
+                  ))
+                )}
+              </div>
+              <div className="flex items-center gap-2 max-w-md">
+                <input
+                  type="text"
+                  placeholder="Add a skill (e.g. Driving, Excel, Accounting)"
+                  value={newSkill}
+                  onChange={(e) => setNewSkill(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      const clean = newSkill.trim();
+                      if (clean && !(profile.skills ?? []).includes(clean)) {
+                        setProfile({
+                          ...profile,
+                          skills: [...(profile.skills ?? []), clean],
+                        });
+                      }
+                      setNewSkill("");
+                    }
+                  }}
+                  className="flex-1 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:border-[#16A34A]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const clean = newSkill.trim();
+                    if (clean && !(profile.skills ?? []).includes(clean)) {
+                      setProfile({
+                        ...profile,
+                        skills: [...(profile.skills ?? []), clean],
+                      });
+                    }
+                    setNewSkill("");
+                  }}
+                  className="rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#16A34A] hover:border-[#16A34A] transition"
+                >
+                  Add
+                </button>
+              </div>
+            </div>
+          </section>
 
           {/* Preferences & Security Sections */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

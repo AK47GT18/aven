@@ -46,6 +46,7 @@ export function AuthPanel({
   const [otp, setOtp] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [showExtras, setShowExtras] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -469,26 +470,21 @@ export function AuthPanel({
             </div>
           )}
 
-          <form onSubmit={submitHandler} noValidate className="space-y-4">
+          <form onSubmit={submitHandler} noValidate className="space-y-3.5">
             {view === "register" && (
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#4A6355]">
-                  Full Name
-                </label>
-                <div
-                  className={`flex items-center gap-2.5 rounded-xl bg-[#F8FAFC] border px-3.5 py-2.5 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
-                    error ? "border-red-400" : "border-[#E2E8F0]"
-                  }`}
-                >
-                  <User className="w-4 h-4 text-[#7A9184] shrink-0" />
-                  <input
-                    type="text"
-                    placeholder="Your full name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="w-full bg-transparent text-sm text-[#14532D] placeholder:text-[#7A9184] outline-none"
-                  />
-                </div>
+              <div
+                className={`flex items-center gap-3 rounded-2xl bg-[#F1F5F3] border px-4 py-3 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
+                  error ? "border-red-400" : "border-transparent"
+                }`}
+              >
+                <User className="w-4 h-4 text-[#64748B] shrink-0" />
+                <input
+                  type="text"
+                  placeholder="Full Name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full bg-transparent text-sm text-[#0F172A] placeholder:text-[#64748B] outline-none"
+                />
               </div>
             )}
 
@@ -496,24 +492,19 @@ export function AuthPanel({
               view === "register" ||
               view === "otp-request" ||
               view === "forgot-email") && (
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#4A6355]">
-                  Email
-                </label>
-                <div
-                  className={`flex items-center gap-2.5 rounded-xl bg-[#F8FAFC] border px-3.5 py-2.5 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
-                    error ? "border-red-400" : "border-[#E2E8F0]"
-                  }`}
-                >
-                  <Mail className="w-4 h-4 text-[#7A9184] shrink-0" />
-                  <input
-                    type="email"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-transparent text-sm text-[#14532D] placeholder:text-[#7A9184] outline-none"
-                  />
-                </div>
+              <div
+                className={`flex items-center gap-3 rounded-2xl bg-[#F1F5F3] border px-4 py-3 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
+                  error ? "border-red-400" : "border-transparent"
+                }`}
+              >
+                <Mail className="w-4 h-4 text-[#64748B] shrink-0" />
+                <input
+                  type="email"
+                  placeholder="Enter Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-transparent text-sm text-[#0F172A] placeholder:text-[#64748B] outline-none"
+                />
               </div>
             )}
 
@@ -521,7 +512,7 @@ export function AuthPanel({
               view === "verify-signup-otp" ||
               view === "forgot-reset") && (
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#4A6355]">
+                <label className="text-xs font-semibold text-[#475569]">
                   6-Digit OTP Code
                 </label>
                 <input
@@ -533,80 +524,62 @@ export function AuthPanel({
                   onChange={(e) =>
                     setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
                   }
-                  className={`w-full text-center font-[family-name:var(--font-mono)] tracking-[0.5em] text-lg font-bold rounded-xl bg-[#F8FAFC] text-[#14532D] border px-4 py-2.5 outline-none transition-all focus:bg-white focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] ${
-                    error ? "border-red-400" : "border-[#E2E8F0]"
+                  className={`w-full text-center font-[family-name:var(--font-mono)] tracking-[0.5em] text-lg font-bold rounded-2xl bg-[#F1F5F3] text-[#0F172A] border px-4 py-3 outline-none transition-all focus:bg-white focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] ${
+                    error ? "border-red-400" : "border-transparent"
                   }`}
-                />
-              </div>
-            )}
-
-            {view === "register" && (
-              <div className="space-y-2.5 pt-1 border-t border-[#EEF2F0]">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6C8575]">
-                  Skills &amp; Licence (for Job Matching)
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <select
-                    value={signupLevel}
-                    onChange={(e) => setSignupLevel(e.target.value)}
-                    className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#14532D] outline-none focus:border-[#16A34A]"
-                  >
-                    <option value="">Qualification</option>
-                    {["JCE", "MSCE", "Certificate", "Diploma", "Bachelors", "Masters", "PhD"].map(
-                      (l) => (
-                        <option key={l} value={l}>
-                          {l}
-                        </option>
-                      )
-                    )}
-                  </select>
-                  <input
-                    type="text"
-                    placeholder="Licence (e.g. Class CE)"
-                    value={signupLicence}
-                    onChange={(e) => setSignupLicence(e.target.value)}
-                    className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#14532D] placeholder:text-[#7A9184] outline-none focus:border-[#16A34A]"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Licence level / grade"
-                    value={signupLicenceLevel}
-                    onChange={(e) => setSignupLicenceLevel(e.target.value)}
-                    className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#14532D] placeholder:text-[#7A9184] outline-none focus:border-[#16A34A]"
-                  />
-                </div>
-                <input
-                  type="text"
-                  placeholder="Skills (comma-separated, e.g. Driving, Excel, Plumbing)"
-                  value={signupSkills}
-                  onChange={(e) => setSignupSkills(e.target.value)}
-                  className="w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#14532D] placeholder:text-[#7A9184] outline-none focus:border-[#16A34A]"
                 />
               </div>
             )}
 
             {view === "login" && (
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#4A6355]">
-                  Password
-                </label>
+              <div
+                className={`flex items-center gap-3 rounded-2xl bg-[#F1F5F3] border px-4 py-3 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
+                  error ? "border-red-400" : "border-transparent"
+                }`}
+              >
+                <Lock className="w-4 h-4 text-[#64748B] shrink-0" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-transparent text-sm text-[#0F172A] placeholder:text-[#64748B] outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="text-[#64748B] hover:text-[#0F172A]"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            )}
+
+            {(view === "register" || view === "forgot-reset") && (
+              <>
                 <div
-                  className={`flex items-center gap-2.5 rounded-xl bg-[#F8FAFC] border px-3.5 py-2.5 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
-                    error ? "border-red-400" : "border-[#E2E8F0]"
+                  className={`flex items-center gap-3 rounded-2xl bg-[#F1F5F3] border px-4 py-3 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
+                    error ? "border-red-400" : "border-transparent"
                   }`}
                 >
-                  <Lock className="w-4 h-4 text-[#7A9184] shrink-0" />
+                  <Lock className="w-4 h-4 text-[#64748B] shrink-0" />
                   <input
                     type={showPassword ? "text" : "password"}
-                    placeholder="Password (min 8 chars)"
+                    placeholder={
+                      view === "forgot-reset" ? "New Password" : "Password"
+                    }
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-transparent text-sm text-[#14532D] placeholder:text-[#7A9184] outline-none"
+                    className="w-full bg-transparent text-sm text-[#0F172A] placeholder:text-[#64748B] outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="text-[#7A9184] hover:text-[#14532D]"
+                    className="text-[#64748B] hover:text-[#0F172A]"
                   >
                     {showPassword ? (
                       <EyeOff className="w-4 h-4" />
@@ -615,117 +588,94 @@ export function AuthPanel({
                     )}
                   </button>
                 </div>
-              </div>
-            )}
 
-            {(view === "register" || view === "forgot-reset") && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#4A6355]">
-                    {view === "forgot-reset" ? "New Password" : "Password"}
-                  </label>
-                  <div
-                    className={`flex items-center gap-2 rounded-xl bg-[#F8FAFC] border px-3 py-2.5 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
-                      error ? "border-red-400" : "border-[#E2E8F0]"
-                    }`}
+                <div
+                  className={`flex items-center gap-3 rounded-2xl bg-[#F1F5F3] border px-4 py-3 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
+                    error ? "border-red-400" : "border-transparent"
+                  }`}
+                >
+                  <Lock className="w-4 h-4 text-[#64748B] shrink-0" />
+                  <input
+                    type={showConfirm ? "text" : "password"}
+                    placeholder="Confirm password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="w-full bg-transparent text-sm text-[#0F172A] placeholder:text-[#64748B] outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirm((v) => !v)}
+                    className="text-[#64748B] hover:text-[#0F172A]"
                   >
-                    <Lock className="w-4 h-4 text-[#7A9184] shrink-0" />
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Min 8 chars"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full bg-transparent text-sm text-[#14532D] placeholder:text-[#7A9184] outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      className="text-[#7A9184] hover:text-[#14532D]"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
+                    {showConfirm ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
                 </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#4A6355]">
-                    Confirm
-                  </label>
-                  <div
-                    className={`flex items-center gap-2 rounded-xl bg-[#F8FAFC] border px-3 py-2.5 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
-                      error ? "border-red-400" : "border-[#E2E8F0]"
-                    }`}
-                  >
-                    <Lock className="w-4 h-4 text-[#7A9184] shrink-0" />
-                    <input
-                      type={showConfirm ? "text" : "password"}
-                      placeholder="Repeat"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="w-full bg-transparent text-sm text-[#14532D] placeholder:text-[#7A9184] outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirm((v) => !v)}
-                      className="text-[#7A9184] hover:text-[#14532D]"
-                    >
-                      {showConfirm ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
+              </>
             )}
 
             {view === "register" && (
-              <div className="space-y-2.5 pt-1 border-t border-[#EEF2F0]">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6C8575]">
-                  Skills &amp; Licence (for Job Matching)
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <select
-                    value={signupLevel}
-                    onChange={(e) => setSignupLevel(e.target.value)}
-                    className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#14532D] outline-none focus:border-[#16A34A]"
-                  >
-                    <option value="">Qualification</option>
-                    {["JCE", "MSCE", "Certificate", "Diploma", "Bachelors", "Masters", "PhD"].map(
-                      (l) => (
-                        <option key={l} value={l}>
-                          {l}
-                        </option>
-                      )
-                    )}
-                  </select>
-                  <input
-                    type="text"
-                    placeholder="Licence (e.g. Class CE)"
-                    value={signupLicence}
-                    onChange={(e) => setSignupLicence(e.target.value)}
-                    className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#14532D] placeholder:text-[#7A9184] outline-none focus:border-[#16A34A]"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Licence level / grade"
-                    value={signupLicenceLevel}
-                    onChange={(e) => setSignupLicenceLevel(e.target.value)}
-                    className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#14532D] placeholder:text-[#7A9184] outline-none focus:border-[#16A34A]"
-                  />
-                </div>
-                <input
-                  type="text"
-                  placeholder="Skills (comma-separated, e.g. Driving, Excel, Plumbing)"
-                  value={signupSkills}
-                  onChange={(e) => setSignupSkills(e.target.value)}
-                  className="w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#14532D] placeholder:text-[#7A9184] outline-none focus:border-[#16A34A]"
-                />
+              <div className="pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => setShowExtras((v) => !v)}
+                  className="text-xs font-semibold text-[#16A34A] hover:underline"
+                >
+                  {showExtras
+                    ? "Hide qualification & skills"
+                    : "+ Add qualification, licence & skills (optional)"}
+                </button>
+
+                {showExtras && (
+                  <div className="mt-2.5 space-y-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <select
+                        value={signupLevel}
+                        onChange={(e) => setSignupLevel(e.target.value)}
+                        className="rounded-2xl bg-[#F1F5F3] border border-transparent px-3 py-2.5 text-xs text-[#0F172A] outline-none focus:bg-white focus:border-[#16A34A]"
+                      >
+                        <option value="">Qualification</option>
+                        {[
+                          "JCE",
+                          "MSCE",
+                          "Certificate",
+                          "Diploma",
+                          "Bachelors",
+                          "Masters",
+                          "PhD",
+                        ].map((l) => (
+                          <option key={l} value={l}>
+                            {l}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="text"
+                        placeholder="Licence (e.g. Class CE)"
+                        value={signupLicence}
+                        onChange={(e) => setSignupLicence(e.target.value)}
+                        className="rounded-2xl bg-[#F1F5F3] border border-transparent px-3 py-2.5 text-xs text-[#0F172A] placeholder:text-[#64748B] outline-none focus:bg-white focus:border-[#16A34A]"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Grade / level"
+                        value={signupLicenceLevel}
+                        onChange={(e) => setSignupLicenceLevel(e.target.value)}
+                        className="rounded-2xl bg-[#F1F5F3] border border-transparent px-3 py-2.5 text-xs text-[#0F172A] placeholder:text-[#64748B] outline-none focus:bg-white focus:border-[#16A34A]"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Skills (e.g. Driving, Excel, Plumbing)"
+                      value={signupSkills}
+                      onChange={(e) => setSignupSkills(e.target.value)}
+                      className="w-full rounded-2xl bg-[#F1F5F3] border border-transparent px-3.5 py-2.5 text-xs text-[#0F172A] placeholder:text-[#64748B] outline-none focus:bg-white focus:border-[#16A34A]"
+                    />
+                  </div>
+                )}
               </div>
             )}
 
@@ -760,33 +710,33 @@ export function AuthPanel({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-xl bg-[#16A34A] text-white py-3.5 text-xs font-bold tracking-wider uppercase shadow-sm hover:bg-[#15803D] disabled:opacity-70 transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+              className="w-full rounded-full bg-[#16A34A] text-white py-3.5 text-sm font-bold shadow-sm hover:bg-[#15803D] disabled:opacity-70 transition-all active:scale-[0.99] flex items-center justify-center gap-2"
             >
               {submitting ? (
                 <>
                   <Loader className="w-4 h-4 animate-spin" />
                   <span>
                     {view === "login"
-                      ? "SIGNING IN..."
+                      ? "Signing in..."
                       : view === "register"
-                        ? "CREATING ACCOUNT..."
+                        ? "Creating account..."
                         : view === "otp-request" || view === "forgot-email"
-                          ? "SENDING CODE..."
+                          ? "Sending code..."
                           : view === "forgot-reset"
-                            ? "UPDATING..."
-                            : "VERIFYING..."}
+                            ? "Updating..."
+                            : "Verifying..."}
                   </span>
                 </>
               ) : view === "login" ? (
-                "LOGIN"
+                "Login"
               ) : view === "register" ? (
-                "SIGN UP"
+                "Sign Up"
               ) : view === "otp-request" || view === "forgot-email" ? (
-                "SEND 6-DIGIT CODE"
+                "Send 6-Digit Code"
               ) : view === "forgot-reset" ? (
-                "UPDATE PASSWORD"
+                "Update Password"
               ) : (
-                "VERIFY & CONTINUE"
+                "Verify & Continue"
               )}
             </button>
           </form>
