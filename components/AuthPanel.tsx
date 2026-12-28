@@ -23,6 +23,38 @@ type AuthView =
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function LeafAccent({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 80 80"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <path
+        d="M68 14C46 14 28 28 24 48C44 48 62 34 68 14Z"
+        fill="#4D7C42"
+      />
+      <path
+        d="M68 14C52 28 38 40 24 48"
+        stroke="#2E5227"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M36 52C22 46 12 34 10 20C24 22 36 34 36 52Z"
+        fill="#6B9E5A"
+      />
+      <path
+        d="M10 20C20 32 28 42 36 52"
+        stroke="#3B6431"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function AuthPanel({
   initialView = "login",
   fullPage = false,
@@ -91,7 +123,7 @@ export function AuthPanel({
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         throw new Error(
-          "Sign-in timed out after 20s. Please check your database/network connection and try again."
+          "Sign-in timed out after 20s. Please check your connection and try again."
         );
       }
       throw err;
@@ -140,6 +172,7 @@ export function AuthPanel({
       triggerError("Passwords do not match.");
       return;
     }
+
     setSubmitting(true);
     try {
       await postAuth("/api/auth/sign-up/email", {
@@ -147,59 +180,58 @@ export function AuthPanel({
         email: cleanEmail,
         password,
       });
-      await postAuth("/api/auth/email-otp/send-verification-otp", {
-        email: cleanEmail,
-        type: "email-verification",
-      }).catch(() => {});
-      setOtp("");
-      setInfo(
-        `We sent a 6-digit verification code to ${cleanEmail}. (In local dev, check the server terminal.)`
-      );
-      setView("verify-signup-otp");
-    } catch (err) {
-      triggerError(err instanceof Error ? err.message : "Registration failed");
-    } finally {
-      setSubmitting(false);
-    }
-  }
 
-  async function handleVerifySignupOtp(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    const cleanEmail = validEmail();
-    if (!cleanEmail) return;
-    if (otp.trim().length !== 6) {
-      triggerError("Enter the 6-digit code.");
-      return;
-    }
-    setSubmitting(true);
-    try {
-      await postAuth("/api/auth/email-otp/verify-email", {
-        email: cleanEmail,
-        otp: otp.trim(),
-      });
-      if (signupLevel || signupLicence.trim() || signupLicenceLevel.trim() || signupSkills.trim()) {
+      const skills = signupSkills
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      if (
+        signupLevel ||
+        signupLicence.trim() ||
+        signupLicenceLevel.trim() ||
+        skills.length > 0
+      ) {
         await fetch("/api/profile", {
           method: "PUT",
-          credentials: "include",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify({
             level: signupLevel || null,
             licence: signupLicence.trim() || null,
             licenceLevel: signupLicenceLevel.trim() || null,
-            skills: signupSkills
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean),
+            skills,
             experienceYears: 0,
             notificationsEnabled: true,
           }),
-        }).catch(() => {});
+        }).catch(() => null);
       }
+
+      try {
+        const settingsRes = await fetch("/api/admin/settings");
+        const settingsData = settingsRes.ok
+          ? await settingsRes.json().catch(() => null)
+          : null;
+        if (settingsData?.settings?.requireEmailOtp) {
+          await postAuth("/api/auth/email-otp/send-verification-otp", {
+            email: cleanEmail,
+            type: "email-verification",
+          });
+          setInfo(
+            `Account created! We sent a 6-digit verification code to ${cleanEmail}.`
+          );
+          setOtp("");
+          setView("verify-signup-otp");
+          return;
+        }
+      } catch {
+        // Proceed if OTP check is unavailable
+      }
+
       await onSuccess({ isNewSignup: true });
     } catch (err) {
       triggerError(
-        err instanceof Error ? err.message : "Invalid or expired code."
+        err instanceof Error ? err.message : "Could not create account"
       );
     } finally {
       setSubmitting(false);
@@ -217,13 +249,13 @@ export function AuthPanel({
         email: cleanEmail,
         type: "sign-in",
       });
+      setInfo(`We sent a 6-digit sign-in code to ${cleanEmail}.`);
       setOtp("");
-      setInfo(
-        `A 6-digit login code was sent to ${cleanEmail}. (In local dev, check the server terminal.)`
-      );
       setView("otp-verify");
     } catch (err) {
-      triggerError(err instanceof Error ? err.message : "Could not send code.");
+      triggerError(
+        err instanceof Error ? err.message : "Failed to send OTP code."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -234,8 +266,8 @@ export function AuthPanel({
     setError(null);
     const cleanEmail = validEmail();
     if (!cleanEmail) return;
-    if (otp.trim().length !== 6) {
-      triggerError("Enter the 6-digit code.");
+    if (otp.trim().length < 6) {
+      triggerError("Enter the 6-digit code from your email.");
       return;
     }
     setSubmitting(true);
@@ -247,7 +279,32 @@ export function AuthPanel({
       await onSuccess({ isNewSignup: false });
     } catch (err) {
       triggerError(
-        err instanceof Error ? err.message : "Invalid or expired code."
+        err instanceof Error ? err.message : "Invalid or expired OTP code."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleVerifySignupOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    const cleanEmail = validEmail();
+    if (!cleanEmail) return;
+    if (otp.trim().length < 6) {
+      triggerError("Enter the 6-digit verification code.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await postAuth("/api/auth/email-otp/verify-email", {
+        email: cleanEmail,
+        otp: otp.trim(),
+      });
+      await onSuccess({ isNewSignup: true });
+    } catch (err) {
+      triggerError(
+        err instanceof Error ? err.message : "Invalid verification code."
       );
     } finally {
       setSubmitting(false);
@@ -264,12 +321,10 @@ export function AuthPanel({
       await postAuth("/api/auth/email-otp/request-password-reset", {
         email: cleanEmail,
       });
+      setInfo(`If ${cleanEmail} exists, a 6-digit reset code has been sent.`);
       setOtp("");
       setPassword("");
       setConfirmPassword("");
-      setInfo(
-        `Password reset code sent to ${cleanEmail}. (In local dev, check the server terminal.)`
-      );
       setView("forgot-reset");
     } catch (err) {
       triggerError(
@@ -285,7 +340,7 @@ export function AuthPanel({
     setError(null);
     const cleanEmail = validEmail();
     if (!cleanEmail) return;
-    if (otp.trim().length !== 6) {
+    if (otp.trim().length < 6) {
       triggerError("Enter the 6-digit reset code.");
       return;
     }
@@ -309,7 +364,9 @@ export function AuthPanel({
       setConfirmPassword("");
       setView("login");
     } catch (err) {
-      triggerError(err instanceof Error ? err.message : "Reset failed.");
+      triggerError(
+        err instanceof Error ? err.message : "Invalid or expired reset code."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -332,112 +389,73 @@ export function AuthPanel({
 
   return (
     <div
-      className={`w-full bg-white grid grid-cols-1 md:grid-cols-[1.15fr_1fr] overflow-hidden ${
-        fullPage
-          ? "min-h-screen"
-          : "mx-auto max-w-5xl rounded-[28px] border border-[#E5E9E7] shadow-xl min-h-[600px]"
+      className={`w-full bg-[#F2F8F5] flex items-center justify-center ${
+        fullPage ? "min-h-[100dvh] sm:p-6" : "p-2 sm:p-4 rounded-3xl"
       }`}
     >
-      {/* Mobile Curved Botanical Header (Compact so Login fits above the fold) */}
-      <div className="md:hidden relative w-full">
+      {/* 1-to-1 Botanical Card (Mobile full-bleed / Desktop centered phone card) */}
+      <div
+        className={`relative w-full max-w-[410px] bg-white overflow-hidden flex flex-col ${
+          fullPage
+            ? "min-h-[100dvh] sm:min-h-0 sm:rounded-[34px] sm:shadow-[0_24px_60px_rgba(15,41,26,0.10)] sm:border sm:border-[#E2ECE6]"
+            : "rounded-[34px] shadow-[0_24px_60px_rgba(15,41,26,0.10)] border border-[#E2ECE6]"
+        }`}
+      >
+        {/* TOP SECTION: Curved Botanical Leaves on Login / Clean Back + Leaf on Register */}
         {view === "login" ? (
-          <div className="relative h-32 w-full overflow-hidden bg-[#0B2919]">
+          <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-[#0B2919] shrink-0">
             <img
               src="/images/auth-leaves.jpg?v=2"
               alt="Aven Malawi"
               className="h-full w-full object-cover opacity-90"
             />
-            <div className="absolute inset-0 bg-[#052E16]/35 flex items-center justify-center pb-4">
-              <img
-                src="/images/aven-logo.jpg?v=2"
-                alt="Aven Malawi"
-                className="w-11 h-11 rounded-2xl border-2 border-white/80 object-cover shadow-lg"
-              />
+            <div className="absolute inset-0 bg-[#052E16]/30 flex items-center justify-center pb-6">
+              <div className="w-12 h-12 rounded-2xl border-2 border-white/85 overflow-hidden shadow-lg bg-white/10 backdrop-blur-xs">
+                <img
+                  src="/images/aven-logo.jpg?v=2"
+                  alt="Aven Malawi"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
+            {/* Diagonal Smooth Wave Cutout matching reference */}
             <svg
-              viewBox="0 0 1440 120"
+              viewBox="0 0 1440 220"
               preserveAspectRatio="none"
-              className="absolute bottom-0 left-0 w-full h-8 text-white fill-current"
+              className="absolute -bottom-px left-0 w-full h-16 text-white fill-current"
             >
-              <path d="M0,64 C360,120 1080,0 1440,64 L1440,120 L0,120 Z" />
+              <path d="M0,95 C320,210 880,145 1440,0 L1440,220 L0,220 Z" />
             </svg>
           </div>
         ) : (
-          <div className="px-5 pt-4 flex items-center justify-between">
+          <div className="relative px-6 pt-5 pb-1 flex items-center justify-between">
             <button
               type="button"
               onClick={() => switchView("login")}
               aria-label="Back to Login"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5F3] text-[#14532D]"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F1F5F3] text-[#14532D] hover:bg-[#E2ECE6] transition"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <img
-              src="/images/aven-logo.jpg?v=2"
-              alt="Aven Malawi"
-              className="w-7 h-7 rounded-xl object-cover"
-            />
           </div>
         )}
-      </div>
 
-      {/* LEFT (~54% Desktop Only): Pure Botanical Image + Glowing White Editorial Text + 45° Diagonal Cut */}
-      <div className="hidden md:flex relative min-h-full flex-col justify-between p-12 pr-28 overflow-hidden [clip-path:polygon(0_0,100%_0,80%_100%,0_100%)]">
-        <img
-          src="/images/auth-leaves.jpg?v=2"
-          alt="Aven Malawi botanical backdrop"
-          className="absolute inset-0 w-full h-full object-cover"
+        {/* Decorative Leaf Accent on Right Edge (exact reference detail) */}
+        <LeafAccent
+          className={`pointer-events-none absolute right-[-10px] w-16 h-16 opacity-90 ${
+            view === "login" ? "top-[168px] sm:top-[184px]" : "top-6"
+          }`}
         />
-        {/* Subtle bottom-only readability scrim so text shines without washing out the leaves */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#052E16]/85 via-[#052E16]/25 to-transparent" />
 
-        {/* Top Brand */}
-        <div className="relative z-10 flex items-center gap-3">
-          <img
-            src="/images/aven-logo.jpg?v=2"
-            alt="Aven Malawi"
-            className="w-10 h-10 rounded-2xl border border-white/30 object-cover shadow-md"
-          />
-          <span className="font-[family-name:var(--font-dm-sans)] font-extrabold text-lg tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
-            Aven Malawi
-          </span>
-        </div>
-
-        {/* Bottom Shining Editorial Headline */}
-        <div className="relative z-10 mt-auto pt-12 space-y-3 max-w-sm">
-          <h2 className="font-[family-name:var(--font-dm-sans)] text-3xl sm:text-4xl font-extrabold leading-[1.12] tracking-tight text-white drop-shadow-[0_2px_16px_rgba(255,255,255,0.22)]">
-            Your next opportunity in Malawi starts here.
-          </h2>
-          <p className="text-sm text-white/90 leading-relaxed drop-shadow-[0_1px_8px_rgba(0,0,0,0.4)]">
-            Verified jobs across 28 districts, local &amp; international
-            scholarships, and timely closing reminders.
-          </p>
-          <p className="pt-2 text-xs font-semibold tracking-wide text-[#BBF7D0] drop-shadow-sm">
-            11+ Job Portals · 5+ Scholarship Sources · Updated Daily
-          </p>
-        </div>
-      </div>
-
-      {/* RIGHT (~46% on desktop, full clean white card on mobile) */}
-      <div className="px-6 py-4 sm:p-12 flex flex-col justify-center bg-white text-[#14532D]">
+        {/* FORM BODY */}
         <div
           key={shakeKey}
-          className={`mx-auto w-full max-w-md ${
+          className={`px-6 pb-6 pt-2 sm:px-8 sm:pb-8 flex-1 flex flex-col justify-center ${
             shakeKey > 0 ? "animate-auth-shake" : ""
           }`}
         >
-          {view !== "login" && view !== "register" && (
-            <button
-              type="button"
-              onClick={() => switchView("login")}
-              className="mb-3 inline-flex items-center gap-1 text-xs font-semibold text-[#4A6355] hover:text-[#16A34A]"
-            >
-              <ChevronLeft className="w-4 h-4" /> Back to Log in
-            </button>
-          )}
-
-          <div className="space-y-0.5 mb-4 text-center md:text-left">
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#14532D]">
+          <div className="text-center space-y-1 mb-5">
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#14532D]">
               {view === "login"
                 ? "Welcome back"
                 : view === "register"
@@ -445,45 +463,45 @@ export function AuthPanel({
                   : view === "otp-request" || view === "otp-verify"
                     ? "Sign in with OTP"
                     : view === "verify-signup-otp"
-                      ? "Verify your email"
+                      ? "Verify email"
                       : "Reset password"}
             </h1>
-            <p className="text-xs sm:text-sm text-[#6C8575]">
+            <p className="text-xs text-[#6C8575]">
               {view === "login"
-                ? "Login to your account"
+                ? "login to your account"
                 : view === "register"
                   ? "Create your new account"
                   : view === "otp-request"
-                    ? "We'll send a 6-digit one-time code to your email."
+                    ? "We'll send a 6-digit code to your email"
                     : view === "otp-verify" || view === "verify-signup-otp"
-                      ? "Enter the 6-digit verification code sent to your email."
+                      ? "Enter the 6-digit code sent to your email"
                       : view === "forgot-email"
-                        ? "Enter your email to receive a 6-digit reset code."
-                        : "Enter the 6-digit code and confirm your new password."}
+                        ? "Enter your email to receive a reset code"
+                        : "Enter the 6-digit code and new password"}
             </p>
           </div>
 
           {info && (
-            <div className="mb-4 flex items-start gap-2 rounded-xl bg-[#DCFCE7] border border-[#BBF7D0] p-3 text-xs font-medium text-[#15803D]">
+            <div className="mb-3 flex items-start gap-2 rounded-xl bg-[#DCFCE7] border border-[#BBF7D0] p-2.5 text-xs font-medium text-[#15803D]">
               <Info className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{info}</span>
             </div>
           )}
 
-          <form onSubmit={submitHandler} noValidate className="space-y-2.5">
+          <form onSubmit={submitHandler} noValidate className="space-y-3">
             {view === "register" && (
               <div
-                className={`flex items-center gap-3 rounded-2xl bg-[#F1F5F3] border px-4 py-3 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
+                className={`flex items-center gap-3 rounded-xl bg-[#EFF3F1] border px-3.5 py-2.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
                   error ? "border-red-400" : "border-transparent"
                 }`}
               >
-                <User className="w-4 h-4 text-[#64748B] shrink-0" />
+                <User className="w-4 h-4 text-[#6C8575] shrink-0" />
                 <input
                   type="text"
                   placeholder="Full Name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-transparent text-sm text-[#0F172A] placeholder:text-[#64748B] outline-none"
+                  className="w-full bg-transparent text-sm text-[#0F291A] placeholder:text-[#7A9184] outline-none"
                 />
               </div>
             )}
@@ -493,17 +511,17 @@ export function AuthPanel({
               view === "otp-request" ||
               view === "forgot-email") && (
               <div
-                className={`flex items-center gap-3 rounded-2xl bg-[#F1F5F3] border px-4 py-3 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
+                className={`flex items-center gap-3 rounded-xl bg-[#EFF3F1] border px-3.5 py-2.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
                   error ? "border-red-400" : "border-transparent"
                 }`}
               >
-                <Mail className="w-4 h-4 text-[#64748B] shrink-0" />
+                <Mail className="w-4 h-4 text-[#6C8575] shrink-0" />
                 <input
                   type="email"
                   placeholder="Enter Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-transparent text-sm text-[#0F172A] placeholder:text-[#64748B] outline-none"
+                  className="w-full bg-transparent text-sm text-[#0F291A] placeholder:text-[#7A9184] outline-none"
                 />
               </div>
             )}
@@ -511,44 +529,39 @@ export function AuthPanel({
             {(view === "otp-verify" ||
               view === "verify-signup-otp" ||
               view === "forgot-reset") && (
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#475569]">
-                  6-Digit OTP Code
-                </label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder="000000"
-                  value={otp}
-                  onChange={(e) =>
-                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
-                  }
-                  className={`w-full text-center font-[family-name:var(--font-mono)] tracking-[0.5em] text-lg font-bold rounded-2xl bg-[#F1F5F3] text-[#0F172A] border px-4 py-3 outline-none transition-all focus:bg-white focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] ${
-                    error ? "border-red-400" : "border-transparent"
-                  }`}
-                />
-              </div>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="6-Digit OTP"
+                value={otp}
+                onChange={(e) =>
+                  setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                }
+                className={`w-full text-center font-[family-name:var(--font-mono)] tracking-[0.45em] text-base font-bold rounded-xl bg-[#EFF3F1] text-[#0F291A] border px-4 py-2.5 outline-none transition-all focus:bg-white focus:border-[#16A34A] ${
+                  error ? "border-red-400" : "border-transparent"
+                }`}
+              />
             )}
 
             {view === "login" && (
               <div
-                className={`flex items-center gap-3 rounded-2xl bg-[#F1F5F3] border px-4 py-3 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
+                className={`flex items-center gap-3 rounded-xl bg-[#EFF3F1] border px-3.5 py-2.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
                   error ? "border-red-400" : "border-transparent"
                 }`}
               >
-                <Lock className="w-4 h-4 text-[#64748B] shrink-0" />
+                <Lock className="w-4 h-4 text-[#6C8575] shrink-0" />
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-transparent text-sm text-[#0F172A] placeholder:text-[#64748B] outline-none"
+                  className="w-full bg-transparent text-sm text-[#0F291A] placeholder:text-[#7A9184] outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="text-[#64748B] hover:text-[#0F172A]"
+                  className="text-[#6C8575] hover:text-[#0F291A]"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />
@@ -562,11 +575,11 @@ export function AuthPanel({
             {(view === "register" || view === "forgot-reset") && (
               <>
                 <div
-                  className={`flex items-center gap-3 rounded-2xl bg-[#F1F5F3] border px-4 py-3 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
+                  className={`flex items-center gap-3 rounded-xl bg-[#EFF3F1] border px-3.5 py-2.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
                     error ? "border-red-400" : "border-transparent"
                   }`}
                 >
-                  <Lock className="w-4 h-4 text-[#64748B] shrink-0" />
+                  <Lock className="w-4 h-4 text-[#6C8575] shrink-0" />
                   <input
                     type={showPassword ? "text" : "password"}
                     placeholder={
@@ -574,12 +587,12 @@ export function AuthPanel({
                     }
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-transparent text-sm text-[#0F172A] placeholder:text-[#64748B] outline-none"
+                    className="w-full bg-transparent text-sm text-[#0F291A] placeholder:text-[#7A9184] outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="text-[#64748B] hover:text-[#0F172A]"
+                    className="text-[#6C8575] hover:text-[#0F291A]"
                   >
                     {showPassword ? (
                       <EyeOff className="w-4 h-4" />
@@ -590,22 +603,22 @@ export function AuthPanel({
                 </div>
 
                 <div
-                  className={`flex items-center gap-3 rounded-2xl bg-[#F1F5F3] border px-4 py-3 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
+                  className={`flex items-center gap-3 rounded-xl bg-[#EFF3F1] border px-3.5 py-2.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
                     error ? "border-red-400" : "border-transparent"
                   }`}
                 >
-                  <Lock className="w-4 h-4 text-[#64748B] shrink-0" />
+                  <Lock className="w-4 h-4 text-[#6C8575] shrink-0" />
                   <input
                     type={showConfirm ? "text" : "password"}
                     placeholder="Confirm password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full bg-transparent text-sm text-[#0F172A] placeholder:text-[#64748B] outline-none"
+                    className="w-full bg-transparent text-sm text-[#0F291A] placeholder:text-[#7A9184] outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirm((v) => !v)}
-                    className="text-[#64748B] hover:text-[#0F172A]"
+                    className="text-[#6C8575] hover:text-[#0F291A]"
                   >
                     {showConfirm ? (
                       <EyeOff className="w-4 h-4" />
@@ -618,11 +631,11 @@ export function AuthPanel({
             )}
 
             {view === "register" && (
-              <div className="pt-0.5">
+              <div>
                 <button
                   type="button"
                   onClick={() => setShowExtras((v) => !v)}
-                  className="text-xs font-semibold text-[#16A34A] hover:underline"
+                  className="text-[11px] font-semibold text-[#16A34A] hover:underline"
                 >
                   {showExtras
                     ? "Hide qualification & skills"
@@ -630,12 +643,12 @@ export function AuthPanel({
                 </button>
 
                 {showExtras && (
-                  <div className="mt-2.5 space-y-2">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div className="mt-2 space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
                       <select
                         value={signupLevel}
                         onChange={(e) => setSignupLevel(e.target.value)}
-                        className="rounded-2xl bg-[#F1F5F3] border border-transparent px-3 py-2.5 text-xs text-[#0F172A] outline-none focus:bg-white focus:border-[#16A34A]"
+                        className="rounded-xl bg-[#EFF3F1] px-3 py-2 text-xs text-[#0F291A] outline-none focus:ring-1 focus:ring-[#16A34A]"
                       >
                         <option value="">Qualification</option>
                         {[
@@ -657,30 +670,32 @@ export function AuthPanel({
                         placeholder="Licence (e.g. Class CE)"
                         value={signupLicence}
                         onChange={(e) => setSignupLicence(e.target.value)}
-                        className="rounded-2xl bg-[#F1F5F3] border border-transparent px-3 py-2.5 text-xs text-[#0F172A] placeholder:text-[#64748B] outline-none focus:bg-white focus:border-[#16A34A]"
+                        className="rounded-xl bg-[#EFF3F1] px-3 py-2 text-xs text-[#0F291A] placeholder:text-[#7A9184] outline-none focus:ring-1 focus:ring-[#16A34A]"
                       />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
                       <input
                         type="text"
                         placeholder="Grade / level"
                         value={signupLicenceLevel}
                         onChange={(e) => setSignupLicenceLevel(e.target.value)}
-                        className="rounded-2xl bg-[#F1F5F3] border border-transparent px-3 py-2.5 text-xs text-[#0F172A] placeholder:text-[#64748B] outline-none focus:bg-white focus:border-[#16A34A]"
+                        className="rounded-xl bg-[#EFF3F1] px-3 py-2 text-xs text-[#0F291A] placeholder:text-[#7A9184] outline-none focus:ring-1 focus:ring-[#16A34A]"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Skills (e.g. Driving, Excel)"
+                        value={signupSkills}
+                        onChange={(e) => setSignupSkills(e.target.value)}
+                        className="rounded-xl bg-[#EFF3F1] px-3 py-2 text-xs text-[#0F291A] placeholder:text-[#7A9184] outline-none focus:ring-1 focus:ring-[#16A34A]"
                       />
                     </div>
-                    <input
-                      type="text"
-                      placeholder="Skills (e.g. Driving, Excel, Plumbing)"
-                      value={signupSkills}
-                      onChange={(e) => setSignupSkills(e.target.value)}
-                      className="w-full rounded-2xl bg-[#F1F5F3] border border-transparent px-3.5 py-2.5 text-xs text-[#0F172A] placeholder:text-[#64748B] outline-none focus:bg-white focus:border-[#16A34A]"
-                    />
                   </div>
                 )}
               </div>
             )}
 
             {view === "login" && (
-              <div className="flex items-center justify-between text-xs font-semibold">
+              <div className="flex items-center justify-between text-xs font-medium pt-0.5">
                 <button
                   type="button"
                   onClick={() => switchView("otp-request")}
@@ -691,9 +706,9 @@ export function AuthPanel({
                 <button
                   type="button"
                   onClick={() => switchView("forgot-email")}
-                  className="text-[#D97706] hover:text-[#B45309] hover:underline"
+                  className="text-[#6C8575] hover:text-[#14532D] hover:underline"
                 >
-                  Forgot password?
+                  Forgot Password?
                 </button>
               </div>
             )}
@@ -710,7 +725,7 @@ export function AuthPanel({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-full bg-[#16A34A] text-white py-3 text-sm font-bold shadow-sm hover:bg-[#15803D] disabled:opacity-70 transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+              className="w-full rounded-full bg-[#16A34A] text-white py-3 text-sm font-bold shadow-sm hover:bg-[#15803D] disabled:opacity-70 transition-all active:scale-[0.99] flex items-center justify-center gap-2 mt-1"
             >
               {submitting ? (
                 <>
@@ -752,7 +767,7 @@ export function AuthPanel({
           )}
 
           {(view === "login" || view === "register") && (
-            <p className="mt-4 text-center text-xs text-[#4A6355]">
+            <p className="mt-5 text-center text-xs text-[#6C8575]">
               {view === "login"
                 ? "Don't have an account? "
                 : "Already have an account? "}
@@ -761,9 +776,9 @@ export function AuthPanel({
                 onClick={() =>
                   switchView(view === "login" ? "register" : "login")
                 }
-                className="font-bold text-[#16A34A] hover:underline"
+                className="font-bold text-[#16A34A] underline underline-offset-2"
               >
-                {view === "login" ? "Sign up" : "Log in"}
+                {view === "login" ? "Signup" : "Log in"}
               </button>
             </p>
           )}
@@ -772,7 +787,7 @@ export function AuthPanel({
             <button
               type="button"
               onClick={onSkip}
-              className="mt-3 w-full text-center text-xs font-semibold text-[#7A9184] hover:text-[#14532D] hover:underline"
+              className="mt-2.5 w-full text-center text-[11px] font-medium text-[#7A9184] hover:text-[#14532D] hover:underline"
             >
               Continue browsing as guest
             </button>

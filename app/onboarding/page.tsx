@@ -76,15 +76,15 @@ export default function OnboardingPage() {
         </button>
       </header>
 
-      {/* Main Centered Card (fits single mobile viewport without scrolling) */}
-      <main className="flex-1 mx-auto w-full max-w-md px-5 pb-5 flex flex-col justify-between sm:justify-center gap-4">
-        <div className="space-y-4">
-          {/* Clean Framed Illustration */}
-          <div className="relative w-full h-52 sm:h-64 rounded-3xl overflow-hidden bg-white flex items-center justify-center p-1">
+      {/* Main Centered Card */}
+      <main className="flex-1 mx-auto w-full max-w-md px-5 pb-5 flex flex-col justify-between sm:justify-center gap-3">
+        <div className="space-y-3">
+          {/* Large Framed Illustration */}
+          <div className="relative w-full h-72 sm:h-80 rounded-3xl overflow-hidden bg-white flex items-center justify-center">
             <img
               src={SLIDES[step].image}
               alt={SLIDES[step].title}
-              className="w-full h-full object-contain"
+              className="w-full h-full object-contain scale-105"
             />
           </div>
 
