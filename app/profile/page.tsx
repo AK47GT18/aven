@@ -12,6 +12,8 @@ import {
   HiOutlineCheckCircle as CheckCircle,
   HiOutlineChevronDown as ChevronDown,
   HiOutlineChevronRight as ChevronRight,
+  HiOutlineDevicePhoneMobile as DevicePhoneMobile,
+  HiOutlineArrowDownTray as DownloadTray,
   HiOutlineAcademicCap as GraduationCap,
   HiOutlineInformationCircle as InfoCircle,
   HiOutlineKey as Key,
@@ -86,6 +88,11 @@ export default function ProfilePage() {
   const [otpSending, setOtpSending] = useState(false);
   const [otpVerifying, setOtpVerifying] = useState(false);
   const [otpError, setOtpError] = useState("");
+  const [installOpen, setInstallOpen] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState<{
+    prompt: () => Promise<void>;
+    userChoice: Promise<{ outcome: string }>;
+  } | null>(null);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -160,6 +167,19 @@ export default function ProfilePage() {
     if (typeof window !== "undefined") {
       if (!("Notification" in window)) setPushPerm("unsupported");
       else setPushPerm(Notification.permission);
+
+      const onBeforeInstall = (e: Event) => {
+        e.preventDefault();
+        setDeferredPrompt(
+          e as unknown as {
+            prompt: () => Promise<void>;
+            userChoice: Promise<{ outcome: string }>;
+          }
+        );
+      };
+      window.addEventListener("beforeinstallprompt", onBeforeInstall);
+      return () =>
+        window.removeEventListener("beforeinstallprompt", onBeforeInstall);
     }
   }, [loadSession]);
 
@@ -1005,6 +1025,20 @@ export default function ProfilePage() {
                 </span>
               </button>
 
+              <button
+                type="button"
+                onClick={() => setInstallOpen(true)}
+                className="w-full px-5 py-4 flex items-center justify-between text-xs font-semibold hover:bg-[var(--surface-muted)]/50"
+              >
+                <span className="flex items-center gap-3">
+                  <DevicePhoneMobile className="w-4 h-4 text-[#16A34A]" />
+                  Install Mobile App (Android / iOS)
+                </span>
+                <span className="text-[11px] font-semibold text-[#16A34A]">
+                  Get App
+                </span>
+              </button>
+
               <Link
                 href="/onboarding"
                 className="w-full px-5 py-4 flex items-center justify-between text-xs font-semibold hover:bg-[var(--surface-muted)]/50"
@@ -1487,6 +1521,71 @@ export default function ProfilePage() {
                 </div>
               </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Install Mobile App Modal */}
+      {installOpen && (
+        <div className="fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <DevicePhoneMobile className="w-5 h-5 text-[#16A34A]" />
+                <h3 className="font-display text-base font-bold">
+                  Install Aven Malawi App
+                </h3>
+              </div>
+              <button type="button" onClick={() => setInstallOpen(false)}>
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-xs text-[#475569] leading-relaxed">
+              Install Aven Malawi on your phone for faster access, offline saved
+              jobs, and instant push notifications when positions open.
+            </p>
+
+            <div className="space-y-2.5">
+              <a
+                href="https://github.com/AK47GT18/aven/releases/latest/download/aven-malawi.apk"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full rounded-xl bg-[#16A34A] text-white py-3 px-4 text-xs font-bold flex items-center justify-center gap-2 hover:bg-[#15803D] transition"
+              >
+                <DownloadTray className="w-4 h-4" />
+                Download Android App (.apk)
+              </a>
+
+              {deferredPrompt ? (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await deferredPrompt.prompt();
+                    await deferredPrompt.userChoice;
+                    setDeferredPrompt(null);
+                    setInstallOpen(false);
+                  }}
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-3 px-4 text-xs font-bold text-[#0F172A] hover:border-[#16A34A] transition"
+                >
+                  Install Directly to Home Screen
+                </button>
+              ) : (
+                <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 space-y-1.5 text-[11px] text-[#475569]">
+                  <p className="font-bold text-[#0F172A]">
+                    Quick Install on iPhone / Chrome:
+                  </p>
+                  <p>
+                    • <strong>Android (Chrome):</strong> Tap menu (⋮) →{" "}
+                    <strong>Install app</strong> / <strong>Add to Home screen</strong>.
+                  </p>
+                  <p>
+                    • <strong>iPhone (Safari):</strong> Tap <strong>Share</strong>{" "}
+                    → <strong>Add to Home Screen</strong>.
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
