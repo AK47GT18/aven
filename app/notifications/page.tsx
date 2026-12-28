@@ -9,7 +9,6 @@ import {
   HiOutlineClock as Clock,
   HiOutlineFire as Flame,
   HiOutlineAcademicCap as GraduationCap,
-  HiOutlineSparkles as Sparkles,
 } from "react-icons/hi2";
 import { AppShell } from "@/components/AppShell";
 import { formatDate, SkeletonCard } from "@/components/OpportunityCards";
@@ -232,7 +231,7 @@ export default function NotificationsPage() {
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="inline-flex items-center gap-1.5 font-display text-base font-bold text-[#0F172A]">
-              <Sparkles className="w-4 h-4 text-[#16A34A]" />
+              <Briefcase className="w-4 h-4 text-[#16A34A]" />
               New Job Listings
             </h2>
             <Link

@@ -8,7 +8,6 @@ import {
   HiOutlineBellAlert as BellAlert,
   HiOutlineChevronRight as ChevronRight,
   HiOutlineFire as Flame,
-  HiOutlineSparkles as Sparkles,
 } from "react-icons/hi2";
 import { AppShell } from "@/components/AppShell";
 import {
@@ -294,8 +293,7 @@ export default function HomePage() {
         {exactJobs.length > 0 && !selectedField && !closingOnly && (
           <section className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="inline-flex items-center gap-1.5 font-display text-base sm:text-lg font-bold text-[#0F172A]">
-                <Sparkles className="w-4 h-4 text-[#16A34A]" />
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A]">
                 Matched to Your Profile
               </h2>
               <Link

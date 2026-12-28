@@ -18,7 +18,6 @@ import {
   HiOutlineMapPin as MapPin,
   HiOutlineShieldCheck as ShieldCheck,
   HiOutlineAdjustmentsHorizontal as SlidersHorizontal,
-  HiOutlineSparkles as Sparkles,
   HiOutlineTrash as Trash2,
   HiOutlineXMark as X,
 } from "react-icons/hi2";
@@ -745,7 +744,7 @@ export default function ProfilePage() {
                 className="w-full px-5 py-4 flex items-center justify-between text-xs font-semibold hover:bg-[var(--surface-muted)]/50"
               >
                 <span className="flex items-center gap-3">
-                  <Sparkles className="w-4 h-4 text-[#16A34A]" />
+                  <CheckCircle className="w-4 h-4 text-[#16A34A]" />
                   Replay Guided Onboarding
                 </span>
                 <ChevronRight className="w-4 h-4 text-[var(--foreground-muted)]" />

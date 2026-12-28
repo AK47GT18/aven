@@ -11,7 +11,6 @@ import {
   HiOutlineFire as FlameIcon,
   HiOutlineHome as HomeIcon,
   HiOutlineMagnifyingGlass as SearchIcon,
-  HiOutlineSparkles as SparklesIcon,
   HiOutlineUser as UserIcon,
   HiOutlineXMark as XIcon,
 } from "react-icons/hi2";
@@ -413,7 +412,7 @@ function AppShellInner({
                   {notifData.latestJobs.length > 0 && (
                     <div className="py-1.5">
                       <div className="px-4 py-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#16A34A]">
-                        <SparklesIcon className="w-3 h-3" /> New Job Listings
+                        <BriefcaseIcon className="w-3 h-3" /> New Job Listings
                       </div>
                       {notifData.latestJobs.map((job) => (
                         <Link

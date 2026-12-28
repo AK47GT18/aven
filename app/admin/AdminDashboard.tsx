@@ -23,7 +23,6 @@ import {
   HiOutlineCog6Tooth as Settings,
   HiOutlineShieldExclamation as ShieldAlert,
   HiOutlineAdjustmentsHorizontal as Sliders,
-  HiOutlineSparkles as Sparkles,
   HiOutlineTrash as Trash2,
   HiOutlineUsers as Users,
   HiOutlineXMark as X,

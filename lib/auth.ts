@@ -70,6 +70,11 @@ async function dispatchOtpEmail(email: string, otp: string, type: string) {
 }
 
 export const auth = betterAuth({
+  baseURL:
+    process.env.BETTER_AUTH_URL ||
+    (process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "http://localhost:3000"),
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
@@ -87,7 +92,12 @@ export const auth = betterAuth({
       },
     },
   },
-  trustedOrigins: ["aven://", "exp://"],
+  trustedOrigins: [
+    "aven://",
+    "exp://",
+    "https://aven-theta-lemon.vercel.app",
+    "http://localhost:3000",
+  ],
   plugins: [
     expo(),
     emailOTP({

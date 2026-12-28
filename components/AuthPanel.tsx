@@ -390,70 +390,124 @@ export function AuthPanel({
   return (
     <div
       className={`w-full bg-[#F2F8F5] flex items-center justify-center ${
-        fullPage ? "min-h-[100dvh] sm:p-6" : "p-2 sm:p-4 rounded-3xl"
+        fullPage ? "min-h-[100dvh] md:p-6" : "p-2 sm:p-4 rounded-3xl"
       }`}
     >
-      {/* 1-to-1 Botanical Card (Mobile full-bleed / Desktop centered phone card) */}
+      {/* Responsive Hybrid: 1-to-1 Mobile Phone Layout + Left-Image Curved Desktop Split */}
       <div
-        className={`relative w-full max-w-[410px] bg-white overflow-hidden flex flex-col ${
+        className={`relative w-full bg-white overflow-hidden grid grid-cols-1 md:grid-cols-[1.1fr_1fr] ${
           fullPage
-            ? "min-h-[100dvh] sm:min-h-0 sm:rounded-[34px] sm:shadow-[0_24px_60px_rgba(15,41,26,0.10)] sm:border sm:border-[#E2ECE6]"
-            : "rounded-[34px] shadow-[0_24px_60px_rgba(15,41,26,0.10)] border border-[#E2ECE6]"
+            ? "min-h-[100dvh] md:min-h-[600px] md:max-w-5xl md:rounded-[32px] md:shadow-[0_24px_60px_rgba(15,41,26,0.10)] md:border md:border-[#E2ECE6]"
+            : "max-w-5xl rounded-[32px] shadow-[0_24px_60px_rgba(15,41,26,0.10)] border border-[#E2ECE6] md:min-h-[580px]"
         }`}
       >
-        {/* TOP SECTION: Curved Botanical Leaves on Login / Clean Back + Leaf on Register */}
-        {view === "login" ? (
-          <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-[#0B2919] shrink-0">
-            <img
-              src="/images/auth-leaves.jpg?v=2"
-              alt="Aven Malawi"
-              className="h-full w-full object-cover opacity-90"
-            />
-            <div className="absolute inset-0 bg-[#052E16]/30 flex items-center justify-center pb-6">
-              <div className="w-12 h-12 rounded-2xl border-2 border-white/85 overflow-hidden shadow-lg bg-white/10 backdrop-blur-xs">
-                <img
-                  src="/images/aven-logo.jpg?v=2"
-                  alt="Aven Malawi"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-            {/* Diagonal Smooth Wave Cutout matching reference */}
+        {/* DESKTOP LEFT PANEL: Full Botanical Leaves + Smooth Curved White Edge */}
+        <div className="hidden md:flex relative min-h-full flex-col justify-between p-12 pr-24 overflow-hidden bg-[#0B2919]">
+          <img
+            src="/images/auth-leaves.jpg?v=2"
+            alt="Aven Malawi botanical backdrop"
+            className="absolute inset-0 w-full h-full object-cover opacity-90"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#052E16]/85 via-[#052E16]/30 to-[#052E16]/25" />
+
+          {/* Smooth Vertical S-Curve White Cutout */}
+          <svg
+            viewBox="0 0 120 1000"
+            preserveAspectRatio="none"
+            className="absolute top-0 -right-px h-full w-20 text-white fill-current z-10 pointer-events-none"
+          >
+            <path d="M90,0 C10,240 120,540 20,1000 L120,1000 L120,0 Z" />
+          </svg>
+
+          <div className="relative z-10 flex items-center gap-3">
             <svg
-              viewBox="0 0 1440 220"
-              preserveAspectRatio="none"
-              className="absolute -bottom-px left-0 w-full h-16 text-white fill-current"
+              viewBox="0 0 64 64"
+              fill="none"
+              className="w-10 h-10 drop-shadow-md"
             >
-              <path d="M0,95 C320,210 880,145 1440,0 L1440,220 L0,220 Z" />
+              <path
+                d="M32 10L14 50H23L27 40H37L41 50H50L32 10ZM29.2 33.5L32 26.2L34.8 33.5H29.2Z"
+                fill="#FFFFFF"
+              />
             </svg>
+            <span className="font-display font-extrabold text-xl tracking-tight text-white">
+              Aven Malawi
+            </span>
           </div>
-        ) : (
-          <div className="relative px-6 pt-5 pb-1 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => switchView("login")}
-              aria-label="Back to Login"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F1F5F3] text-[#14532D] hover:bg-[#E2ECE6] transition"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
+
+          <div className="relative z-10 mt-auto space-y-2.5 max-w-sm">
+            <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-white">
+              Your next opportunity in Malawi starts here.
+            </h2>
+            <p className="text-sm text-white/85 leading-relaxed">
+              Verified jobs across 28 districts, local &amp; international
+              scholarships, and timely closing reminders.
+            </p>
           </div>
-        )}
+        </div>
 
-        {/* Decorative Leaf Accent on Right Edge (exact reference detail) */}
-        <LeafAccent
-          className={`pointer-events-none absolute right-[-10px] w-16 h-16 opacity-90 ${
-            view === "login" ? "top-[168px] sm:top-[184px]" : "top-6"
-          }`}
-        />
+        {/* RIGHT PANEL (Mobile full screen / Desktop form column) */}
+        <div className="relative flex flex-col bg-white">
+          {/* MOBILE TOP SECTION: Curved Botanical Leaves on Login / Clean Back on Register */}
+          <div className="md:hidden">
+            {view === "login" ? (
+              <div className="relative h-48 w-full overflow-hidden bg-[#0B2919] shrink-0">
+                <img
+                  src="/images/auth-leaves.jpg?v=2"
+                  alt="Aven Malawi"
+                  className="h-full w-full object-cover opacity-90"
+                />
+                <div className="absolute inset-0 bg-[#052E16]/25 flex items-center justify-center pb-8">
+                  <svg
+                    viewBox="0 0 64 64"
+                    fill="none"
+                    className="w-14 h-14 drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]"
+                  >
+                    <path
+                      d="M32 10L14 50H23L27 40H37L41 50H50L32 10ZM29.2 33.5L32 26.2L34.8 33.5H29.2Z"
+                      fill="#FFFFFF"
+                    />
+                  </svg>
+                </div>
+                {/* Deep Curved Wave matching reference image */}
+                <svg
+                  viewBox="0 0 1440 220"
+                  preserveAspectRatio="none"
+                  className="absolute -bottom-px left-0 w-full h-20 text-white fill-current"
+                >
+                  <path d="M0,125 C280,235 760,210 1440,30 L1440,220 L0,220 Z" />
+                </svg>
+              </div>
+            ) : (
+              <div className="relative px-6 pt-5 pb-1 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => switchView("login")}
+                  aria-label="Back to Login"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F1F5F3] text-[#14532D] hover:bg-[#E2ECE6] transition"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
 
-        {/* FORM BODY */}
-        <div
-          key={shakeKey}
-          className={`px-6 pb-6 pt-2 sm:px-8 sm:pb-8 flex-1 flex flex-col justify-center ${
-            shakeKey > 0 ? "animate-auth-shake" : ""
-          }`}
-        >
+          {/* Decorative Leaf Accent on Right Edge (exact reference detail) */}
+          <LeafAccent
+            className={`pointer-events-none absolute right-[-10px] w-16 h-16 opacity-90 ${
+              view === "login"
+                ? "top-[180px] md:top-6"
+                : "top-6"
+            }`}
+          />
+
+          {/* FORM BODY */}
+          <div
+            key={shakeKey}
+            className={`mx-auto w-full max-w-sm px-6 pb-6 pt-2 sm:px-8 md:py-10 flex-1 flex flex-col justify-center ${
+              shakeKey > 0 ? "animate-auth-shake" : ""
+            }`}
+          >
           <div className="text-center space-y-1 mb-5">
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#14532D]">
               {view === "login"
@@ -792,6 +846,7 @@ export function AuthPanel({
               Continue browsing as guest
             </button>
           )}
+          </div>
         </div>
       </div>
     </div>
