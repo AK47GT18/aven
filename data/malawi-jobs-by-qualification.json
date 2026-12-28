@@ -1,0 +1,4336 @@
+{
+ "note": "Starter list of typical titles, not an official dataset. Verify licence requirements with each regulator.",
+ "levels": [
+  {
+   "name": "JCE",
+   "rank": 1
+  },
+  {
+   "name": "MSCE",
+   "rank": 2
+  },
+  {
+   "name": "Certificate",
+   "rank": 3
+  },
+  {
+   "name": "Diploma",
+   "rank": 4
+  },
+  {
+   "name": "Bachelors",
+   "rank": 5
+  },
+  {
+   "name": "Masters",
+   "rank": 6
+  },
+  {
+   "name": "PhD",
+   "rank": 7
+  }
+ ],
+ "school_leaver_jobs": {
+  "JCE": [
+   "General Labourer",
+   "Cleaner",
+   "Gardener",
+   "House Help",
+   "Messenger",
+   "Shop Attendant",
+   "Farm Worker",
+   "Loader",
+   "Car Washer",
+   "Kitchen Helper",
+   "Watchman",
+   "Bar Attendant",
+   "Waiter",
+   "Cook Assistant",
+   "Laundry Attendant",
+   "Office Cleaner",
+   "Porter",
+   "Bricklayer Assistant",
+   "Factory Worker",
+   "Vendor",
+   "Bicycle Taxi Operator",
+   "Petrol Attendant",
+   "Nanny"
+  ],
+  "MSCE": [
+   "Office Clerk",
+   "Receptionist",
+   "Data Entry Clerk",
+   "Sales Representative",
+   "Cashier",
+   "Call Centre Agent",
+   "Mobile Money Agent",
+   "Merchandiser",
+   "Security Guard",
+   "Enumerator",
+   "Stores Assistant",
+   "Police Recruit",
+   "Defence Force Recruit",
+   "Bartender",
+   "Barista",
+   "Waiter",
+   "Housekeeper",
+   "Shop Supervisor",
+   "Field Officer",
+   "Loan Officer (Trainee)",
+   "Teller",
+   "Sales Agent",
+   "Promoter",
+   "Ticketing Clerk",
+   "Meter Reader",
+   "Prison Service Recruit",
+   "Immigration Recruit"
+  ]
+ },
+ "fields": [
+  {
+   "field": "ICT and Computer Science",
+   "jobs": {
+    "Certificate": [
+     "IT Support Assistant",
+     "Computer Operator"
+    ],
+    "Diploma": [
+     "IT Technician",
+     "Web Developer",
+     "Network Technician"
+    ],
+    "Bachelors": [
+     "Software Developer",
+     "Systems Administrator",
+     "Database Administrator",
+     "Cybersecurity Analyst"
+    ],
+    "Masters": [
+     "IT Manager",
+     "Data Scientist",
+     "Solutions Architect"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": []
+  },
+  {
+   "field": "Accounting and Finance",
+   "jobs": {
+    "Certificate": [
+     "Accounts Clerk",
+     "Cashier"
+    ],
+    "Diploma": [
+     "Assistant Accountant",
+     "Payroll Officer"
+    ],
+    "Bachelors": [
+     "Accountant",
+     "Auditor",
+     "Financial Analyst",
+     "Credit Analyst",
+     "Tax Consultant",
+     "Internal Auditor",
+     "Management Accountant",
+     "Budget Officer",
+     "Grants Accountant",
+     "Finance and Administration Officer"
+    ],
+    "Masters": [
+     "Finance Manager",
+     "Audit Manager"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "Banking and Insurance",
+    "Business and Management",
+    "Human Resource Management",
+    "Marketing and Communications",
+    "Procurement and Logistics"
+   ]
+  },
+  {
+   "field": "Business and Management",
+   "jobs": {
+    "Certificate": [
+     "Office Assistant",
+     "Sales Representative"
+    ],
+    "Diploma": [
+     "Administrative Officer",
+     "Sales Supervisor"
+    ],
+    "Bachelors": [
+     "Business Development Officer",
+     "Operations Officer",
+     "Project Manager",
+     "Management Consultant",
+     "Operations Manager",
+     "Grants Officer",
+     "Compliance Officer",
+     "Executive Assistant"
+    ],
+    "Masters": [
+     "General Manager",
+     "Strategy Manager"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "Accounting and Finance",
+    "Banking and Insurance",
+    "Human Resource Management",
+    "Marketing and Communications",
+    "Procurement and Logistics"
+   ]
+  },
+  {
+   "field": "Human Resource Management",
+   "jobs": {
+    "Certificate": [
+     "HR Clerk",
+     "Records Clerk"
+    ],
+    "Diploma": [
+     "HR Assistant"
+    ],
+    "Bachelors": [
+     "HR Officer",
+     "Training Officer",
+     "Talent Acquisition Officer",
+     "Compensation and Benefits Officer",
+     "HR Business Partner"
+    ],
+    "Masters": [
+     "HR Manager"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "Accounting and Finance",
+    "Banking and Insurance",
+    "Business and Management",
+    "Marketing and Communications",
+    "Procurement and Logistics"
+   ]
+  },
+  {
+   "field": "Marketing and Communications",
+   "jobs": {
+    "Certificate": [
+     "Sales Agent",
+     "Brand Ambassador"
+    ],
+    "Diploma": [
+     "Marketing Assistant",
+     "Customer Relations Officer"
+    ],
+    "Bachelors": [
+     "Marketing Officer",
+     "Public Relations Officer",
+     "Digital Marketer",
+     "Social Media Manager",
+     "Brand Manager",
+     "Market Research Officer",
+     "SEO Specialist",
+     "Communications Officer"
+    ],
+    "Masters": [
+     "Marketing Manager",
+     "Communications Manager"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "Accounting and Finance",
+    "Art, Design and Creative",
+    "Banking and Insurance",
+    "Business and Management",
+    "Human Resource Management",
+    "Journalism and Media",
+    "Procurement and Logistics"
+   ]
+  },
+  {
+   "field": "Procurement and Logistics",
+   "jobs": {
+    "Certificate": [
+     "Stores Clerk"
+    ],
+    "Diploma": [
+     "Procurement Assistant",
+     "Stores Supervisor"
+    ],
+    "Bachelors": [
+     "Procurement Officer",
+     "Logistics Officer",
+     "Supply Chain Officer",
+     "Contracts Officer",
+     "Fleet Officer",
+     "Warehouse Manager",
+     "Demand Planner"
+    ],
+    "Masters": [
+     "Procurement Manager",
+     "Supply Chain Manager"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "Accounting and Finance",
+    "Banking and Insurance",
+    "Business and Management",
+    "Human Resource Management",
+    "Marketing and Communications"
+   ]
+  },
+  {
+   "field": "Education",
+   "jobs": {
+    "Certificate": [
+     "Teaching Assistant",
+     "Caregiver"
+    ],
+    "Diploma": [
+     "Primary School Teacher",
+     "Junior Secondary Teacher"
+    ],
+    "Bachelors": [
+     "Secondary School Teacher",
+     "Curriculum Officer",
+     "Instructional Designer",
+     "School Administrator",
+     "Education Programme Officer",
+     "E-learning Specialist"
+    ],
+    "Masters": [
+     "Lecturer",
+     "Education Manager"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "STEM Education"
+   ]
+  },
+  {
+   "field": "Nursing and Midwifery",
+   "jobs": {
+    "Certificate": [
+     "Nursing Assistant"
+    ],
+    "Diploma": [
+     "Nurse Midwife Technician"
+    ],
+    "Bachelors": [
+     "Registered Nurse",
+     "Registered Midwife"
+    ],
+    "Masters": [
+     "Nurse Specialist",
+     "Nursing Lecturer"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "Food Security and Nutrition (FSN)",
+    "Medicine and Clinical Sciences",
+    "Pharmacy and Laboratory",
+    "Public Health"
+   ]
+  },
+  {
+   "field": "Medicine and Clinical Sciences",
+   "jobs": {
+    "Certificate": [
+     "Health Surveillance Assistant"
+    ],
+    "Diploma": [
+     "Clinical Technician",
+     "Medical Assistant"
+    ],
+    "Bachelors": [
+     "Clinical Officer",
+     "Medical Doctor"
+    ],
+    "Masters": [
+     "Medical Specialist"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "Food Security and Nutrition (FSN)",
+    "Nursing and Midwifery",
+    "Pharmacy and Laboratory",
+    "Public Health"
+   ]
+  },
+  {
+   "field": "Pharmacy and Laboratory",
+   "jobs": {
+    "Certificate": [
+     "Pharmacy Assistant",
+     "Laboratory Assistant"
+    ],
+    "Diploma": [
+     "Pharmacy Technician",
+     "Laboratory Technician"
+    ],
+    "Bachelors": [
+     "Pharmacist",
+     "Medical Laboratory Scientist"
+    ],
+    "Masters": [
+     "Senior Scientist",
+     "Regulatory Affairs Manager"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "Food Security and Nutrition (FSN)",
+    "Medicine and Clinical Sciences",
+    "Nursing and Midwifery",
+    "Public Health"
+   ]
+  },
+  {
+   "field": "Public and Environmental Health",
+   "jobs": {
+    "Certificate": [
+     "Community Health Worker"
+    ],
+    "Diploma": [
+     "Environmental Health Officer (Assistant)"
+    ],
+    "Bachelors": [
+     "Public Health Officer",
+     "Nutritionist"
+    ],
+    "Masters": [
+     "Epidemiologist",
+     "Health Programme Manager"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": []
+  },
+  {
+   "field": "Engineering",
+   "jobs": {
+    "Certificate": [
+     "Artisan",
+     "Workshop Assistant"
+    ],
+    "Diploma": [
+     "Engineering Technician",
+     "Draughtsperson"
+    ],
+    "Bachelors": [
+     "Civil Engineer",
+     "Electrical Engineer",
+     "Mechanical Engineer",
+     "Mining Engineer"
+    ],
+    "Masters": [
+     "Senior Engineer",
+     "Project Manager"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": []
+  },
+  {
+   "field": "Construction and Built Environment",
+   "jobs": {
+    "Certificate": [
+     "Bricklayer",
+     "Carpenter",
+     "Plumber",
+     "Painter"
+    ],
+    "Diploma": [
+     "Building Technician",
+     "Land Survey Technician"
+    ],
+    "Bachelors": [
+     "Quantity Surveyor",
+     "Architect",
+     "Land Surveyor",
+     "Urban Planner"
+    ],
+    "Masters": [
+     "Construction Project Manager"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "Civil Engineering",
+    "Electrical Engineering",
+    "Mechanical Engineering",
+    "Mining and Geology"
+   ]
+  },
+  {
+   "field": "Agriculture and Natural Resources",
+   "jobs": {
+    "Certificate": [
+     "Farm Assistant",
+     "Forest Guard"
+    ],
+    "Diploma": [
+     "Agricultural Extension Officer",
+     "Forestry Technician"
+    ],
+    "Bachelors": [
+     "Agronomist",
+     "Animal Scientist",
+     "Agribusiness Officer",
+     "Forestry Officer"
+    ],
+    "Masters": [
+     "Research Scientist",
+     "Agriculture Programme Manager"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "Agricultural and Irrigation Engineering",
+    "Environmental Management",
+    "Veterinary and Fisheries",
+    "Water and Sanitation"
+   ]
+  },
+  {
+   "field": "Social Sciences and Development",
+   "jobs": {
+    "Certificate": [
+     "Field Assistant",
+     "Enumerator"
+    ],
+    "Diploma": [
+     "Community Development Assistant",
+     "Social Welfare Assistant"
+    ],
+    "Bachelors": [
+     "Social Worker",
+     "M&E Officer",
+     "Project Officer",
+     "Economist",
+     "Monitoring, Evaluation and Learning Officer",
+     "Research Coordinator",
+     "Humanitarian Programme Officer",
+     "Fundraising Officer"
+    ],
+    "Masters": [
+     "Programme Manager",
+     "M&E Manager",
+     "Policy Analyst"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "Agricultural Economics",
+    "Economics",
+    "Gender and Child Protection",
+    "Law",
+    "Political Science and International Relations",
+    "Statistics and Mathematics"
+   ]
+  },
+  {
+   "field": "Law",
+   "jobs": {
+    "Certificate": [
+     "Court Clerk"
+    ],
+    "Diploma": [
+     "Paralegal",
+     "Legal Assistant"
+    ],
+    "Bachelors": [
+     "Lawyer",
+     "Legal Officer",
+     "Compliance Lawyer",
+     "Contracts Lawyer",
+     "Magistrate",
+     "State Advocate",
+     "Company Secretary"
+    ],
+    "Masters": [
+     "Senior Legal Counsel"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "Gender and Child Protection",
+    "Political Science and International Relations",
+    "Social Sciences and Development"
+   ]
+  },
+  {
+   "field": "Journalism and Media",
+   "jobs": {
+    "Certificate": [
+     "Camera Assistant",
+     "Junior Presenter"
+    ],
+    "Diploma": [
+     "Reporter",
+     "Video Editor",
+     "Graphic Designer"
+    ],
+    "Bachelors": [
+     "Journalist",
+     "Editor",
+     "Content Producer"
+    ],
+    "Masters": [
+     "Media Manager"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "Art, Design and Creative",
+    "Marketing and Communications"
+   ]
+  },
+  {
+   "field": "Tourism and Hospitality",
+   "jobs": {
+    "Certificate": [
+     "Waiter",
+     "Housekeeper",
+     "Cook"
+    ],
+    "Diploma": [
+     "Chef",
+     "Front Office Supervisor",
+     "Tour Consultant"
+    ],
+    "Bachelors": [
+     "Hotel Manager",
+     "Tourism Officer"
+    ],
+    "Masters": [
+     "Hospitality Director"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": []
+  },
+  {
+   "field": "Statistics and Mathematics",
+   "jobs": {
+    "Certificate": [
+     "Data Entry Clerk"
+    ],
+    "Diploma": [
+     "Statistical Assistant"
+    ],
+    "Bachelors": [
+     "Statistician",
+     "Data Analyst"
+    ],
+    "Masters": [
+     "Senior Statistician",
+     "Actuarial Analyst"
+    ],
+    "PhD": [
+     "Lecturer / Professor",
+     "Senior Researcher",
+     "Technical Advisor"
+    ]
+   },
+   "related_fields": [
+    "Agricultural Economics",
+    "Economics",
+    "Social Sciences and Development"
+   ]
+  },
+  {
+   "field": "Public Health",
+   "jobs": {
+    "Certificate": [
+     "HIV Testing Counsellor",
+     "Community Mobiliser",
+     "WASH Assistant",
+     "Vaccination Assistant"
+    ],
+    "Diploma": [
+     "Health Promotion Officer",
+     "WASH Officer",
+     "Disease Surveillance Assistant",
+     "Data Clerk (Health)"
+    ],
+    "Bachelors": [
+     "Health Programme Officer",
+     "HIV/AIDS Coordinator",
+     "WASH Specialist",
+     "Health M&E Officer",
+     "District Health Promotion Officer",
+     "Epidemiology Officer",
+     "Health Informatics Officer",
+     "Health Systems Officer",
+     "Infection Prevention Officer",
+     "Global Fund Programme Officer"
+    ],
+    "Masters": [
+     "Public Health Specialist",
+     "Health Economist",
+     "Technical Advisor",
+     "Health M&E Manager"
+    ],
+    "PhD": [
+     "Principal Investigator",
+     "Public Health Researcher",
+     "Professor of Public Health"
+    ]
+   },
+   "related_fields": [
+    "Food Security and Nutrition (FSN)",
+    "Medicine and Clinical Sciences",
+    "Nursing and Midwifery",
+    "Pharmacy and Laboratory"
+   ]
+  },
+  {
+   "field": "Food Security and Nutrition (FSN)",
+   "jobs": {
+    "Certificate": [
+     "Nutrition Promoter",
+     "Community Nutrition Volunteer",
+     "Food Distribution Clerk"
+    ],
+    "Diploma": [
+     "Nutrition Assistant",
+     "Food Security Field Officer",
+     "Dietetic Technician"
+    ],
+    "Bachelors": [
+     "Nutritionist",
+     "Food Security Officer",
+     "Dietitian",
+     "Nutrition M&E Officer",
+     "Resilience Officer"
+    ],
+    "Masters": [
+     "Nutrition Programme Manager",
+     "Food Security Advisor",
+     "Food Systems Analyst"
+    ],
+    "PhD": [
+     "Nutrition Researcher",
+     "Food Policy Advisor"
+    ]
+   },
+   "related_fields": [
+    "Medicine and Clinical Sciences",
+    "Nursing and Midwifery",
+    "Pharmacy and Laboratory",
+    "Public Health"
+   ]
+  },
+  {
+   "field": "Economics",
+   "jobs": {
+    "Certificate": [
+     "Enumerator",
+     "Research Assistant"
+    ],
+    "Diploma": [
+     "Assistant Economist",
+     "Planning Assistant"
+    ],
+    "Bachelors": [
+     "Economist",
+     "Policy Analyst",
+     "Planning Officer",
+     "Research Officer",
+     "Investment Analyst",
+     "Trade Economist",
+     "Statistician-Economist",
+     "Budget Analyst",
+     "Poverty Analyst",
+     "Public Finance Specialist"
+    ],
+    "Masters": [
+     "Senior Economist",
+     "Development Economist",
+     "Policy Advisor"
+    ],
+    "PhD": [
+     "Chief Economist",
+     "Lecturer in Economics"
+    ]
+   },
+   "related_fields": [
+    "Agricultural Economics",
+    "Social Sciences and Development",
+    "Statistics and Mathematics"
+   ]
+  },
+  {
+   "field": "Agricultural Economics",
+   "jobs": {
+    "Certificate": [
+     "Market Data Collector",
+     "Farmer Group Facilitator"
+    ],
+    "Diploma": [
+     "Agribusiness Assistant",
+     "Market Extension Officer"
+    ],
+    "Bachelors": [
+     "Agricultural Economist",
+     "Agribusiness Officer",
+     "Value Chain Officer",
+     "Market Analyst",
+     "Agricultural Marketing Officer",
+     "Cooperative Development Officer",
+     "Agricultural Credit Officer",
+     "Rural Finance Officer",
+     "Farm Business Advisor",
+     "Commodity Analyst",
+     "Agricultural Planning Officer",
+     "Agricultural M&E Officer",
+     "Agricultural Data Analyst"
+    ],
+    "Masters": [
+     "Senior Agricultural Economist",
+     "Value Chain Specialist",
+     "Agricultural Policy Analyst",
+     "Natural Resource Economist",
+     "Trade and Markets Specialist",
+     "Agribusiness Development Manager"
+    ],
+    "PhD": [
+     "Agricultural Policy Advisor",
+     "Research Fellow"
+    ]
+   },
+   "related_fields": [
+    "Economics",
+    "Social Sciences and Development",
+    "Statistics and Mathematics"
+   ]
+  },
+  {
+   "field": "Environment and Climate Change",
+   "jobs": {
+    "Certificate": [
+     "Environmental Assistant",
+     "Tree Nursery Attendant"
+    ],
+    "Diploma": [
+     "Environmental Technician",
+     "Climate Field Officer"
+    ],
+    "Bachelors": [
+     "Environmental Officer",
+     "Climate Change Officer",
+     "GIS Officer"
+    ],
+    "Masters": [
+     "Environmental Specialist",
+     "Climate Advisor"
+    ],
+    "PhD": [
+     "Climate Researcher"
+    ]
+   },
+   "related_fields": []
+  },
+  {
+   "field": "Water and Sanitation",
+   "jobs": {
+    "Certificate": [
+     "Borehole Mechanic"
+    ],
+    "Diploma": [
+     "Water Technician"
+    ],
+    "Bachelors": [
+     "Water Engineer",
+     "Hydrologist"
+    ],
+    "Masters": [
+     "Water Resources Manager"
+    ],
+    "PhD": [
+     "Water Researcher"
+    ]
+   },
+   "related_fields": [
+    "Agricultural and Irrigation Engineering",
+    "Agriculture and Natural Resources",
+    "Environmental Management",
+    "Veterinary and Fisheries"
+   ]
+  },
+  {
+   "field": "Electrical and Automotive Trades",
+   "jobs": {
+    "Certificate": [
+     "Electrician",
+     "Motor Vehicle Mechanic",
+     "Welder",
+     "Solar Installer",
+     "Auto Electrician"
+    ],
+    "Diploma": [
+     "Maintenance Technician",
+     "Workshop Supervisor"
+    ],
+    "Bachelors": [
+     "Maintenance Engineer"
+    ],
+    "Masters": [
+     "Engineering Manager"
+    ],
+    "PhD": []
+   },
+   "related_fields": []
+  },
+  {
+   "field": "Library and Records",
+   "jobs": {
+    "Certificate": [
+     "Library Assistant",
+     "Filing Clerk"
+    ],
+    "Diploma": [
+     "Assistant Librarian",
+     "Records Officer"
+    ],
+    "Bachelors": [
+     "Librarian",
+     "Information Officer"
+    ],
+    "Masters": [
+     "Information Manager"
+    ],
+    "PhD": []
+   },
+   "related_fields": []
+  },
+  {
+   "field": "Gender and Child Protection",
+   "jobs": {
+    "Certificate": [
+     "Child Protection Volunteer"
+    ],
+    "Diploma": [
+     "Gender Assistant",
+     "Case Worker"
+    ],
+    "Bachelors": [
+     "Gender Officer",
+     "Child Protection Officer",
+     "Safeguarding Officer"
+    ],
+    "Masters": [
+     "Gender Advisor"
+    ],
+    "PhD": [
+     "Gender Researcher"
+    ]
+   },
+   "related_fields": [
+    "Law",
+    "Political Science and International Relations",
+    "Social Sciences and Development"
+   ]
+  },
+  {
+   "field": "Computer Science",
+   "jobs": {
+    "Certificate": [
+     "Help Desk Assistant",
+     "Junior Web Assistant"
+    ],
+    "Diploma": [
+     "Junior Programmer",
+     "Web Developer",
+     "Systems Support Officer"
+    ],
+    "Bachelors": [
+     "Software Engineer",
+     "Backend Developer",
+     "Frontend Developer",
+     "Full Stack Developer",
+     "Mobile App Developer",
+     "QA Engineer",
+     "DevOps Engineer",
+     "Systems Analyst",
+     "ERP Developer",
+     "API Developer",
+     "Web Designer",
+     "WordPress Developer",
+     "Laravel Developer",
+     "React Developer",
+     "Game Developer",
+     "Release Engineer",
+     "Site Reliability Engineer",
+     "Technical Writer",
+     "Solutions Engineer",
+     "Scrum Master",
+     "Test Automation Engineer",
+     "Software Developer",
+     "Java Developer",
+     "Python Developer",
+     "PHP Developer",
+     ".NET Developer",
+     "Node.js Developer",
+     "Android Developer",
+     "iOS Developer",
+     "React Native Developer",
+     "ERPNext/Frappe Developer",
+     "Integration Developer",
+     "Database Developer",
+     "Cloud Developer",
+     "UI Engineer",
+     "Software Support Engineer"
+    ],
+    "Masters": [
+     "Software Architect",
+     "Engineering Manager",
+     "AI Engineer",
+     "IT Consultant",
+     "Technical Lead",
+     "Principal Software Engineer",
+     "Chief Technology Officer"
+    ],
+    "PhD": [
+     "AI Researcher",
+     "Lecturer in Computer Science"
+    ]
+   },
+   "related_fields": [
+    "Computer Engineering",
+    "Cybersecurity",
+    "Data Science",
+    "Information Systems",
+    "Telecommunications and Electronics"
+   ]
+  },
+  {
+   "field": "Computer Engineering",
+   "jobs": {
+    "Certificate": [
+     "Computer Repair Technician",
+     "Cable Installer"
+    ],
+    "Diploma": [
+     "Hardware Technician",
+     "Network Support Engineer",
+     "CCTV Technician"
+    ],
+    "Bachelors": [
+     "Computer Engineer",
+     "Network Engineer",
+     "Embedded Systems Engineer",
+     "IoT Developer",
+     "Cloud Engineer",
+     "Firmware Engineer",
+     "Hardware Design Engineer",
+     "Data Centre Engineer",
+     "Systems Integration Engineer",
+     "Robotics Engineer"
+    ],
+    "Masters": [
+     "Senior Network Architect",
+     "Systems Engineering Manager",
+     "Cybersecurity Architect"
+    ],
+    "PhD": [
+     "Research Engineer",
+     "Lecturer in Computer Engineering"
+    ]
+   },
+   "related_fields": [
+    "Computer Science",
+    "Cybersecurity",
+    "Data Science",
+    "Information Systems",
+    "Telecommunications and Electronics"
+   ]
+  },
+  {
+   "field": "Data Science",
+   "jobs": {
+    "Certificate": [
+     "Data Entry Clerk",
+     "Data Collector"
+    ],
+    "Diploma": [
+     "Junior Data Analyst",
+     "Database Assistant",
+     "Reporting Assistant",
+     "Data Quality Assistant",
+     "Database Technician",
+     "GIS Technician"
+    ],
+    "Bachelors": [
+     "Data Scientist",
+     "Data Analyst",
+     "Data Engineer",
+     "Business Intelligence Developer",
+     "Machine Learning Engineer",
+     "GIS Data Analyst",
+     "BI Analyst",
+     "Reporting Analyst",
+     "Data Quality Analyst",
+     "Product Data Analyst",
+     "Marketing Data Analyst",
+     "Financial Data Analyst",
+     "Health Data Analyst",
+     "Operations Analyst",
+     "Risk Analyst",
+     "Fraud Analyst",
+     "Customer Insights Analyst",
+     "M&E Data Analyst",
+     "Database Developer",
+     "Analytics Engineer",
+     "NLP Engineer",
+     "Computer Vision Engineer",
+     "MLOps Engineer",
+     "Data Visualisation Specialist",
+     "Power BI Developer"
+    ],
+    "Masters": [
+     "Senior Data Scientist",
+     "Analytics Manager",
+     "Data Governance Lead",
+     "Lead Data Analyst",
+     "Data Architect",
+     "Head of Data",
+     "AI Product Manager",
+     "Biostatistician",
+     "Quantitative Analyst"
+    ],
+    "PhD": [
+     "Research Scientist",
+     "Principal Data Scientist"
+    ]
+   },
+   "related_fields": [
+    "Computer Engineering",
+    "Computer Science",
+    "Cybersecurity",
+    "Information Systems",
+    "Telecommunications and Electronics"
+   ]
+  },
+  {
+   "field": "Cybersecurity",
+   "jobs": {
+    "Certificate": [
+     "Security Support Assistant"
+    ],
+    "Diploma": [
+     "SOC Analyst (Junior)",
+     "IT Security Technician"
+    ],
+    "Bachelors": [
+     "Security Analyst",
+     "Penetration Tester",
+     "IT Auditor",
+     "Incident Responder",
+     "Security Engineer",
+     "Digital Forensics Analyst",
+     "Application Security Engineer",
+     "Data Protection Officer"
+    ],
+    "Masters": [
+     "Information Security Manager",
+     "Risk and Compliance Manager"
+    ],
+    "PhD": [
+     "Security Researcher"
+    ]
+   },
+   "related_fields": [
+    "Computer Engineering",
+    "Computer Science",
+    "Data Science",
+    "Information Systems",
+    "Telecommunications and Electronics"
+   ]
+  },
+  {
+   "field": "Information Systems",
+   "jobs": {
+    "Certificate": [
+     "ICT Assistant"
+    ],
+    "Diploma": [
+     "ICT Officer",
+     "Systems Administrator Assistant"
+    ],
+    "Bachelors": [
+     "Business Analyst",
+     "MIS Officer",
+     "ERP Consultant",
+     "IT Project Officer",
+     "Product Owner",
+     "IT Trainer",
+     "CRM Administrator",
+     "IT Procurement Specialist",
+     "Implementation Consultant"
+    ],
+    "Masters": [
+     "IT Director",
+     "Digital Transformation Lead"
+    ],
+    "PhD": [
+     "Information Systems Researcher"
+    ]
+   },
+   "related_fields": [
+    "Computer Engineering",
+    "Computer Science",
+    "Cybersecurity",
+    "Data Science",
+    "Telecommunications and Electronics"
+   ]
+  },
+  {
+   "field": "Telecommunications and Electronics",
+   "jobs": {
+    "Certificate": [
+     "Tower Rigger",
+     "Fibre Installer"
+    ],
+    "Diploma": [
+     "Telecom Technician",
+     "Electronics Technician"
+    ],
+    "Bachelors": [
+     "Telecom Engineer",
+     "Electronics Engineer",
+     "RF Engineer",
+     "Broadcast Engineer"
+    ],
+    "Masters": [
+     "Network Planning Manager"
+    ],
+    "PhD": [
+     "Telecom Researcher"
+    ]
+   },
+   "related_fields": [
+    "Computer Engineering",
+    "Computer Science",
+    "Cybersecurity",
+    "Data Science",
+    "Information Systems"
+   ]
+  },
+  {
+   "field": "Civil Engineering",
+   "jobs": {
+    "Certificate": [
+     "Site Assistant"
+    ],
+    "Diploma": [
+     "Civil Engineering Technician",
+     "Materials Tester"
+    ],
+    "Bachelors": [
+     "Civil Engineer",
+     "Roads Engineer",
+     "Structural Engineer",
+     "Site Engineer",
+     "Geotechnical Engineer",
+     "Transport Engineer",
+     "Bridge Engineer",
+     "Drainage Engineer",
+     "Resident Engineer"
+    ],
+    "Masters": [
+     "Senior Structural Engineer",
+     "Infrastructure Manager"
+    ],
+    "PhD": [
+     "Civil Engineering Researcher"
+    ]
+   },
+   "related_fields": [
+    "Construction and Built Environment",
+    "Electrical Engineering",
+    "Mechanical Engineering",
+    "Mining and Geology"
+   ]
+  },
+  {
+   "field": "Electrical Engineering",
+   "jobs": {
+    "Certificate": [
+     "Electrical Fitter",
+     "Electrician",
+     "Electrical Installation Assistant",
+     "Solar Installer",
+     "Lineman",
+     "Meter Technician"
+    ],
+    "Diploma": [
+     "Electrical Technician",
+     "Solar Technician",
+     "Substation Technician",
+     "Instrumentation Technician",
+     "Protection Technician",
+     "Electrical Draughtsperson",
+     "Lift Technician",
+     "Electrical Supervisor"
+    ],
+    "Bachelors": [
+     "Electrical Engineer",
+     "Power Systems Engineer",
+     "Renewable Energy Engineer",
+     "Control Engineer",
+     "Electrical Design Engineer",
+     "Transmission Engineer",
+     "Distribution Engineer",
+     "Generation Engineer",
+     "Protection Engineer",
+     "Instrumentation and Control Engineer",
+     "Automation Engineer",
+     "Electrical Maintenance Engineer",
+     "Building Services Engineer",
+     "Solar PV Design Engineer",
+     "SCADA Engineer"
+    ],
+    "Masters": [
+     "Energy Manager",
+     "Grid Planning Specialist",
+     "Power Systems Consultant",
+     "Principal Electrical Engineer",
+     "Energy Policy Specialist"
+    ],
+    "PhD": [
+     "Energy Researcher"
+    ]
+   },
+   "related_fields": [
+    "Civil Engineering",
+    "Construction and Built Environment",
+    "Mechanical Engineering",
+    "Mining and Geology"
+   ]
+  },
+  {
+   "field": "Mechanical Engineering",
+   "jobs": {
+    "Certificate": [
+     "Machine Operator",
+     "Fitter and Turner"
+    ],
+    "Diploma": [
+     "Mechanical Technician",
+     "Refrigeration Technician"
+    ],
+    "Bachelors": [
+     "Mechanical Engineer",
+     "Maintenance Engineer",
+     "Production Engineer",
+     "HVAC Engineer",
+     "Automotive Engineer",
+     "Industrial Engineer",
+     "Design Engineer",
+     "Reliability Engineer"
+    ],
+    "Masters": [
+     "Plant Manager"
+    ],
+    "PhD": [
+     "Mechanical Engineering Researcher"
+    ]
+   },
+   "related_fields": [
+    "Civil Engineering",
+    "Construction and Built Environment",
+    "Electrical Engineering",
+    "Mining and Geology"
+   ]
+  },
+  {
+   "field": "Mining and Geology",
+   "jobs": {
+    "Certificate": [
+     "Mine Assistant",
+     "Sample Collector"
+    ],
+    "Diploma": [
+     "Mining Technician",
+     "Geological Technician"
+    ],
+    "Bachelors": [
+     "Mining Engineer",
+     "Geologist",
+     "Metallurgist",
+     "Mine Safety Officer"
+    ],
+    "Masters": [
+     "Mine Manager",
+     "Exploration Manager"
+    ],
+    "PhD": [
+     "Geoscience Researcher"
+    ]
+   },
+   "related_fields": [
+    "Civil Engineering",
+    "Construction and Built Environment",
+    "Electrical Engineering",
+    "Mechanical Engineering"
+   ]
+  },
+  {
+   "field": "Biomedical Engineering",
+   "jobs": {
+    "Certificate": [
+     "Equipment Maintenance Assistant"
+    ],
+    "Diploma": [
+     "Biomedical Technician"
+    ],
+    "Bachelors": [
+     "Biomedical Engineer",
+     "Medical Equipment Officer"
+    ],
+    "Masters": [
+     "Healthcare Technology Manager"
+    ],
+    "PhD": [
+     "Biomedical Researcher"
+    ]
+   },
+   "related_fields": []
+  },
+  {
+   "field": "Chemical and Process Engineering",
+   "jobs": {
+    "Certificate": [
+     "Process Operator"
+    ],
+    "Diploma": [
+     "Process Technician",
+     "Quality Control Technician"
+    ],
+    "Bachelors": [
+     "Chemical Engineer",
+     "Process Engineer",
+     "Quality Assurance Officer"
+    ],
+    "Masters": [
+     "Production Manager"
+    ],
+    "PhD": [
+     "Process Researcher"
+    ]
+   },
+   "related_fields": []
+  },
+  {
+   "field": "Environmental Management",
+   "jobs": {
+    "Certificate": [
+     "Environmental Monitor",
+     "Recycling Assistant"
+    ],
+    "Diploma": [
+     "Environmental Management Assistant",
+     "Natural Resources Technician"
+    ],
+    "Bachelors": [
+     "Environmental Management Officer",
+     "EIA Consultant",
+     "Environmental Compliance Officer",
+     "Conservation Officer",
+     "Waste Management Officer",
+     "ESG Officer",
+     "Carbon Project Officer",
+     "Environmental Auditor",
+     "Disaster Risk Management Officer"
+    ],
+    "Masters": [
+     "Environmental Programme Manager",
+     "Sustainability Manager"
+    ],
+    "PhD": [
+     "Environmental Researcher"
+    ]
+   },
+   "related_fields": [
+    "Agricultural and Irrigation Engineering",
+    "Agriculture and Natural Resources",
+    "Veterinary and Fisheries",
+    "Water and Sanitation"
+   ]
+  },
+  {
+   "field": "Science (Biology, Chemistry, Physics)",
+   "jobs": {
+    "Certificate": [
+     "Laboratory Attendant"
+    ],
+    "Diploma": [
+     "Science Laboratory Technician"
+    ],
+    "Bachelors": [
+     "Chemist",
+     "Biologist",
+     "Microbiologist",
+     "Physicist",
+     "Science Teacher",
+     "Quality Analyst",
+     "Biochemist",
+     "Biotechnologist",
+     "Food Scientist",
+     "Meteorologist",
+     "Forensic Scientist"
+    ],
+    "Masters": [
+     "Laboratory Manager",
+     "Senior Scientist"
+    ],
+    "PhD": [
+     "Research Scientist",
+     "Lecturer in Science"
+    ]
+   },
+   "related_fields": []
+  },
+  {
+   "field": "Veterinary and Fisheries",
+   "jobs": {
+    "Certificate": [
+     "Veterinary Assistant",
+     "Fish Farm Attendant"
+    ],
+    "Diploma": [
+     "Veterinary Technician",
+     "Fisheries Assistant"
+    ],
+    "Bachelors": [
+     "Veterinary Officer",
+     "Fisheries Officer",
+     "Aquaculture Specialist"
+    ],
+    "Masters": [
+     "Veterinary Epidemiologist",
+     "Fisheries Manager"
+    ],
+    "PhD": [
+     "Animal Health Researcher"
+    ]
+   },
+   "related_fields": [
+    "Agricultural and Irrigation Engineering",
+    "Agriculture and Natural Resources",
+    "Environmental Management",
+    "Water and Sanitation"
+   ]
+  },
+  {
+   "field": "Political Science and International Relations",
+   "jobs": {
+    "Certificate": [
+     "Civic Educator"
+    ],
+    "Diploma": [
+     "Governance Assistant"
+    ],
+    "Bachelors": [
+     "Governance Officer",
+     "Programme Officer",
+     "Advocacy Officer",
+     "Foreign Service Officer"
+    ],
+    "Masters": [
+     "Governance Advisor",
+     "Diplomat"
+    ],
+    "PhD": [
+     "Policy Researcher"
+    ]
+   },
+   "related_fields": [
+    "Gender and Child Protection",
+    "Law",
+    "Social Sciences and Development"
+   ]
+  },
+  {
+   "field": "Psychology and Counselling",
+   "jobs": {
+    "Certificate": [
+     "Lay Counsellor"
+    ],
+    "Diploma": [
+     "Counselling Assistant"
+    ],
+    "Bachelors": [
+     "Counsellor",
+     "Psychosocial Support Officer"
+    ],
+    "Masters": [
+     "Psychologist",
+     "MHPSS Specialist"
+    ],
+    "PhD": [
+     "Psychology Researcher"
+    ]
+   },
+   "related_fields": []
+  },
+  {
+   "field": "Art, Design and Creative",
+   "jobs": {
+    "Certificate": [
+     "Sign Writer",
+     "Photographer"
+    ],
+    "Diploma": [
+     "Graphic Design Assistant",
+     "Videographer"
+    ],
+    "Bachelors": [
+     "Graphic Designer",
+     "UI/UX Designer",
+     "Animator",
+     "Multimedia Producer"
+    ],
+    "Masters": [
+     "Creative Director"
+    ],
+    "PhD": [
+     "Arts Lecturer"
+    ]
+   },
+   "related_fields": [
+    "Journalism and Media",
+    "Marketing and Communications"
+   ]
+  },
+  {
+   "field": "Banking and Insurance",
+   "jobs": {
+    "Certificate": [
+     "Bank Teller",
+     "Insurance Agent"
+    ],
+    "Diploma": [
+     "Loans Officer",
+     "Claims Assistant"
+    ],
+    "Bachelors": [
+     "Credit Analyst",
+     "Underwriter",
+     "Risk Officer",
+     "Treasury Officer"
+    ],
+    "Masters": [
+     "Branch Manager",
+     "Head of Risk"
+    ],
+    "PhD": [
+     "Finance Researcher"
+    ]
+   },
+   "related_fields": [
+    "Accounting and Finance",
+    "Business and Management",
+    "Human Resource Management",
+    "Marketing and Communications",
+    "Procurement and Logistics"
+   ]
+  },
+  {
+   "field": "Agricultural and Irrigation Engineering",
+   "jobs": {
+    "Diploma": [
+     "Irrigation Technician",
+     "Farm Machinery Technician"
+    ],
+    "Bachelors": [
+     "Irrigation Engineer",
+     "Agricultural Engineer",
+     "Post-harvest Engineer"
+    ]
+   },
+   "related_fields": [
+    "Agriculture and Natural Resources",
+    "Environmental Management",
+    "Veterinary and Fisheries",
+    "Water and Sanitation"
+   ]
+  },
+  {
+   "field": "STEM Education",
+   "jobs": {
+    "Diploma": [
+     "Junior Secondary Mathematics Teacher",
+     "Junior Secondary Science Teacher",
+     "ICT Teacher Assistant",
+     "Technical College Instructor"
+    ],
+    "Bachelors": [
+     "Mathematics Teacher",
+     "Physics Teacher",
+     "Chemistry Teacher",
+     "Biology Teacher",
+     "Computer Studies Teacher",
+     "Agriculture Teacher",
+     "Technical Drawing Teacher",
+     "Engineering Trades Instructor",
+     "STEM Programme Officer"
+    ],
+    "Masters": [
+     "Lecturer in Mathematics",
+     "Lecturer in Science Education",
+     "Curriculum Specialist (STEM)"
+    ],
+    "PhD": [
+     "Senior Lecturer",
+     "Professor",
+     "Education Researcher"
+    ]
+   },
+   "related_fields": [
+    "Education"
+   ]
+  },
+  {
+   "field": "Security Studies",
+   "jobs": {
+    "Certificate": [
+     "Security Guard",
+     "Control Room Operator"
+    ],
+    "Diploma": [
+     "Security Supervisor",
+     "Investigations Assistant"
+    ],
+    "Bachelors": [
+     "Security Manager",
+     "Loss Prevention Officer",
+     "Risk Analyst"
+    ],
+    "Masters": [
+     "Head of Security",
+     "Security Advisor"
+    ]
+   },
+   "related_fields": []
+  },
+  {
+   "field": "Languages, Theology and Heritage",
+   "jobs": {
+    "Certificate": [
+     "Translator Assistant"
+    ],
+    "Diploma": [
+     "Interpreter",
+     "Church Administrator"
+    ],
+    "Bachelors": [
+     "Translator",
+     "Heritage Officer",
+     "Chaplain",
+     "Museum Officer"
+    ],
+    "Masters": [
+     "Lecturer",
+     "Researcher"
+    ]
+   },
+   "related_fields": []
+  },
+  {
+   "field": "Optometry and Allied Health",
+   "jobs": {
+    "Certificate": [
+     "Optical Assistant"
+    ],
+    "Diploma": [
+     "Optometry Technician"
+    ],
+    "Bachelors": [
+     "Optometrist",
+     "Physiotherapist",
+     "Radiographer"
+    ],
+    "Masters": [
+     "Specialist Practitioner",
+     "Lecturer"
+    ]
+   },
+   "related_fields": []
+  },
+  {
+   "field": "Sport Science",
+   "jobs": {
+    "Certificate": [
+     "Fitness Assistant"
+    ],
+    "Diploma": [
+     "Sports Coach"
+    ],
+    "Bachelors": [
+     "Sport Scientist",
+     "Sports Development Officer",
+     "PE Teacher"
+    ],
+    "Masters": [
+     "Performance Specialist"
+    ]
+   },
+   "related_fields": []
+  }
+ ],
+ "licensed_jobs": [
+  {
+   "title": "Registered Nurse",
+   "licence": "Nurses and Midwives Council of Malawi"
+  },
+  {
+   "title": "Nurse Midwife Technician",
+   "licence": "Nurses and Midwives Council of Malawi"
+  },
+  {
+   "title": "Medical Doctor",
+   "licence": "Medical Council of Malawi"
+  },
+  {
+   "title": "Clinical Officer",
+   "licence": "Medical Council of Malawi"
+  },
+  {
+   "title": "Medical Assistant",
+   "licence": "Medical Council of Malawi"
+  },
+  {
+   "title": "Medical Laboratory Scientist",
+   "licence": "Medical Council of Malawi"
+  },
+  {
+   "title": "Pharmacist",
+   "licence": "Pharmacy and Medicines Regulatory Authority"
+  },
+  {
+   "title": "Pharmacy Technician",
+   "licence": "Pharmacy and Medicines Regulatory Authority"
+  },
+  {
+   "title": "Lawyer",
+   "licence": "Admission to the bar; Malawi Law Society"
+  },
+  {
+   "title": "Auditor",
+   "licence": "Institute of Chartered Accountants in Malawi"
+  },
+  {
+   "title": "Civil Engineer",
+   "licence": "Malawi engineering registration"
+  },
+  {
+   "title": "Primary School Teacher",
+   "licence": "Teachers Council of Malawi"
+  },
+  {
+   "title": "Secondary School Teacher",
+   "licence": "Teachers Council of Malawi"
+  }
+ ],
+ "driving_jobs": [
+  {
+   "class": "A1",
+   "vehicle": "Motorcycle up to 125cc",
+   "jobs": [
+    "Motorcycle Taxi Rider",
+    "Delivery Rider"
+   ]
+  },
+  {
+   "class": "A",
+   "vehicle": "Motorcycle, any size",
+   "jobs": [
+    "Motorcycle Courier",
+    "Field Extension Rider"
+   ]
+  },
+  {
+   "class": "B",
+   "vehicle": "Light vehicle up to 3,500 kg",
+   "jobs": [
+    "Taxi Driver",
+    "Personal Driver",
+    "Office Driver",
+    "Delivery Van Driver",
+    "Tour Driver"
+   ]
+  },
+  {
+   "class": "C1",
+   "vehicle": "Goods vehicle 3,500 to 16,000 kg",
+   "jobs": [
+    "Light Truck Driver",
+    "Distribution Driver",
+    "Ambulance Driver (larger vehicles)"
+   ]
+  },
+  {
+   "class": "C",
+   "vehicle": "Goods vehicle over 16,000 kg",
+   "jobs": [
+    "Heavy Truck Driver",
+    "Tipper Driver",
+    "Fuel Tanker Driver"
+   ]
+  },
+  {
+   "class": "EC1",
+   "vehicle": "C1 with heavy trailer",
+   "jobs": [
+    "Truck and Trailer Driver (medium)"
+   ]
+  },
+  {
+   "class": "EC",
+   "vehicle": "Heavy truck with heavy trailer",
+   "jobs": [
+    "Long-haul Truck Driver",
+    "Articulated Truck Driver",
+    "Cross-border Driver"
+   ]
+  }
+ ],
+ "institutions_note": "Partial lists gathered from web pages of mixed dates; confirm current programmes with each institution and NCHE. Career links are suggestions.",
+ "institutions": {
+  "MUBAS (formerly Polytechnic)": {
+   "Certificate": [
+    {
+     "programme": "Education",
+     "field": "Education",
+     "jobs": [
+      "Teaching Assistant",
+      "Caregiver"
+     ]
+    },
+    {
+     "programme": "E-Procurement",
+     "field": "Procurement and Logistics",
+     "jobs": [
+      "Stores Clerk"
+     ]
+    },
+    {
+     "programme": "Computer Maintenance",
+     "field": "Computer Engineering",
+     "jobs": [
+      "Computer Repair Technician",
+      "Cable Installer"
+     ]
+    },
+    {
+     "programme": "Electrical Installation",
+     "field": "Electrical Engineering",
+     "jobs": [
+      "Electrical Fitter",
+      "Electrician",
+      "Electrical Installation Assistant",
+      "Solar Installer",
+      "Lineman",
+      "Meter Technician"
+     ]
+    },
+    {
+     "programme": "Financial Management for Entrepreneurs",
+     "field": "Accounting and Finance",
+     "jobs": [
+      "Accounts Clerk",
+      "Cashier"
+     ]
+    }
+   ],
+   "Diploma": [
+    {
+     "programme": "Industrial Laboratory Technology",
+     "field": "Science (Biology, Chemistry, Physics)",
+     "jobs": [
+      "Science Laboratory Technician"
+     ]
+    },
+    {
+     "programme": "Accountancy",
+     "field": "Accounting and Finance",
+     "jobs": [
+      "Assistant Accountant",
+      "Payroll Officer"
+     ]
+    },
+    {
+     "programme": "Quantity Surveying",
+     "field": "Construction and Built Environment",
+     "jobs": [
+      "Building Technician",
+      "Land Survey Technician"
+     ]
+    },
+    {
+     "programme": "Civil Engineering",
+     "field": "Civil Engineering",
+     "jobs": [
+      "Civil Engineering Technician",
+      "Materials Tester"
+     ]
+    },
+    {
+     "programme": "Electrical and Electronics Engineering",
+     "field": "Electrical Engineering",
+     "jobs": [
+      "Electrical Technician",
+      "Solar Technician",
+      "Substation Technician",
+      "Instrumentation Technician",
+      "Protection Technician",
+      "Electrical Draughtsperson",
+      "Lift Technician",
+      "Electrical Supervisor"
+     ]
+    },
+    {
+     "programme": "Mechanical Engineering",
+     "field": "Mechanical Engineering",
+     "jobs": [
+      "Mechanical Technician",
+      "Refrigeration Technician"
+     ]
+    },
+    {
+     "programme": "Journalism",
+     "field": "Journalism and Media",
+     "jobs": [
+      "Reporter",
+      "Video Editor",
+      "Graphic Designer"
+     ]
+    },
+    {
+     "programme": "Telecommunications and Electronics Engineering",
+     "field": "Telecommunications and Electronics",
+     "jobs": [
+      "Telecom Technician",
+      "Electronics Technician"
+     ]
+    },
+    {
+     "programme": "Occupational Safety and Health",
+     "field": "Public Health",
+     "jobs": [
+      "Health Promotion Officer",
+      "WASH Officer",
+      "Disease Surveillance Assistant",
+      "Data Clerk (Health)"
+     ]
+    },
+    {
+     "programme": "Health Information Systems",
+     "field": "Information Systems",
+     "jobs": [
+      "ICT Officer",
+      "Systems Administrator Assistant"
+     ]
+    },
+    {
+     "programme": "Cyber Security",
+     "field": "Cybersecurity",
+     "jobs": [
+      "SOC Analyst (Junior)",
+      "IT Security Technician"
+     ]
+    },
+    {
+     "programme": "Procurement and Supply Chain Management",
+     "field": "Procurement and Logistics",
+     "jobs": [
+      "Procurement Assistant",
+      "Stores Supervisor"
+     ]
+    }
+   ],
+   "Bachelors": [
+    {
+     "programme": "Management Information Systems",
+     "field": "Information Systems",
+     "jobs": [
+      "Business Analyst",
+      "MIS Officer",
+      "ERP Consultant",
+      "IT Project Officer",
+      "Product Owner",
+      "IT Trainer",
+      "CRM Administrator",
+      "IT Procurement Specialist"
+     ]
+    },
+    {
+     "programme": "Accountancy",
+     "field": "Accounting and Finance",
+     "jobs": [
+      "Accountant",
+      "Auditor",
+      "Financial Analyst",
+      "Credit Analyst",
+      "Tax Consultant",
+      "Internal Auditor",
+      "Management Accountant",
+      "Budget Officer"
+     ]
+    },
+    {
+     "programme": "Business Administration",
+     "field": "Business and Management",
+     "jobs": [
+      "Business Development Officer",
+      "Operations Officer",
+      "Project Manager",
+      "Management Consultant",
+      "Operations Manager",
+      "Grants Officer",
+      "Compliance Officer",
+      "Executive Assistant"
+     ]
+    },
+    {
+     "programme": "Banking and Finance",
+     "field": "Banking and Insurance",
+     "jobs": [
+      "Credit Analyst",
+      "Underwriter",
+      "Risk Officer",
+      "Treasury Officer"
+     ]
+    },
+    {
+     "programme": "Entrepreneurship",
+     "field": "Business and Management",
+     "jobs": [
+      "Business Development Officer",
+      "Operations Officer",
+      "Project Manager",
+      "Management Consultant",
+      "Operations Manager",
+      "Grants Officer",
+      "Compliance Officer",
+      "Executive Assistant"
+     ]
+    },
+    {
+     "programme": "Taxation",
+     "field": "Accounting and Finance",
+     "jobs": [
+      "Accountant",
+      "Auditor",
+      "Financial Analyst",
+      "Credit Analyst",
+      "Tax Consultant",
+      "Internal Auditor",
+      "Management Accountant",
+      "Budget Officer"
+     ]
+    },
+    {
+     "programme": "Tourism Management",
+     "field": "Tourism and Hospitality",
+     "jobs": [
+      "Hotel Manager",
+      "Tourism Officer"
+     ]
+    },
+    {
+     "programme": "Internal Audit",
+     "field": "Accounting and Finance",
+     "jobs": [
+      "Accountant",
+      "Auditor",
+      "Financial Analyst",
+      "Credit Analyst",
+      "Tax Consultant",
+      "Internal Auditor",
+      "Management Accountant",
+      "Budget Officer"
+     ]
+    },
+    {
+     "programme": "Procurement and Logistics Management",
+     "field": "Procurement and Logistics",
+     "jobs": [
+      "Procurement Officer",
+      "Logistics Officer",
+      "Supply Chain Officer",
+      "Contracts Officer",
+      "Fleet Officer",
+      "Warehouse Manager",
+      "Demand Planner"
+     ]
+    },
+    {
+     "programme": "Business Communication",
+     "field": "Marketing and Communications",
+     "jobs": [
+      "Marketing Officer",
+      "Public Relations Officer",
+      "Digital Marketer",
+      "Social Media Manager",
+      "Brand Manager",
+      "Market Research Officer",
+      "SEO Specialist",
+      "Communications Officer"
+     ]
+    },
+    {
+     "programme": "Education (Business Studies)",
+     "field": "Education",
+     "jobs": [
+      "Secondary School Teacher",
+      "Curriculum Officer",
+      "Instructional Designer",
+      "School Administrator",
+      "Education Programme Officer",
+      "E-learning Specialist"
+     ]
+    },
+    {
+     "programme": "Land Economy",
+     "field": "Construction and Built Environment",
+     "jobs": [
+      "Valuer",
+      "Estate Manager",
+      "Land Officer",
+      "Property Consultant"
+     ]
+    },
+    {
+     "programme": "Quantity Surveying",
+     "field": "Construction and Built Environment",
+     "jobs": [
+      "Quantity Surveyor",
+      "Architect",
+      "Land Surveyor",
+      "Urban Planner"
+     ]
+    },
+    {
+     "programme": "Real Estate",
+     "field": "Construction and Built Environment",
+     "jobs": [
+      "Valuer",
+      "Property Manager",
+      "Estate Agent",
+      "Facilities Officer"
+     ]
+    },
+    {
+     "programme": "Natural Resource Economics",
+     "field": "Economics",
+     "jobs": [
+      "Economist",
+      "Policy Analyst",
+      "Planning Officer",
+      "Research Officer",
+      "Investment Analyst",
+      "Trade Economist",
+      "Statistician-Economist",
+      "Budget Analyst"
+     ]
+    },
+    {
+     "programme": "Energy and Resource Economics",
+     "field": "Economics",
+     "jobs": [
+      "Economist",
+      "Policy Analyst",
+      "Planning Officer",
+      "Research Officer",
+      "Investment Analyst",
+      "Trade Economist",
+      "Statistician-Economist",
+      "Budget Analyst"
+     ]
+    },
+    {
+     "programme": "Mathematical Sciences",
+     "field": "Statistics and Mathematics",
+     "jobs": [
+      "Statistician",
+      "Data Analyst"
+     ]
+    },
+    {
+     "programme": "Energy Engineering",
+     "field": "Electrical Engineering",
+     "jobs": [
+      "Electrical Engineer",
+      "Power Systems Engineer",
+      "Renewable Energy Engineer",
+      "Control Engineer",
+      "Electrical Design Engineer",
+      "Transmission Engineer",
+      "Distribution Engineer",
+      "Generation Engineer"
+     ]
+    },
+    {
+     "programme": "Food Science and Technology",
+     "field": "Food Security and Nutrition (FSN)",
+     "jobs": [
+      "Nutritionist",
+      "Food Security Officer",
+      "Dietitian",
+      "Nutrition M&E Officer",
+      "Resilience Officer"
+     ]
+    },
+    {
+     "programme": "Geological Engineering",
+     "field": "Mining and Geology",
+     "jobs": [
+      "Mining Engineer",
+      "Geologist",
+      "Metallurgist",
+      "Mine Safety Officer"
+     ]
+    },
+    {
+     "programme": "Mining Engineering",
+     "field": "Mining and Geology",
+     "jobs": [
+      "Mining Engineer",
+      "Geologist",
+      "Metallurgist",
+      "Mine Safety Officer"
+     ]
+    },
+    {
+     "programme": "Environmental Science and Technology",
+     "field": "Environmental Management",
+     "jobs": [
+      "Environmental Management Officer",
+      "EIA Consultant",
+      "Environmental Compliance Officer",
+      "Conservation Officer",
+      "Waste Management Officer",
+      "ESG Officer",
+      "Carbon Project Officer",
+      "Environmental Auditor"
+     ]
+    }
+   ],
+   "Masters": [
+    {
+     "programme": "Business Administration",
+     "field": "Business and Management",
+     "jobs": [
+      "General Manager",
+      "Strategy Manager"
+     ]
+    },
+    {
+     "programme": "Infrastructure Development and Management",
+     "field": "Civil Engineering",
+     "jobs": [
+      "Senior Structural Engineer",
+      "Infrastructure Manager"
+     ]
+    },
+    {
+     "programme": "Health and Behaviour Change Communication",
+     "field": "Public Health",
+     "jobs": [
+      "Public Health Specialist",
+      "Health Economist",
+      "Technical Advisor",
+      "Health M&E Manager"
+     ]
+    },
+    {
+     "programme": "Environmental Health",
+     "field": "Public Health",
+     "jobs": [
+      "Public Health Specialist",
+      "Health Economist",
+      "Technical Advisor",
+      "Health M&E Manager"
+     ]
+    },
+    {
+     "programme": "Media Studies",
+     "field": "Journalism and Media",
+     "jobs": [
+      "Media Manager"
+     ]
+    },
+    {
+     "programme": "Civil Engineering",
+     "field": "Civil Engineering",
+     "jobs": [
+      "Senior Structural Engineer",
+      "Infrastructure Manager"
+     ]
+    },
+    {
+     "programme": "Development Communication",
+     "field": "Marketing and Communications",
+     "jobs": [
+      "Marketing Manager",
+      "Communications Manager"
+     ]
+    }
+   ]
+  },
+  "UNILIA": {
+   "Certificate": [
+    {
+     "programme": "Education",
+     "field": "Education",
+     "jobs": [
+      "Teaching Assistant",
+      "Caregiver"
+     ]
+    }
+   ],
+   "Diploma": [
+    {
+     "programme": "Theology",
+     "field": "Languages, Theology and Heritage",
+     "jobs": [
+      "Pastor",
+      "Chaplain",
+      "Church Administrator",
+      "Religious Studies Teacher",
+      "Community Development Officer"
+     ]
+    },
+    {
+     "programme": "Accountancy",
+     "field": "Accounting and Finance",
+     "jobs": [
+      "Assistant Accountant",
+      "Payroll Officer"
+     ]
+    },
+    {
+     "programme": "Business Management",
+     "field": "Business and Management",
+     "jobs": [
+      "Administrative Officer",
+      "Sales Supervisor"
+     ]
+    },
+    {
+     "programme": "Human Resource Management and Industrial Relations",
+     "field": "Human Resource Management",
+     "jobs": [
+      "HR Assistant"
+     ]
+    },
+    {
+     "programme": "Sustainable Agriculture",
+     "field": "Agriculture and Natural Resources",
+     "jobs": [
+      "Agricultural Extension Officer",
+      "Forestry Technician"
+     ]
+    },
+    {
+     "programme": "Rural and Agrarian Development",
+     "field": "Social Sciences and Development",
+     "jobs": [
+      "Community Development Assistant",
+      "Social Welfare Assistant"
+     ]
+    },
+    {
+     "programme": "Agribusiness and Entrepreneurship",
+     "field": "Agricultural Economics",
+     "jobs": [
+      "Agribusiness Assistant",
+      "Market Extension Officer"
+     ]
+    },
+    {
+     "programme": "Classical Primary Education",
+     "field": "Education",
+     "jobs": [
+      "Primary School Teacher",
+      "Junior Secondary Teacher"
+     ]
+    }
+   ],
+   "Bachelors": [
+    {
+     "programme": "Education (Science)",
+     "field": "STEM Education",
+     "jobs": [
+      "Mathematics Teacher",
+      "Physics Teacher",
+      "Chemistry Teacher",
+      "Biology Teacher",
+      "Computer Studies Teacher",
+      "Agriculture Teacher",
+      "Technical Drawing Teacher",
+      "Engineering Trades Instructor"
+     ]
+    },
+    {
+     "programme": "Education (Humanities)",
+     "field": "Education",
+     "jobs": [
+      "Secondary School Teacher",
+      "Curriculum Officer",
+      "Instructional Designer",
+      "School Administrator",
+      "Education Programme Officer",
+      "E-learning Specialist"
+     ]
+    },
+    {
+     "programme": "Education (ICT)",
+     "field": "STEM Education",
+     "jobs": [
+      "Mathematics Teacher",
+      "Physics Teacher",
+      "Chemistry Teacher",
+      "Biology Teacher",
+      "Computer Studies Teacher",
+      "Agriculture Teacher",
+      "Technical Drawing Teacher",
+      "Engineering Trades Instructor"
+     ]
+    },
+    {
+     "programme": "Environmental Management",
+     "field": "Environmental Management",
+     "jobs": [
+      "Environmental Management Officer",
+      "EIA Consultant",
+      "Environmental Compliance Officer",
+      "Conservation Officer",
+      "Waste Management Officer",
+      "ESG Officer",
+      "Carbon Project Officer",
+      "Environmental Auditor"
+     ]
+    },
+    {
+     "programme": "Public Health",
+     "field": "Public Health",
+     "jobs": [
+      "Health Programme Officer",
+      "HIV/AIDS Coordinator",
+      "WASH Specialist",
+      "Health M&E Officer",
+      "District Health Promotion Officer",
+      "Epidemiology Officer",
+      "Health Informatics Officer",
+      "Health Systems Officer"
+     ]
+    },
+    {
+     "programme": "Computer Engineering",
+     "field": "Computer Engineering",
+     "jobs": [
+      "Computer Engineer",
+      "Network Engineer",
+      "Embedded Systems Engineer",
+      "IoT Developer",
+      "Cloud Engineer",
+      "Firmware Engineer",
+      "Hardware Design Engineer",
+      "Data Centre Engineer"
+     ]
+    },
+    {
+     "programme": "Food Security and Nutrition",
+     "field": "Food Security and Nutrition (FSN)",
+     "jobs": [
+      "Nutritionist",
+      "Food Security Officer",
+      "Dietitian",
+      "Nutrition M&E Officer",
+      "Resilience Officer"
+     ]
+    },
+    {
+     "programme": "Human Rights",
+     "field": "Law",
+     "jobs": [
+      "Human Rights Officer",
+      "Advocacy Officer",
+      "Protection Officer",
+      "Programme Officer"
+     ]
+    },
+    {
+     "programme": "Development Studies",
+     "field": "Social Sciences and Development",
+     "jobs": [
+      "Social Worker",
+      "M&E Officer",
+      "Project Officer",
+      "Economist",
+      "Monitoring, Evaluation and Learning Officer",
+      "Research Coordinator",
+      "Humanitarian Programme Officer",
+      "Fundraising Officer"
+     ]
+    },
+    {
+     "programme": "Theology",
+     "field": "Languages, Theology and Heritage",
+     "jobs": [
+      "Pastor",
+      "Chaplain",
+      "Church Administrator",
+      "Religious Studies Teacher",
+      "Community Development Officer"
+     ]
+    },
+    {
+     "programme": "Accountancy",
+     "field": "Accounting and Finance",
+     "jobs": [
+      "Accountant",
+      "Auditor",
+      "Financial Analyst",
+      "Credit Analyst",
+      "Tax Consultant",
+      "Internal Auditor",
+      "Management Accountant",
+      "Budget Officer"
+     ]
+    },
+    {
+     "programme": "Business Management",
+     "field": "Business and Management",
+     "jobs": [
+      "Business Development Officer",
+      "Operations Officer",
+      "Project Manager",
+      "Management Consultant",
+      "Operations Manager",
+      "Grants Officer",
+      "Compliance Officer",
+      "Executive Assistant"
+     ]
+    },
+    {
+     "programme": "Human Resource Management",
+     "field": "Human Resource Management",
+     "jobs": [
+      "HR Officer",
+      "Training Officer",
+      "Talent Acquisition Officer",
+      "Compensation and Benefits Officer",
+      "HR Business Partner"
+     ]
+    },
+    {
+     "programme": "Journalism and Development Communication",
+     "field": "Journalism and Media",
+     "jobs": [
+      "Journalist",
+      "Editor",
+      "Content Producer"
+     ]
+    },
+    {
+     "programme": "Sustainable Agriculture",
+     "field": "Agriculture and Natural Resources",
+     "jobs": [
+      "Agronomist",
+      "Animal Scientist",
+      "Agribusiness Officer",
+      "Forestry Officer"
+     ]
+    },
+    {
+     "programme": "Rural and Agrarian Development",
+     "field": "Social Sciences and Development",
+     "jobs": [
+      "Social Worker",
+      "M&E Officer",
+      "Project Officer",
+      "Economist",
+      "Monitoring, Evaluation and Learning Officer",
+      "Research Coordinator",
+      "Humanitarian Programme Officer",
+      "Fundraising Officer"
+     ]
+    },
+    {
+     "programme": "Agribusiness and Entrepreneurship",
+     "field": "Agricultural Economics",
+     "jobs": [
+      "Agricultural Economist",
+      "Agribusiness Officer",
+      "Value Chain Officer",
+      "Market Analyst",
+      "Agricultural Marketing Officer",
+      "Cooperative Development Officer",
+      "Agricultural Credit Officer",
+      "Rural Finance Officer"
+     ]
+    }
+   ],
+   "Masters": [
+    {
+     "programme": "Theology and Religious Studies",
+     "field": "Languages, Theology and Heritage",
+     "jobs": [
+      "Chaplain",
+      "Lecturer",
+      "Religious Studies Teacher",
+      "Researcher"
+     ]
+    }
+   ]
+  },
+  "MUST": {
+   "Bachelors": [
+    {
+     "programme": "Business Information Technology",
+     "field": "Information Systems",
+     "jobs": [
+      "Business Analyst",
+      "MIS Officer",
+      "ERP Consultant",
+      "IT Project Officer",
+      "Product Owner",
+      "IT Trainer",
+      "CRM Administrator",
+      "IT Procurement Specialist"
+     ]
+    },
+    {
+     "programme": "Computer Systems and Security",
+     "field": "Cybersecurity",
+     "jobs": [
+      "Security Analyst",
+      "Penetration Tester",
+      "IT Auditor",
+      "Incident Responder",
+      "Security Engineer",
+      "Digital Forensics Analyst",
+      "Application Security Engineer",
+      "Data Protection Officer"
+     ]
+    },
+    {
+     "programme": "Food Science and Technology",
+     "field": "Food Security and Nutrition (FSN)",
+     "jobs": [
+      "Nutritionist",
+      "Food Security Officer",
+      "Dietitian",
+      "Nutrition M&E Officer",
+      "Resilience Officer"
+     ]
+    },
+    {
+     "programme": "Earth Sciences",
+     "field": "Mining and Geology",
+     "jobs": [
+      "Mining Engineer",
+      "Geologist",
+      "Metallurgist",
+      "Mine Safety Officer"
+     ]
+    },
+    {
+     "programme": "Meteorology and Climate Science",
+     "field": "Environmental Management",
+     "jobs": [
+      "Meteorologist",
+      "Climate Analyst",
+      "Aviation Weather Officer",
+      "Early Warning Officer"
+     ]
+    },
+    {
+     "programme": "Water Quality and Management",
+     "field": "Water and Sanitation",
+     "jobs": [
+      "Water Engineer",
+      "Hydrologist"
+     ]
+    },
+    {
+     "programme": "Water Resources",
+     "field": "Water and Sanitation",
+     "jobs": [
+      "Water Engineer",
+      "Hydrologist"
+     ]
+    },
+    {
+     "programme": "Disaster Risk Management",
+     "field": "Environmental Management",
+     "jobs": [
+      "Disaster Risk Officer",
+      "Emergency Response Coordinator",
+      "Resilience Officer"
+     ]
+    },
+    {
+     "programme": "Sustainable Energy Systems",
+     "field": "Electrical Engineering",
+     "jobs": [
+      "Electrical Engineer",
+      "Power Systems Engineer",
+      "Renewable Energy Engineer",
+      "Control Engineer",
+      "Electrical Design Engineer",
+      "Transmission Engineer",
+      "Distribution Engineer",
+      "Generation Engineer"
+     ]
+    },
+    {
+     "programme": "Geo-Information and Earth Observation",
+     "field": "Environmental Management",
+     "jobs": [
+      "Environmental Management Officer",
+      "EIA Consultant",
+      "Environmental Compliance Officer",
+      "Conservation Officer",
+      "Waste Management Officer",
+      "ESG Officer",
+      "Carbon Project Officer",
+      "Environmental Auditor"
+     ]
+    },
+    {
+     "programme": "Chemical Engineering",
+     "field": "Chemical and Process Engineering",
+     "jobs": [
+      "Chemical Engineer",
+      "Process Engineer",
+      "Quality Assurance Officer"
+     ]
+    },
+    {
+     "programme": "Immunology and Virology",
+     "field": "Pharmacy and Laboratory",
+     "jobs": [
+      "Immunologist",
+      "Virologist",
+      "Laboratory Scientist",
+      "Research Scientist"
+     ]
+    },
+    {
+     "programme": "Medical Microbiology",
+     "field": "Pharmacy and Laboratory",
+     "jobs": [
+      "Microbiologist",
+      "Medical Laboratory Scientist",
+      "Infection Control Officer"
+     ]
+    },
+    {
+     "programme": "Medical Diagnosis and Imaging",
+     "field": "Optometry and Allied Health",
+     "jobs": [
+      "Radiographer",
+      "Sonographer",
+      "Imaging Technologist"
+     ]
+    },
+    {
+     "programme": "Sport Science",
+     "field": "Sport Science",
+     "jobs": [
+      "Sports Coach",
+      "Fitness Trainer",
+      "Sports Scientist",
+      "PE Teacher",
+      "Sports Development Officer"
+     ]
+    }
+   ],
+   "Masters": [
+    {
+     "programme": "Information Technology",
+     "field": "Information Systems",
+     "jobs": [
+      "IT Director",
+      "Digital Transformation Lead"
+     ]
+    },
+    {
+     "programme": "Data Science",
+     "field": "Data Science",
+     "jobs": [
+      "Senior Data Scientist",
+      "Analytics Manager",
+      "Data Governance Lead",
+      "Lead Data Analyst",
+      "Data Architect",
+      "Head of Data",
+      "AI Product Manager",
+      "Biostatistician"
+     ]
+    },
+    {
+     "programme": "Computer Science",
+     "field": "Computer Science",
+     "jobs": [
+      "Software Architect",
+      "Engineering Manager",
+      "AI Engineer",
+      "IT Consultant",
+      "Technical Lead",
+      "Principal Software Engineer",
+      "Chief Technology Officer"
+     ]
+    },
+    {
+     "programme": "Disaster Risk Management",
+     "field": "Environmental Management",
+     "jobs": [
+      "Disaster Risk Officer",
+      "Emergency Response Coordinator",
+      "Resilience Officer"
+     ]
+    },
+    {
+     "programme": "Biodiversity Informatics",
+     "field": "Environmental Management",
+     "jobs": [
+      "Environmental Programme Manager",
+      "Sustainability Manager"
+     ]
+    },
+    {
+     "programme": "Medical Microbiology",
+     "field": "Pharmacy and Laboratory",
+     "jobs": [
+      "Microbiologist",
+      "Medical Laboratory Scientist",
+      "Infection Control Officer"
+     ]
+    },
+    {
+     "programme": "Diagnostic Ultrasound",
+     "field": "Optometry and Allied Health",
+     "jobs": [
+      "Sonographer",
+      "Imaging Specialist",
+      "Lecturer"
+     ]
+    },
+    {
+     "programme": "Innovation",
+     "field": "Business and Management",
+     "jobs": [
+      "General Manager",
+      "Strategy Manager"
+     ]
+    },
+    {
+     "programme": "Entrepreneurship",
+     "field": "Business and Management",
+     "jobs": [
+      "General Manager",
+      "Strategy Manager"
+     ]
+    },
+    {
+     "programme": "Mathematical Modelling",
+     "field": "Statistics and Mathematics",
+     "jobs": [
+      "Senior Statistician",
+      "Actuarial Analyst"
+     ]
+    },
+    {
+     "programme": "Applied Chemical Engineering",
+     "field": "Chemical and Process Engineering",
+     "jobs": [
+      "Production Manager"
+     ]
+    },
+    {
+     "programme": "Biomedical Engineering",
+     "field": "Biomedical Engineering",
+     "jobs": [
+      "Healthcare Technology Manager"
+     ]
+    }
+   ]
+  },
+  "UNIMA (Chanco)": {
+   "Certificate": [
+    {
+     "programme": "Education",
+     "field": "Education",
+     "jobs": [
+      "Teaching Assistant",
+      "Caregiver"
+     ]
+    },
+    {
+     "programme": "Computer Science",
+     "field": "Computer Science",
+     "jobs": [
+      "Help Desk Assistant",
+      "Junior Web Assistant"
+     ]
+    }
+   ],
+   "Diploma": [
+    {
+     "programme": "Law",
+     "field": "Law",
+     "jobs": [
+      "Paralegal",
+      "Legal Assistant"
+     ]
+    },
+    {
+     "programme": "Music",
+     "field": "Art, Design and Creative",
+     "jobs": [
+      "Musician",
+      "Music Teacher",
+      "Music Producer",
+      "Sound Engineer",
+      "Choir Director"
+     ]
+    }
+   ],
+   "Bachelors": [
+    {
+     "programme": "Computer Science",
+     "field": "Computer Science",
+     "jobs": [
+      "Software Engineer",
+      "Backend Developer",
+      "Frontend Developer",
+      "Full Stack Developer",
+      "Mobile App Developer",
+      "QA Engineer",
+      "DevOps Engineer",
+      "Systems Analyst"
+     ]
+    },
+    {
+     "programme": "Computer Network Engineering",
+     "field": "Computer Engineering",
+     "jobs": [
+      "Computer Engineer",
+      "Network Engineer",
+      "Embedded Systems Engineer",
+      "IoT Developer",
+      "Cloud Engineer",
+      "Firmware Engineer",
+      "Hardware Design Engineer",
+      "Data Centre Engineer"
+     ]
+    },
+    {
+     "programme": "Electronics",
+     "field": "Telecommunications and Electronics",
+     "jobs": [
+      "Telecom Engineer",
+      "Electronics Engineer",
+      "RF Engineer",
+      "Broadcast Engineer"
+     ]
+    },
+    {
+     "programme": "Mathematics",
+     "field": "Statistics and Mathematics",
+     "jobs": [
+      "Statistician",
+      "Data Analyst"
+     ]
+    },
+    {
+     "programme": "Statistics",
+     "field": "Statistics and Mathematics",
+     "jobs": [
+      "Statistician",
+      "Data Analyst"
+     ]
+    },
+    {
+     "programme": "Physics",
+     "field": "Science (Biology, Chemistry, Physics)",
+     "jobs": [
+      "Chemist",
+      "Biologist",
+      "Microbiologist",
+      "Physicist",
+      "Science Teacher",
+      "Quality Analyst",
+      "Biochemist",
+      "Biotechnologist"
+     ]
+    },
+    {
+     "programme": "Biological Sciences",
+     "field": "Science (Biology, Chemistry, Physics)",
+     "jobs": [
+      "Chemist",
+      "Biologist",
+      "Microbiologist",
+      "Physicist",
+      "Science Teacher",
+      "Quality Analyst",
+      "Biochemist",
+      "Biotechnologist"
+     ]
+    },
+    {
+     "programme": "Geography",
+     "field": "Environmental Management",
+     "jobs": [
+      "GIS Officer",
+      "Cartographer",
+      "Geography Teacher",
+      "Planning Officer"
+     ]
+    },
+    {
+     "programme": "Geology",
+     "field": "Mining and Geology",
+     "jobs": [
+      "Mining Engineer",
+      "Geologist",
+      "Metallurgist",
+      "Mine Safety Officer"
+     ]
+    },
+    {
+     "programme": "Economics",
+     "field": "Economics",
+     "jobs": [
+      "Economist",
+      "Policy Analyst",
+      "Planning Officer",
+      "Research Officer",
+      "Investment Analyst",
+      "Trade Economist",
+      "Statistician-Economist",
+      "Budget Analyst"
+     ]
+    },
+    {
+     "programme": "Development Economics",
+     "field": "Economics",
+     "jobs": [
+      "Economist",
+      "Policy Analyst",
+      "Planning Officer",
+      "Research Officer",
+      "Investment Analyst",
+      "Trade Economist",
+      "Statistician-Economist",
+      "Budget Analyst"
+     ]
+    },
+    {
+     "programme": "Human Resource Management",
+     "field": "Human Resource Management",
+     "jobs": [
+      "HR Officer",
+      "Training Officer",
+      "Talent Acquisition Officer",
+      "Compensation and Benefits Officer",
+      "HR Business Partner"
+     ]
+    },
+    {
+     "programme": "Political Science",
+     "field": "Political Science and International Relations",
+     "jobs": [
+      "Governance Officer",
+      "Programme Officer",
+      "Advocacy Officer",
+      "Foreign Service Officer"
+     ]
+    },
+    {
+     "programme": "Public Administration",
+     "field": "Political Science and International Relations",
+     "jobs": [
+      "Governance Officer",
+      "Programme Officer",
+      "Advocacy Officer",
+      "Foreign Service Officer"
+     ]
+    },
+    {
+     "programme": "Social Science",
+     "field": "Social Sciences and Development",
+     "jobs": [
+      "Social Worker",
+      "M&E Officer",
+      "Project Officer",
+      "Economist",
+      "Monitoring, Evaluation and Learning Officer",
+      "Research Coordinator",
+      "Humanitarian Programme Officer",
+      "Fundraising Officer"
+     ]
+    },
+    {
+     "programme": "Gender Studies",
+     "field": "Gender and Child Protection",
+     "jobs": [
+      "Gender Officer",
+      "Child Protection Officer",
+      "Safeguarding Officer"
+     ]
+    },
+    {
+     "programme": "Social Work",
+     "field": "Social Sciences and Development",
+     "jobs": [
+      "Social Worker",
+      "M&E Officer",
+      "Project Officer",
+      "Economist",
+      "Monitoring, Evaluation and Learning Officer",
+      "Research Coordinator",
+      "Humanitarian Programme Officer",
+      "Fundraising Officer"
+     ]
+    },
+    {
+     "programme": "Laws (LLB)",
+     "field": "Law",
+     "jobs": [
+      "Lawyer",
+      "Legal Officer",
+      "Compliance Lawyer",
+      "Contracts Lawyer",
+      "Magistrate",
+      "State Advocate",
+      "Company Secretary"
+     ]
+    },
+    {
+     "programme": "Media for Development",
+     "field": "Journalism and Media",
+     "jobs": [
+      "Journalist",
+      "Editor",
+      "Content Producer"
+     ]
+    },
+    {
+     "programme": "Film Production",
+     "field": "Art, Design and Creative",
+     "jobs": [
+      "Film Producer",
+      "Film Director",
+      "Camera Operator",
+      "Video Editor",
+      "Scriptwriter"
+     ]
+    },
+    {
+     "programme": "Fine Art",
+     "field": "Art, Design and Creative",
+     "jobs": [
+      "Visual Artist",
+      "Art Teacher",
+      "Illustrator",
+      "Curator",
+      "Ceramics Designer",
+      "Graphic Designer"
+     ]
+    },
+    {
+     "programme": "Fashion and Design",
+     "field": "Art, Design and Creative",
+     "jobs": [
+      "Fashion Designer",
+      "Tailor",
+      "Textile Designer",
+      "Fashion Merchandiser",
+      "Stylist"
+     ]
+    },
+    {
+     "programme": "Drama",
+     "field": "Art, Design and Creative",
+     "jobs": [
+      "Actor",
+      "Theatre Director",
+      "Drama Teacher",
+      "Community Theatre Facilitator",
+      "Behaviour Change Communicator",
+      "Events Producer"
+     ]
+    },
+    {
+     "programme": "Music",
+     "field": "Art, Design and Creative",
+     "jobs": [
+      "Musician",
+      "Music Teacher",
+      "Music Producer",
+      "Sound Engineer",
+      "Choir Director"
+     ]
+    },
+    {
+     "programme": "Humanities",
+     "field": "Languages, Theology and Heritage",
+     "jobs": [
+      "Teacher",
+      "Writer",
+      "Editor",
+      "Translator",
+      "Programme Officer"
+     ]
+    },
+    {
+     "programme": "Law Enforcement",
+     "field": "Security Studies",
+     "jobs": [
+      "Police Officer",
+      "Investigator",
+      "Compliance Officer",
+      "Immigration Officer"
+     ]
+    },
+    {
+     "programme": "Early Childhood Development",
+     "field": "Education",
+     "jobs": [
+      "Secondary School Teacher",
+      "Curriculum Officer",
+      "Instructional Designer",
+      "School Administrator",
+      "Education Programme Officer",
+      "E-learning Specialist"
+     ]
+    },
+    {
+     "programme": "Education (Biological Sciences)",
+     "field": "STEM Education",
+     "jobs": [
+      "Mathematics Teacher",
+      "Physics Teacher",
+      "Chemistry Teacher",
+      "Biology Teacher",
+      "Computer Studies Teacher",
+      "Agriculture Teacher",
+      "Technical Drawing Teacher",
+      "Engineering Trades Instructor"
+     ]
+    }
+   ],
+   "Masters": [
+    {
+     "programme": "Economics",
+     "field": "Economics",
+     "jobs": [
+      "Senior Economist",
+      "Development Economist",
+      "Policy Advisor"
+     ]
+    },
+    {
+     "programme": "Development Studies",
+     "field": "Social Sciences and Development",
+     "jobs": [
+      "Programme Manager",
+      "M&E Manager",
+      "Policy Analyst"
+     ]
+    },
+    {
+     "programme": "Human Resource Management and Industrial Relations",
+     "field": "Human Resource Management",
+     "jobs": [
+      "HR Manager"
+     ]
+    },
+    {
+     "programme": "Sociology",
+     "field": "Social Sciences and Development",
+     "jobs": [
+      "Programme Manager",
+      "M&E Manager",
+      "Policy Analyst"
+     ]
+    },
+    {
+     "programme": "Public Administration and Management",
+     "field": "Political Science and International Relations",
+     "jobs": [
+      "Governance Advisor",
+      "Diplomat"
+     ]
+    },
+    {
+     "programme": "Political Science",
+     "field": "Political Science and International Relations",
+     "jobs": [
+      "Governance Advisor",
+      "Diplomat"
+     ]
+    },
+    {
+     "programme": "Applied Linguistics",
+     "field": "Languages, Theology and Heritage",
+     "jobs": [
+      "Linguist",
+      "Translator",
+      "Interpreter",
+      "Editor",
+      "Language Lecturer"
+     ]
+    },
+    {
+     "programme": "Commercial Law",
+     "field": "Law",
+     "jobs": [
+      "Senior Legal Counsel"
+     ]
+    },
+    {
+     "programme": "Informatics",
+     "field": "Information Systems",
+     "jobs": [
+      "IT Director",
+      "Digital Transformation Lead"
+     ]
+    },
+    {
+     "programme": "Education (Science)",
+     "field": "STEM Education",
+     "jobs": [
+      "Lecturer in Mathematics",
+      "Lecturer in Science Education",
+      "Curriculum Specialist (STEM)"
+     ]
+    }
+   ],
+   "PhD": [
+    {
+     "programme": "Development Studies",
+     "field": "Social Sciences and Development",
+     "jobs": [
+      "Lecturer / Professor",
+      "Senior Researcher",
+      "Technical Advisor"
+     ]
+    },
+    {
+     "programme": "Economics",
+     "field": "Economics",
+     "jobs": [
+      "Chief Economist",
+      "Lecturer in Economics"
+     ]
+    },
+    {
+     "programme": "Public Administration",
+     "field": "Political Science and International Relations",
+     "jobs": [
+      "Policy Researcher"
+     ]
+    },
+    {
+     "programme": "Sociology",
+     "field": "Social Sciences and Development",
+     "jobs": [
+      "Lecturer / Professor",
+      "Senior Researcher",
+      "Technical Advisor"
+     ]
+    },
+    {
+     "programme": "Law",
+     "field": "Law",
+     "jobs": [
+      "Lecturer / Professor",
+      "Senior Researcher",
+      "Technical Advisor"
+     ]
+    }
+   ]
+  },
+  "MZUNI": {
+   "Certificate": [
+    {
+     "programme": "Education",
+     "field": "Education",
+     "jobs": [
+      "Teaching Assistant",
+      "Caregiver"
+     ]
+    },
+    {
+     "programme": "Security Studies",
+     "field": "Security Studies",
+     "jobs": [
+      "Security Guard",
+      "Control Room Operator"
+     ]
+    }
+   ],
+   "Diploma": [
+    {
+     "programme": "Security Studies",
+     "field": "Security Studies",
+     "jobs": [
+      "Security Supervisor",
+      "Investigations Assistant"
+     ]
+    },
+    {
+     "programme": "Library and Information Science",
+     "field": "Library and Records",
+     "jobs": [
+      "Librarian",
+      "Records Officer",
+      "Archivist",
+      "Information Officer"
+     ]
+    }
+   ],
+   "Bachelors": [
+    {
+     "programme": "Education (Science)",
+     "field": "STEM Education",
+     "jobs": [
+      "Mathematics Teacher",
+      "Physics Teacher",
+      "Chemistry Teacher",
+      "Biology Teacher",
+      "Computer Studies Teacher",
+      "Agriculture Teacher",
+      "Technical Drawing Teacher",
+      "Engineering Trades Instructor"
+     ]
+    },
+    {
+     "programme": "Education (Languages)",
+     "field": "Education",
+     "jobs": [
+      "Secondary School Teacher",
+      "Curriculum Officer",
+      "Instructional Designer",
+      "School Administrator",
+      "Education Programme Officer",
+      "E-learning Specialist"
+     ]
+    },
+    {
+     "programme": "Education (ICT)",
+     "field": "STEM Education",
+     "jobs": [
+      "Mathematics Teacher",
+      "Physics Teacher",
+      "Chemistry Teacher",
+      "Biology Teacher",
+      "Computer Studies Teacher",
+      "Agriculture Teacher",
+      "Technical Drawing Teacher",
+      "Engineering Trades Instructor"
+     ]
+    },
+    {
+     "programme": "ICT",
+     "field": "Computer Science",
+     "jobs": [
+      "Software Engineer",
+      "Backend Developer",
+      "Frontend Developer",
+      "Full Stack Developer",
+      "Mobile App Developer",
+      "QA Engineer",
+      "DevOps Engineer",
+      "Systems Analyst"
+     ]
+    },
+    {
+     "programme": "Library and Information Science",
+     "field": "Library and Records",
+     "jobs": [
+      "Librarian",
+      "Records Officer",
+      "Archivist",
+      "Information Officer"
+     ]
+    },
+    {
+     "programme": "Forestry",
+     "field": "Agriculture and Natural Resources",
+     "jobs": [
+      "Agronomist",
+      "Animal Scientist",
+      "Agribusiness Officer",
+      "Forestry Officer"
+     ]
+    },
+    {
+     "programme": "Fisheries",
+     "field": "Veterinary and Fisheries",
+     "jobs": [
+      "Veterinary Officer",
+      "Fisheries Officer",
+      "Aquaculture Specialist"
+     ]
+    },
+    {
+     "programme": "Water Resources Management",
+     "field": "Water and Sanitation",
+     "jobs": [
+      "Water Engineer",
+      "Hydrologist"
+     ]
+    },
+    {
+     "programme": "Land Management",
+     "field": "Construction and Built Environment",
+     "jobs": [
+      "Quantity Surveyor",
+      "Architect",
+      "Land Surveyor",
+      "Urban Planner"
+     ]
+    },
+    {
+     "programme": "Renewable Energy",
+     "field": "Electrical Engineering",
+     "jobs": [
+      "Electrical Engineer",
+      "Power Systems Engineer",
+      "Renewable Energy Engineer",
+      "Control Engineer",
+      "Electrical Design Engineer",
+      "Transmission Engineer",
+      "Distribution Engineer",
+      "Generation Engineer"
+     ]
+    },
+    {
+     "programme": "Nursing and Midwifery",
+     "field": "Nursing and Midwifery",
+     "jobs": [
+      "Registered Nurse",
+      "Registered Midwife"
+     ]
+    },
+    {
+     "programme": "Biomedical Sciences",
+     "field": "Pharmacy and Laboratory",
+     "jobs": [
+      "Pharmacist",
+      "Medical Laboratory Scientist"
+     ]
+    },
+    {
+     "programme": "Optometry",
+     "field": "Optometry and Allied Health",
+     "jobs": [
+      "Optometrist",
+      "Eye Care Programme Officer",
+      "Optical Shop Manager"
+     ]
+    },
+    {
+     "programme": "Tourism",
+     "field": "Tourism and Hospitality",
+     "jobs": [
+      "Hotel Manager",
+      "Tourism Officer"
+     ]
+    },
+    {
+     "programme": "Hospitality Management",
+     "field": "Tourism and Hospitality",
+     "jobs": [
+      "Hotel Manager",
+      "Tourism Officer"
+     ]
+    },
+    {
+     "programme": "Culinary Arts",
+     "field": "Tourism and Hospitality",
+     "jobs": [
+      "Chef",
+      "Sous Chef",
+      "Catering Manager",
+      "Food Service Supervisor",
+      "Culinary Instructor"
+     ]
+    },
+    {
+     "programme": "Communication Studies",
+     "field": "Marketing and Communications",
+     "jobs": [
+      "Marketing Officer",
+      "Public Relations Officer",
+      "Digital Marketer",
+      "Social Media Manager",
+      "Brand Manager",
+      "Market Research Officer",
+      "SEO Specialist",
+      "Communications Officer"
+     ]
+    },
+    {
+     "programme": "Development Studies",
+     "field": "Social Sciences and Development",
+     "jobs": [
+      "Social Worker",
+      "M&E Officer",
+      "Project Officer",
+      "Economist",
+      "Monitoring, Evaluation and Learning Officer",
+      "Research Coordinator",
+      "Humanitarian Programme Officer",
+      "Fundraising Officer"
+     ]
+    },
+    {
+     "programme": "History and Heritage",
+     "field": "Languages, Theology and Heritage",
+     "jobs": [
+      "Heritage Officer",
+      "Museum Curator",
+      "Archivist",
+      "History Teacher",
+      "Tour Guide"
+     ]
+    },
+    {
+     "programme": "International Relations and Diplomacy",
+     "field": "Political Science and International Relations",
+     "jobs": [
+      "Governance Officer",
+      "Programme Officer",
+      "Advocacy Officer",
+      "Foreign Service Officer"
+     ]
+    },
+    {
+     "programme": "Politics and Governance",
+     "field": "Political Science and International Relations",
+     "jobs": [
+      "Governance Officer",
+      "Programme Officer",
+      "Advocacy Officer",
+      "Foreign Service Officer"
+     ]
+    },
+    {
+     "programme": "Security Studies",
+     "field": "Security Studies",
+     "jobs": [
+      "Security Manager",
+      "Loss Prevention Officer",
+      "Risk Analyst"
+     ]
+    },
+    {
+     "programme": "Sports Management",
+     "field": "Sport Science",
+     "jobs": [
+      "Sports Administrator",
+      "Club Manager",
+      "Sports Marketing Officer",
+      "Events Manager"
+     ]
+    },
+    {
+     "programme": "Theology and Religious Studies",
+     "field": "Languages, Theology and Heritage",
+     "jobs": [
+      "Chaplain",
+      "Lecturer",
+      "Religious Studies Teacher",
+      "Researcher"
+     ]
+    }
+   ],
+   "Masters": [
+    {
+     "programme": "Geographical Information Systems",
+     "field": "Environmental Management",
+     "jobs": [
+      "Environmental Programme Manager",
+      "Sustainability Manager"
+     ]
+    },
+    {
+     "programme": "Fisheries and Aquatic Sciences",
+     "field": "Veterinary and Fisheries",
+     "jobs": [
+      "Veterinary Epidemiologist",
+      "Fisheries Manager"
+     ]
+    }
+   ],
+   "PhD": [
+    {
+     "programme": "Theology and Religious Studies",
+     "field": "Languages, Theology and Heritage",
+     "jobs": [
+      "Chaplain",
+      "Lecturer",
+      "Religious Studies Teacher",
+      "Researcher"
+     ]
+    },
+    {
+     "programme": "Transformative Community Development",
+     "field": "Social Sciences and Development",
+     "jobs": [
+      "Lecturer / Professor",
+      "Senior Researcher",
+      "Technical Advisor"
+     ]
+    },
+    {
+     "programme": "Water and Sanitation",
+     "field": "Water and Sanitation",
+     "jobs": [
+      "Water Researcher"
+     ]
+    }
+   ]
+  },
+  "MCA": {
+   "Bachelors": [
+    {
+     "programme": "Applied Accounting, Auditing and Information Systems",
+     "field": "Accounting and Finance",
+     "jobs": [
+      "Accountant",
+      "Auditor",
+      "Financial Analyst",
+      "Credit Analyst",
+      "Tax Consultant",
+      "Internal Auditor",
+      "Management Accountant",
+      "Budget Officer"
+     ]
+    },
+    {
+     "programme": "Business Management and Entrepreneurship",
+     "field": "Business and Management",
+     "jobs": [
+      "Business Development Officer",
+      "Operations Officer",
+      "Project Manager",
+      "Management Consultant",
+      "Operations Manager",
+      "Grants Officer",
+      "Compliance Officer",
+      "Executive Assistant"
+     ]
+    },
+    {
+     "programme": "Marketing and Public Relations",
+     "field": "Marketing and Communications",
+     "jobs": [
+      "Marketing Officer",
+      "Public Relations Officer",
+      "Digital Marketer",
+      "Social Media Manager",
+      "Brand Manager",
+      "Market Research Officer",
+      "SEO Specialist",
+      "Communications Officer"
+     ]
+    },
+    {
+     "programme": "Management Information Systems",
+     "field": "Information Systems",
+     "jobs": [
+      "Business Analyst",
+      "MIS Officer",
+      "ERP Consultant",
+      "IT Project Officer",
+      "Product Owner",
+      "IT Trainer",
+      "CRM Administrator",
+      "IT Procurement Specialist"
+     ]
+    },
+    {
+     "programme": "Banking and Financial Services Management",
+     "field": "Banking and Insurance",
+     "jobs": [
+      "Credit Analyst",
+      "Underwriter",
+      "Risk Officer",
+      "Treasury Officer"
+     ]
+    }
+   ],
+   "Masters": [
+    {
+     "programme": "Business Administration",
+     "field": "Business and Management",
+     "jobs": [
+      "General Manager",
+      "Strategy Manager"
+     ]
+    }
+   ]
+  },
+  "LUANAR": {
+   "Certificate": [
+    {
+     "programme": "Land Administration",
+     "field": "Construction and Built Environment",
+     "jobs": [
+      "Bricklayer",
+      "Carpenter",
+      "Plumber",
+      "Painter"
+     ]
+    }
+   ],
+   "Diploma": [
+    {
+     "programme": "Agriculture",
+     "field": "Agriculture and Natural Resources",
+     "jobs": [
+      "Agricultural Extension Officer",
+      "Forestry Technician"
+     ]
+    },
+    {
+     "programme": "Agriculture Education",
+     "field": "STEM Education",
+     "jobs": [
+      "Junior Secondary Mathematics Teacher",
+      "Junior Secondary Science Teacher",
+      "ICT Teacher Assistant",
+      "Technical College Instructor"
+     ]
+    },
+    {
+     "programme": "Agro Food Processing",
+     "field": "Food Security and Nutrition (FSN)",
+     "jobs": [
+      "Nutrition Assistant",
+      "Food Security Field Officer",
+      "Dietetic Technician"
+     ]
+    },
+    {
+     "programme": "Animal Health and Production",
+     "field": "Veterinary and Fisheries",
+     "jobs": [
+      "Veterinary Technician",
+      "Fisheries Assistant"
+     ]
+    },
+    {
+     "programme": "Environmental Management",
+     "field": "Environmental Management",
+     "jobs": [
+      "Environmental Management Assistant",
+      "Natural Resources Technician"
+     ]
+    },
+    {
+     "programme": "Food, Nutrition and Livelihood Security",
+     "field": "Food Security and Nutrition (FSN)",
+     "jobs": [
+      "Nutrition Assistant",
+      "Food Security Field Officer",
+      "Dietetic Technician"
+     ]
+    },
+    {
+     "programme": "Horticulture",
+     "field": "Agriculture and Natural Resources",
+     "jobs": [
+      "Agricultural Extension Officer",
+      "Forestry Technician"
+     ]
+    },
+    {
+     "programme": "Irrigation Technology",
+     "field": "Agricultural and Irrigation Engineering",
+     "jobs": [
+      "Irrigation Technician",
+      "Farm Machinery Technician"
+     ]
+    },
+    {
+     "programme": "Land Administration",
+     "field": "Construction and Built Environment",
+     "jobs": [
+      "Building Technician",
+      "Land Survey Technician"
+     ]
+    }
+   ],
+   "Bachelors": [
+    {
+     "programme": "Agricultural Economics",
+     "field": "Agricultural Economics",
+     "jobs": [
+      "Agricultural Economist",
+      "Agribusiness Officer",
+      "Value Chain Officer",
+      "Market Analyst",
+      "Agricultural Marketing Officer",
+      "Cooperative Development Officer",
+      "Agricultural Credit Officer",
+      "Rural Finance Officer"
+     ]
+    },
+    {
+     "programme": "Agribusiness Management",
+     "field": "Agricultural Economics",
+     "jobs": [
+      "Agricultural Economist",
+      "Agribusiness Officer",
+      "Value Chain Officer",
+      "Market Analyst",
+      "Agricultural Marketing Officer",
+      "Cooperative Development Officer",
+      "Agricultural Credit Officer",
+      "Rural Finance Officer"
+     ]
+    },
+    {
+     "programme": "Agricultural Enterprise Development and Microfinance",
+     "field": "Agricultural Economics",
+     "jobs": [
+      "Agricultural Economist",
+      "Agribusiness Officer",
+      "Value Chain Officer",
+      "Market Analyst",
+      "Agricultural Marketing Officer",
+      "Cooperative Development Officer",
+      "Agricultural Credit Officer",
+      "Rural Finance Officer"
+     ]
+    },
+    {
+     "programme": "Development Economics",
+     "field": "Economics",
+     "jobs": [
+      "Economist",
+      "Policy Analyst",
+      "Planning Officer",
+      "Research Officer",
+      "Investment Analyst",
+      "Trade Economist",
+      "Statistician-Economist",
+      "Budget Analyst"
+     ]
+    },
+    {
+     "programme": "Cooperative Business Studies",
+     "field": "Business and Management",
+     "jobs": [
+      "Business Development Officer",
+      "Operations Officer",
+      "Project Manager",
+      "Management Consultant",
+      "Operations Manager",
+      "Grants Officer",
+      "Compliance Officer",
+      "Executive Assistant"
+     ]
+    },
+    {
+     "programme": "Agronomy",
+     "field": "Agriculture and Natural Resources",
+     "jobs": [
+      "Agronomist",
+      "Animal Scientist",
+      "Agribusiness Officer",
+      "Forestry Officer"
+     ]
+    },
+    {
+     "programme": "Agricultural Education",
+     "field": "STEM Education",
+     "jobs": [
+      "Mathematics Teacher",
+      "Physics Teacher",
+      "Chemistry Teacher",
+      "Biology Teacher",
+      "Computer Studies Teacher",
+      "Agriculture Teacher",
+      "Technical Drawing Teacher",
+      "Engineering Trades Instructor"
+     ]
+    },
+    {
+     "programme": "Agricultural Engineering",
+     "field": "Agricultural and Irrigation Engineering",
+     "jobs": [
+      "Irrigation Engineer",
+      "Agricultural Engineer",
+      "Post-harvest Engineer"
+     ]
+    },
+    {
+     "programme": "Food Technology",
+     "field": "Food Security and Nutrition (FSN)",
+     "jobs": [
+      "Nutritionist",
+      "Food Security Officer",
+      "Dietitian",
+      "Nutrition M&E Officer",
+      "Resilience Officer"
+     ]
+    },
+    {
+     "programme": "Extension",
+     "field": "Agriculture and Natural Resources",
+     "jobs": [
+      "Agronomist",
+      "Animal Scientist",
+      "Agribusiness Officer",
+      "Forestry Officer"
+     ]
+    }
+   ],
+   "Masters": [
+    {
+     "programme": "Agribusiness Management",
+     "field": "Agricultural Economics",
+     "jobs": [
+      "Senior Agricultural Economist",
+      "Value Chain Specialist",
+      "Agricultural Policy Analyst",
+      "Natural Resource Economist",
+      "Trade and Markets Specialist",
+      "Agribusiness Development Manager"
+     ]
+    },
+    {
+     "programme": "Agricultural and Applied Economics",
+     "field": "Agricultural Economics",
+     "jobs": [
+      "Senior Agricultural Economist",
+      "Value Chain Specialist",
+      "Agricultural Policy Analyst",
+      "Natural Resource Economist",
+      "Trade and Markets Specialist",
+      "Agribusiness Development Manager"
+     ]
+    },
+    {
+     "programme": "Applied Data Science",
+     "field": "Data Science",
+     "jobs": [
+      "Senior Data Scientist",
+      "Analytics Manager",
+      "Data Governance Lead",
+      "Lead Data Analyst",
+      "Data Architect",
+      "Head of Data",
+      "AI Product Manager",
+      "Biostatistician"
+     ]
+    },
+    {
+     "programme": "Animal Science",
+     "field": "Veterinary and Fisheries",
+     "jobs": [
+      "Veterinary Epidemiologist",
+      "Fisheries Manager"
+     ]
+    },
+    {
+     "programme": "Aquaculture and Fisheries Science",
+     "field": "Veterinary and Fisheries",
+     "jobs": [
+      "Veterinary Epidemiologist",
+      "Fisheries Manager"
+     ]
+    },
+    {
+     "programme": "Climate Change and Sustainable Development",
+     "field": "Environmental Management",
+     "jobs": [
+      "Environmental Programme Manager",
+      "Sustainability Manager"
+     ]
+    },
+    {
+     "programme": "Clinical Dietetics",
+     "field": "Food Security and Nutrition (FSN)",
+     "jobs": [
+      "Nutrition Programme Manager",
+      "Food Security Advisor",
+      "Food Systems Analyst"
+     ]
+    },
+    {
+     "programme": "Gender and Development Studies",
+     "field": "Gender and Child Protection",
+     "jobs": [
+      "Gender Advisor"
+     ]
+    },
+    {
+     "programme": "Horticulture",
+     "field": "Agriculture and Natural Resources",
+     "jobs": [
+      "Research Scientist",
+      "Agriculture Programme Manager"
+     ]
+    },
+    {
+     "programme": "Human Nutrition",
+     "field": "Food Security and Nutrition (FSN)",
+     "jobs": [
+      "Nutrition Programme Manager",
+      "Food Security Advisor",
+      "Food Systems Analyst"
+     ]
+    },
+    {
+     "programme": "Irrigation Engineering",
+     "field": "Agricultural and Irrigation Engineering",
+     "jobs": [
+      "Irrigation Engineer",
+      "Agricultural Engineer",
+      "Post-harvest Engineer"
+     ]
+    },
+    {
+     "programme": "Rural Development and Extension",
+     "field": "Agriculture and Natural Resources",
+     "jobs": [
+      "Research Scientist",
+      "Agriculture Programme Manager"
+     ]
+    }
+   ],
+   "PhD": [
+    {
+     "programme": "Agribusiness Management and Entrepreneurship",
+     "field": "Agricultural Economics",
+     "jobs": [
+      "Agricultural Policy Advisor",
+      "Research Fellow"
+     ]
+    },
+    {
+     "programme": "Agricultural and Resource Economics",
+     "field": "Agricultural Economics",
+     "jobs": [
+      "Agricultural Policy Advisor",
+      "Research Fellow"
+     ]
+    },
+    {
+     "programme": "Applied Data Science",
+     "field": "Data Science",
+     "jobs": [
+      "Research Scientist",
+      "Principal Data Scientist"
+     ]
+    },
+    {
+     "programme": "Aquaculture and Fisheries Science",
+     "field": "Veterinary and Fisheries",
+     "jobs": [
+      "Animal Health Researcher"
+     ]
+    }
+   ]
+  }
+ }
+}

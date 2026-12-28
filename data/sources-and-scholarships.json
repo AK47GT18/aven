@@ -1,0 +1,267 @@
+{
+  "checked_on": "2026-12-27",
+  "facebook_manual_only": [
+    "CareerAd Malawi (use its website)",
+    "Malawi Job Vacancies"
+  ],
+  "sources": [
+    {
+      "name": "CareerAd Malawi",
+      "url": "https://careeradmw.com/jobs",
+      "type": "job board",
+      "notes": "Large active board; some premium items may be paid. Ask permission."
+    },
+    {
+      "name": "Careers Malawi",
+      "url": "https://careersmw.com/",
+      "type": "job board",
+      "notes": "Shows posted and expiry dates."
+    },
+    {
+      "name": "Job Search Malawi",
+      "url": "https://jobsearchmalawi.com/?post_type=job_listing",
+      "type": "job board",
+      "notes": "WordPress; try /feed or the REST API."
+    },
+    {
+      "name": "MRA Careers",
+      "url": "https://careers.mra.mw/Home/Index",
+      "type": "government",
+      "notes": "Official recruitment portal."
+    },
+    {
+      "name": "ESCOM Vacancies",
+      "url": "https://www.escom.mw/vacancy/vacancies/",
+      "type": "parastatal",
+      "notes": "Adverts often attached as PDF."
+    },
+    {
+      "name": "Reserve Bank of Malawi",
+      "url": "https://www.rbm.mw/MediaCenter/Vacancies",
+      "type": "government",
+      "notes": "Document list; infrequent."
+    },
+    {
+      "name": "MACRA",
+      "url": "https://macra.mw/available-vacancies/",
+      "type": "regulator",
+      "notes": "Vacancy page quoted in a MACRA advert."
+    },
+    {
+      "name": "Ministry of Education scholarships",
+      "url": "https://education.gov.mw/opportunities/scholarship?status=all",
+      "type": "government scholarships",
+      "notes": "Priority scholarship source."
+    },
+    {
+      "name": "Ministry of Labour Malawi",
+      "url": "https://www.labour.gov.mw/",
+      "type": "government",
+      "notes": "Official Ministry of Labour notices and vacancies."
+    },
+    {
+      "name": "Mvungi Job Master",
+      "url": "https://www.mvungi.com/",
+      "type": "job board",
+      "notes": "Corporate, NGO, and government vacancies in Malawi."
+    },
+    {
+      "name": "MyJobo",
+      "url": "https://www.myjobo.com/",
+      "type": "job board",
+      "notes": "Malawi job board and talent platform."
+    },
+    {
+      "name": "Opportunities For Africans (Malawi)",
+      "url": "https://www.opportunitiesforafricans.com/category/malawi/",
+      "type": "scholarships",
+      "notes": "Malawi and Southern/Eastern Africa scholarships and fellowships."
+    },
+    {
+      "name": "Scholars4Dev (Malawi)",
+      "url": "https://www.scholars4dev.com/tag/scholarships-for-malawians/",
+      "type": "scholarships",
+      "notes": "International and regional scholarships for Malawians."
+    },
+    {
+      "name": "Scholarships for Africans (Malawi)",
+      "url": "https://scholarshipsforafricans.com/scholarships/malawi",
+      "type": "scholarships",
+      "notes": "Scholarships for Malawian and African students."
+    },
+    {
+      "name": "ScholarWing (Malawi)",
+      "url": "https://scholarwing.com/fully-funded-scholarships-malawi-students/",
+      "type": "scholarships",
+      "notes": "Fully funded scholarships for Malawi students."
+    }
+  ],
+  "scholarships": [
+    {
+      "name": "Beit Trust Postgraduate 2027/28",
+      "levels": [
+        "Masters"
+      ],
+      "provider": "The Beit Trust",
+      "country": "South Africa / United Kingdom",
+      "funding": "Fully Funded (Tuition, living stipend, airfare & medical)",
+      "eligibility": "Citizens of Malawi, Zambia, or Zimbabwe under age 35 holding a first degree with strong academic merit (Upper Second or Distinction) and leadership potential.",
+      "documents": "Academic transcripts, degree certificate, CV, two academic/character references, national ID/passport, and university offer letter.",
+      "howToApply": "Apply online via the Beit Trust portal and secure admission to a partner university in the UK or South Africa before the deadline.",
+      "status_on_2026_12_27": "open",
+      "deadline": "2027-02-12",
+      "summary": "Postgraduate Master's scholarships for talented Malawian, Zambian, and Zimbabwean graduates studying in South Africa or the UK.",
+      "url": "https://www.opportunitiesforafricans.com/category/malawi/"
+    },
+    {
+      "name": "Wells Mountain Initiative",
+      "levels": [
+        "Diploma",
+        "Bachelors"
+      ],
+      "provider": "Wells Mountain Initiative (WMI)",
+      "country": "Malawi (Home Country)",
+      "funding": "Partial to Full Tuition & Academic Support (up to $3,000/year)",
+      "eligibility": "Students from developing countries including Malawi aged 35 or under who have completed secondary school with strong grades and demonstrate financial need and community service.",
+      "documents": "Completed WMI application form, MSCE/academic transcripts, personal essay, two recommendation letters, and proof of admission or enrollment.",
+      "howToApply": "Submit the online application on the Wells Mountain Initiative Scholar Portal before 1 March.",
+      "status_on_2026_12_27": "listed",
+      "deadline": "2027-03-01",
+      "summary": "Undergraduate and diploma scholarships supporting community-minded Malawian students studying at local universities.",
+      "url": "https://www.scholars4dev.com/tag/scholarships-for-malawians/"
+    },
+    {
+      "name": "KTH Scholarships (Sweden)",
+      "levels": [
+        "Masters"
+      ],
+      "provider": "KTH Royal Institute of Technology",
+      "country": "Sweden",
+      "funding": "Full Tuition Fee Waiver (1–2 years)",
+      "eligibility": "Non-EU/EEA fee-paying applicants who have applied for a Master's programme at KTH Royal Institute of Technology as their first choice.",
+      "documents": "Universityadmissions.se application number, degree certificate, official transcripts, CV, motivation letter, and English proficiency proof.",
+      "howToApply": "Apply for a Master's programme via Universityadmissions.se and submit the separate KTH Scholarship online form before mid-January.",
+      "status_on_2026_12_27": "listed",
+      "deadline": "2027-01-15",
+      "summary": "Tuition fee waivers for outstanding international Master's students starting August 2027 at KTH in Stockholm.",
+      "url": "https://www.scholars4dev.com/tag/scholarships-for-malawians/"
+    },
+    {
+      "name": "KU Leuven Global Minds (Belgium)",
+      "levels": [
+        "Masters",
+        "PhD"
+      ],
+      "provider": "KU Leuven",
+      "country": "Belgium",
+      "funding": "Full Tuition, Monthly Stipend, Travel & Insurance",
+      "eligibility": "Citizens of eligible developing countries (including Malawi) applying for an eligible Master's or PhD programme at KU Leuven with strong academic records.",
+      "documents": "Official transcripts, degree diplomas, two recommendation letters, motivation letter, CV, and proof of English proficiency.",
+      "howToApply": "Submit your admission application to KU Leuven and complete the Global Minds scholarship section in the KU Leuven admissions portal.",
+      "status_on_2026_12_27": "listed",
+      "deadline": "2027-02-04",
+      "summary": "Full scholarships for developing-country scholars pursuing postgraduate or doctoral studies at KU Leuven in Belgium.",
+      "url": "https://www.scholars4dev.com/tag/scholarships-for-malawians/"
+    },
+    {
+      "name": "Africa Climate Collaborative PhD Fellowships (UCT)",
+      "levels": [
+        "PhD"
+      ],
+      "provider": "University of Cape Town (UCT)",
+      "country": "South Africa",
+      "funding": "Fully Funded (4-year tuition, stipend & research costs)",
+      "eligibility": "African nationals with a Master's degree in climate science, environmental studies, economics, or development planning.",
+      "documents": "PhD research proposal, Master's transcript and certificate, academic CV, and two academic referee reports.",
+      "howToApply": "Apply through the University of Cape Town Postgraduate Portal and attach the Africa Climate Collaborative fellowship motivation.",
+      "status_on_2026_12_27": "listed",
+      "deadline": "2027-01-30",
+      "summary": "Four-year climate and development PhD fellowships at UCT for African researchers.",
+      "url": "https://scholarshipsforafricans.com/scholarships/malawi"
+    },
+    {
+      "name": "Edinburgh Doctoral College",
+      "levels": [
+        "PhD"
+      ],
+      "provider": "University of Edinburgh",
+      "country": "United Kingdom",
+      "funding": "Full Tuition + Annual Living Stipend",
+      "eligibility": "International and UK applicants holding a strong Master's or First-Class Honours degree applying for full-time PhD study at Edinburgh.",
+      "documents": "Research proposal, academic transcripts, degree certificates, two academic references, and English language test results.",
+      "howToApply": "Apply for PhD admission via the University of Edinburgh EUCLID portal, then submit the Edinburgh Doctoral College Scholarship form.",
+      "status_on_2026_12_27": "listed",
+      "deadline": "varies, up to 2027-02-02",
+      "summary": "Competitive doctoral research scholarships across schools at the University of Edinburgh.",
+      "url": "https://www.scholars4dev.com/tag/scholarships-for-malawians/"
+    },
+    {
+      "name": "Fulbright Foreign Student Program",
+      "levels": [
+        "Masters",
+        "PhD"
+      ],
+      "provider": "U.S. Department of State / U.S. Embassy Lilongwe",
+      "country": "United States",
+      "funding": "Fully Funded (Tuition, airfare, living stipend & health insurance)",
+      "eligibility": "Malawian citizens resident in Malawi with a Bachelor's degree (for Master's) or Master's (for PhD), strong leadership, and commitment to return to Malawi.",
+      "documents": "Online application, certified transcripts and diplomas, three reference letters, study/research objectives essay, personal statement, and CV.",
+      "howToApply": "Apply online via the IIE Fulbright portal advertised by the U.S. Embassy Lilongwe during the annual March–April window.",
+      "status_on_2026_12_27": "closed; watch for next round",
+      "deadline": null,
+      "summary": "Flagship U.S. Government postgraduate exchange programme for Malawian scholars. The 2027-28 round closed 2026-04-24.",
+      "url": "https://mw.usembassy.gov/education/fulbright-foreign-student-program/"
+    },
+    {
+      "name": "HESLGB loans and grants",
+      "levels": [
+        "Diploma",
+        "Bachelors"
+      ],
+      "provider": "Higher Education Students' Loans and Grants Board (HESLGB)",
+      "country": "Malawi",
+      "funding": "Tuition & Upkeep Loans / Grants (need-based)",
+      "eligibility": "Needy Malawian citizens admitted to accredited public or private higher education institutions in Malawi (UNIMA, MUBAS, LUANAR, MUST, KUHeS, MZUNI, etc.).",
+      "documents": "National ID, university admission letter, MSCE certificate, parent/guardian income proof or death certificate (if applicable), and passport photo.",
+      "howToApply": "Register and submit your loan/grant application online on the SFMIS portal (https://sfmis.heslgb.mw/) when the annual window opens.",
+      "status_on_2026_12_27": "closed; watch for next window",
+      "deadline": null,
+      "summary": "Government student loans and grants for needy Malawian students at approved local higher education institutions. The last window was 25 May to 24 June 2026.",
+      "url": "https://sfmis.heslgb.mw/"
+    },
+    {
+      "name": "DAAD In-Country (LUANAR)",
+      "levels": [
+        "Masters",
+        "PhD"
+      ],
+      "provider": "DAAD & Lilongwe University of Agriculture and Natural Resources (LUANAR)",
+      "country": "Malawi",
+      "funding": "Full Tuition, Monthly Stipend, Research & Travel Allowance",
+      "eligibility": "Malawian and regional sub-Saharan African graduates with a strong Bachelor's or Master's degree in Agriculture, Natural Resources, or Development.",
+      "documents": "DAAD application form, LUANAR admission letter, certified transcripts, CV, motivation letter, and two academic recommendations.",
+      "howToApply": "Apply simultaneously for admission at LUANAR and submit your scholarship dossier through the DAAD Portal.",
+      "status_on_2026_12_27": "check",
+      "deadline": null,
+      "summary": "DAAD-funded postgraduate scholarships for Master's and PhD studies hosted at LUANAR in Lilongwe, Malawi.",
+      "url": "https://scholarwing.com/fully-funded-scholarships-malawi-students/"
+    },
+    {
+      "name": "Chevening / Commonwealth (UK)",
+      "levels": [
+        "Masters",
+        "PhD"
+      ],
+      "provider": "UK FCDO / Commonwealth Scholarship Commission",
+      "country": "United Kingdom",
+      "funding": "Fully Funded (Tuition, monthly living stipend, flights & visa)",
+      "eligibility": "Malawian citizens with an upper second-class Bachelor's degree, 2+ years of work experience (for Chevening), and commitment to return to Malawi for at least 2 years.",
+      "documents": "Passport/National ID, degree certificate and transcripts, two reference letters, three UK university course choices, and leadership/career essays.",
+      "howToApply": "Apply online via chevening.org (Aug–Nov) or cscuk.fcdo.gov.uk (Sept–Oct) and secure an unconditional UK university offer.",
+      "status_on_2026_12_27": "check next round",
+      "deadline": null,
+      "summary": "Prestigious UK Government fully funded Master's and PhD awards for Malawian professionals and researchers.",
+      "url": "https://scholarwing.com/fully-funded-scholarships-malawi-students/"
+    }
+  ]
+}

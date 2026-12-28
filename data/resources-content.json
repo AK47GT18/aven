@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "cv-template-msce-entry-level",
+    "type": "cv_template",
+    "title": "Entry-Level & MSCE CV Template",
+    "summary": "Clean 1-page CV layout for MSCE leavers, interns, and first-time job seekers in Malawi.",
+    "body": "FULL NAME\nDistrict, Malawi | Phone: +265 999 000 000 | Email: name@example.com\n\nPERSONAL PROFILE\nMotivated MSCE graduate with strong communication, numeracy, and computer skills seeking an entry-level role.\n\nEDUCATION\n- Malawi School Certificate of Education (MSCE) — [School Name], [Year]\n  Subjects: English, Mathematics, Biology, Physical Science, Geography\n\nEXPERIENCE & VOLUNTEERING\n- [Role / Attachment] — [Organisation], [Dates]\n  - Assisted customers and kept accurate daily records.\n\nSKILLS\n- Microsoft Word & Excel, Customer Service, Record Keeping, Chichewa & English\n\nREFEREES\n1. [Name], [Title], [Organisation], [Phone]\n2. [Name], [Title], [Organisation], [Phone]",
+    "tags": ["MSCE", "Entry-level", "CV"],
+    "level": "MSCE",
+    "field": null,
+    "fileUrl": "/api/templates/cv-template-msce-entry-level?format=pdf",
+    "fileFormat": "pdf"
+  },
+  {
+    "slug": "cv-template-bachelors-professional",
+    "type": "cv_template",
+    "title": "Graduate & Bachelors Professional CV Template",
+    "summary": "Structured 2-page CV template for Diploma and Bachelors graduates across Accounting, ICT, Health, and NGOs.",
+    "body": "FULL NAME\nLilongwe / Blantyre, Malawi | +265 888 000 000 | name@example.com\n\nPROFESSIONAL SUMMARY\nResults-oriented [Field] graduate with [X] years of experience in [key area]. Proven track record in [achievement].\n\nKEY COMPETENCIES\n- [Skill 1] | [Skill 2] | [Skill 3] | [Skill 4]\n\nWORK EXPERIENCE\n[Job Title] — [Employer], [City] ([Month Year] – Present)\n- Delivered [measurable outcome].\n- Managed [process or system].\n\nEDUCATION & CERTIFICATIONS\n- Bachelor of [Programme] — [University, e.g. UNIMA / MUBAS / LUANAR], [Year]\n- Professional Registration / Licence (if applicable)\n\nREFEREES\nAvailable with contact details (Name, Role, Organisation, Phone, Email).",
+    "tags": ["Bachelors", "Diploma", "CV", "NGO"],
+    "level": "Bachelors",
+    "field": "Accounting and Finance",
+    "fileUrl": "/api/templates/cv-template-bachelors-professional?format=docx",
+    "fileFormat": "docx"
+  },
+  {
+    "slug": "cover-letter-template-malawi",
+    "type": "cover_letter_template",
+    "title": "Malawi Job Application Cover Letter Template",
+    "summary": "Formal, concise cover letter tailored for Malawian employers, parastatals, and NGOs.",
+    "body": "[Your Name]\n[Your District / P.O. Box], Malawi\n[Phone] | [Email]\n\n[Date]\n\nThe Human Resources Manager\n[Organisation Name]\n[City / P.O. Box]\n\nDear Sir/Madam,\n\nRE: APPLICATION FOR THE POSITION OF [JOB TITLE]\n\nI write to apply for the position of [Job Title] as advertised on [Source]. I hold a [Qualification] in [Field] from [Institution] and bring [X] years of relevant experience.\n\nIn my previous role at [Organisation], I [describe 1-2 concrete achievements relevant to the advert]. I am confident my skills in [key skills from advert] will add value to your team.\n\nPlease find enclosed my CV and copies of my certificates for your consideration.\n\nYours faithfully,\n\n[Your Name]",
+    "tags": ["Cover Letter", "All Levels"],
+    "level": null,
+    "field": null,
+    "fileUrl": "/api/templates/cover-letter-template-malawi?format=pdf",
+    "fileFormat": "pdf"
+  },
+  {
+    "slug": "guide-cv-and-cover-letter-essentials",
+    "type": "guide",
+    "title": "What to Include in Your CV & Cover Letter",
+    "summary": "Essential sections Malawian recruiters look for, plus common mistakes to avoid.",
+    "body": "WHAT TO INCLUDE IN A CV\n1. Contact details: Full name, phone number (active on WhatsApp/calls), email, and current district.\n2. Brief profile: 2–3 lines matching your qualification and experience to the role.\n3. Education: List highest qualification first with institution and year.\n4. Experience: Use action verbs and short bullet points showing what you achieved.\n5. Referees: Include 2–3 traceable referees with phone numbers and emails (ask their permission first).\n\nWHAT TO INCLUDE IN A COVER LETTER\n- Clear subject line referencing the exact job title.\n- Why you qualify (matching the advert's key requirements).\n- Keep it to 1 page, polite, and free of spelling errors.",
+    "tags": ["CV", "Cover Letter", "Guide"],
+    "level": null,
+    "field": null,
+    "fileUrl": null,
+    "fileFormat": null
+  },
+  {
+    "slug": "guide-interview-prep-malawi",
+    "type": "guide",
+    "title": "Preparing for Interviews: Questions & What to Bring",
+    "summary": "Short practical tips on interview prep, common panel questions, and required documents.",
+    "body": "PREPARING BEFORE THE INTERVIEW\nResearch the organisation's mandate, recent projects, and the job description. Practice explaining your past work in 2 minutes.\n\nCOMMON INTERVIEW QUESTIONS\n- Tell us about yourself and why you applied for this role.\n- Describe a challenge you faced at work or school and how you solved it.\n- What are your salary expectations? (Research market rates beforehand.)\n- Do you have any questions for the panel? (Always prepare 1–2 thoughtful questions.)\n\nWHAT TO BRING\n- Original National ID and academic certificates (plus 2 photocopies).\n- Printed copies of your updated CV and application letter.\n- Any required professional licence (e.g. NMCM, Medical Council, ICAM).\n- A pen and small notebook.",
+    "tags": ["Interview", "Preparation"],
+    "level": null,
+    "field": null,
+    "fileUrl": null,
+    "fileFormat": null
+  },
+  {
+    "slug": "checklist-application-ready",
+    "type": "checklist",
+    "title": "Job & Scholarship Application Checklist",
+    "summary": "Verify every detail before you hit submit or drop off your application.",
+    "body": "BEFORE YOU APPLY\n[ ] Confirmed the closing date and time.\n[ ] Checked that you meet the minimum qualification level and experience.\n[ ] Tailored your CV and cover letter to the exact job title.\n[ ] Combined PDFs cleanly if applying by email (use your full name in the filename, e.g. Banda-John-CV.pdf).\n[ ] Attached certified copies of certificates only if requested.\n[ ] Verified referee phone numbers and emails are current.\n[ ] Saved a copy of the job advert for interview preparation.",
+    "tags": ["Checklist", "Applications"],
+    "level": null,
+    "field": null,
+    "fileUrl": null,
+    "fileFormat": null
+  },
+  {
+    "slug": "scam-alert-spot-job-scams",
+    "type": "scam_alert",
+    "title": "How to Spot Job & Scholarship Scams",
+    "summary": "Red flags to watch for so you never lose money or personal documents to fake adverts.",
+    "body": "RED FLAGS TO WATCH OUT FOR\n1. Asking for money: Legitimate employers and scholarship bodies in Malawi NEVER ask applicants to send Airtel Money, Mpamba, or bank fees for interviews, uniforms, or processing.\n2. Unofficial emails: Be cautious of adverts claiming to be from government ministries, UN agencies, or banks using free Gmail/Yahoo addresses.\n3. Urgent pressure: Scammers rush you to pay 'today' to secure a spot.\n4. Too good to be true: High salaries for zero experience or guaranteed visas.\n\nHOW TO STAY SAFE\n- Verify the vacancy on the organisation's official website or call their listed switchboard.\n- Never send your National ID or bank PIN over WhatsApp to unverified numbers.\n- Use the Report button in this app if any listing looks suspicious.",
+    "tags": ["Safety", "Scam Alert"],
+    "level": null,
+    "field": null,
+    "fileUrl": null,
+    "fileFormat": null
+  }
+]

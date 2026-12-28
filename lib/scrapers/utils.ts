@@ -1,0 +1,575 @@
+import * as cheerio from "cheerio";
+
+export interface ScrapedJob {
+  title: string;
+  company: string;
+  description: string;
+  requirements?: string | null;
+  level?: string | null;
+  field?: string | null;
+  district?: string | null;
+  experienceYears?: number | null;
+  salary?: string | null;
+  employmentType?: string | null;
+  deadline?: Date | null;
+  applyUrl?: string | null;
+  sourceUrl: string;
+  postedAt?: Date | null;
+}
+
+export interface ScrapedScholarship {
+  title: string;
+  levels: string[];
+  fields?: string[];
+  provider?: string | null;
+  country?: string | null;
+  summary?: string | null;
+  eligibility?: string | null;
+  funding?: string | null;
+  documents?: string | null;
+  howToApply?: string | null;
+  deadline?: Date | null;
+  deadlineText?: string | null;
+  statusNote?: string | null;
+  officialLink?: string | null;
+  sourceUrl: string;
+}
+
+export interface ScraperResult {
+  jobs?: ScrapedJob[];
+  scholarships?: ScrapedScholarship[];
+  skipped?: number;
+}
+
+export type SiteScraper = () => Promise<ScraperResult>;
+
+const USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
+
+export async function fetchWithTimeout(
+  url: string,
+  timeoutMs = 15000
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        "User-Agent": USER_AGENT,
+        Accept:
+          "text/html,application/xhtml+xml,application/xml,application/json;q=0.9,*/*;q=0.8",
+      },
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function fetchHtml(
+  url: string,
+  timeoutMs = 25000
+): Promise<cheerio.CheerioAPI> {
+  const res = await fetchWithTimeout(url, timeoutMs);
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} fetching ${url}`);
+  }
+  const html = await res.text();
+  return cheerio.load(html);
+}
+
+/**
+ * Checks robots.txt for the given target URL, respecting both Disallow and Allow rules.
+ */
+export async function isAllowedByRobots(targetUrl: string): Promise<boolean> {
+  try {
+    const parsed = new URL(targetUrl);
+    const robotsUrl = `${parsed.origin}/robots.txt`;
+    const res = await fetchWithTimeout(robotsUrl, 8000);
+    if (!res.ok) return true;
+    const text = await res.text();
+    const lines = text.split(/\r?\n/);
+
+    let appliesToUs = false;
+    const rules: Array<{ type: "allow" | "disallow"; path: string }> = [];
+
+    for (const rawLine of lines) {
+      const line = rawLine.split("#")[0].trim();
+      if (!line) continue;
+      const lower = line.toLowerCase();
+      if (lower.startsWith("user-agent:")) {
+        const ua = line.slice("user-agent:".length).trim().toLowerCase();
+        appliesToUs = ua === "*" || ua.includes("avenmalawibot");
+      } else if (appliesToUs && lower.startsWith("disallow:")) {
+        const path = line.slice("disallow:".length).trim();
+        if (path) rules.push({ type: "disallow", path });
+      } else if (appliesToUs && lower.startsWith("allow:")) {
+        const path = line.slice("allow:".length).trim();
+        if (path) rules.push({ type: "allow", path });
+      }
+    }
+
+    const targetPath = parsed.pathname + parsed.search;
+    // Longest matching rule wins (standard robots.txt precedence)
+    let matched: { type: "allow" | "disallow"; path: string } | null = null;
+    for (const rule of rules) {
+      if (
+        (rule.path === "/" || targetPath.startsWith(rule.path)) &&
+        (!matched || rule.path.length > matched.path.length)
+      ) {
+        matched = rule;
+      }
+    }
+    return matched ? matched.type === "allow" : true;
+  } catch {
+    return true;
+  }
+}
+
+export function cleanText(value: string | undefined | null): string {
+  return (value ?? "").replace(/\s+/g, " ").trim();
+}
+
+export function isScholarshipListingTitle(title: string): boolean {
+  const lower = title.toLowerCase();
+  if (/\b(?:officer|coordinator|manager|assistant|administrator)\b/.test(lower)) {
+    return false;
+  }
+  return /\b(?:scholarships?|studentships?|fellowships?|bursar(?:y|ies)|postdoctoral\s+(?:research\s+)?opportunities)\b/i.test(
+    lower
+  );
+}
+
+export function stripRssNoise(text: string): string {
+  return text
+    .replace(/\s*(?:\[?\.\.\.\]?|…)?\s*The post\s+.+?\s+appeared first on\s+.+?\.\s*$/i, "")
+    .trim();
+}
+
+export function extractOrganisationFromText(text: string): string | null {
+  const match = text.match(
+    /\b(?:Organi[sz]ation|Employer|Company|Institution)\s*:\s*([^\n\r|•]{3,80}?)(?=\s+(?:Location|Duty\s+Station|Title|Position|Deadline|Closing\s+Date|ABOUT)\b|\n|$)/i
+  );
+  if (!match) return null;
+  const cleaned = cleanText(match[1]).replace(/[.,;:]+$/, "");
+  return cleaned.length >= 3 ? cleaned : null;
+}
+
+/**
+ * Converts HTML into readable multi-line text while preserving headings,
+ * paragraphs, and list bullet points for Responsibilities & Requirements.
+ */
+export function htmlToStructuredText(html: string | undefined | null): string {
+  if (!html) return "";
+  const withBreaks = html
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<li[^>]*>/gi, "\n• ")
+    .replace(/<\/(p|div|li|h1|h2|h3|h4|h5|h6|tr)>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n");
+  const text = cheerio.load(withBreaks).text();
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n")
+    .trim();
+}
+
+export function splitJobDescriptionAndRequirements(fullText: string): {
+  description: string;
+  requirements: string | null;
+} {
+  const reqMarker = fullText.search(
+    /\n(?:minimum\s+requirements?|requirements?|qualifications?(?:\s+and\s+experience)?|person\s+specification)\b[:\s]*/i
+  );
+  if (reqMarker === -1) {
+    return { description: fullText, requirements: null };
+  }
+  const description = fullText.slice(0, reqMarker).trim();
+  const requirements = fullText.slice(reqMarker).trim();
+  return {
+    description: description || fullText,
+    requirements: requirements || null,
+  };
+}
+
+export async function fetchDetailBody(
+  url: string,
+  selectors: string[]
+): Promise<string | null> {
+  try {
+    const $ = await fetchHtml(url, 20000);
+    for (const sel of selectors) {
+      const el = $(sel).first();
+      if (el.length > 0) {
+        const structured = htmlToStructuredText(el.html());
+        if (structured.length >= 60) return structured.slice(0, 14000);
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function mapWithConcurrency<T>(
+  items: T[],
+  concurrency: number,
+  worker: (item: T) => Promise<void>
+): Promise<void> {
+  let index = 0;
+  async function next() {
+    while (index < items.length) {
+      const current = items[index++];
+      await worker(current).catch(() => undefined);
+    }
+  }
+  const workers = Array.from(
+    { length: Math.min(concurrency, items.length) },
+    () => next()
+  );
+  await Promise.all(workers);
+}
+
+export function resolveUrl(
+  baseUrl: string,
+  href: string | undefined
+): string | null {
+  if (!href) return null;
+  const trimmed = href.trim();
+  if (!trimmed || trimmed.startsWith("#")) return null;
+  try {
+    const resolved = new URL(trimmed, baseUrl);
+    if (resolved.protocol !== "http:" && resolved.protocol !== "https:") {
+      return null;
+    }
+    resolved.hash = "";
+    const out = resolved.toString();
+    const baseClean = baseUrl.split("#")[0];
+    if (out === baseClean || out === `${baseClean}/`) return null;
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+const SKIP_PATH_PATTERNS = [
+  /\/category\//i,
+  /\/tag\//i,
+  /\/author\//i,
+  /\/page\/\d+/i,
+  /\/wp-login/i,
+  /\/login/i,
+  /\/register/i,
+  /\/cart/i,
+  /\/checkout/i,
+  /facebook\.com\/sharer/i,
+  /twitter\.com\/intent/i,
+  /api\.whatsapp\.com/i,
+  /linkedin\.com\/share/i,
+];
+
+export function isLikelyListingUrl(url: string | null): url is string {
+  if (!url) return false;
+  return !SKIP_PATH_PATTERNS.some((re) => re.test(url));
+}
+
+export function parseDateLoose(text: string | undefined | null): Date | null {
+  if (!text) return null;
+  const cleaned = cleanText(text);
+  if (!cleaned) return null;
+
+  // Try ISO YYYY-MM-DD first
+  const isoMatch = cleaned.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+  if (isoMatch) {
+    const d = new Date(`${isoMatch[1]}T23:59:59Z`);
+    if (!Number.isNaN(d.getTime())) return d;
+  }
+
+  // Try DD Month YYYY or DDth Month YYYY (e.g. "15 January 2027" or "2nd February, 2027")
+  const dmyMatch = cleaned.match(
+    /\b(\d{1,2})(?:st|nd|rd|th)?\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?),?\s+(20\d{2})\b/i
+  );
+  if (dmyMatch) {
+    const d = new Date(`${dmyMatch[1]} ${dmyMatch[2]} ${dmyMatch[3]} 23:59:59 UTC`);
+    if (!Number.isNaN(d.getTime())) return d;
+  }
+
+  // Try Month DD, YYYY
+  const mdyMatch = cleaned.match(
+    /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/i
+  );
+  if (mdyMatch) {
+    const d = new Date(`${mdyMatch[1]} ${mdyMatch[2]} ${mdyMatch[3]} 23:59:59 UTC`);
+    if (!Number.isNaN(d.getTime())) return d;
+  }
+
+  // Try DD/MM/YYYY or DD-MM-YYYY
+  const slashMatch = cleaned.match(/\b(\d{1,2})[\/-](\d{1,2})[\/-](20\d{2})\b/);
+  if (slashMatch) {
+    const day = Number(slashMatch[1]);
+    const month = Number(slashMatch[2]);
+    const year = Number(slashMatch[3]);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      const d = new Date(Date.UTC(year, month - 1, day, 23, 59, 59));
+      if (!Number.isNaN(d.getTime())) return d;
+    }
+  }
+
+  const direct = new Date(cleaned);
+  return Number.isNaN(direct.getTime()) ? null : direct;
+}
+
+export function inferDistrict(text: string): string | null {
+  const districts = [
+    "Lilongwe",
+    "Blantyre",
+    "Mzuzu",
+    "Zomba",
+    "Mangochi",
+    "Kasungu",
+    "Salima",
+    "Karonga",
+    "Mulanje",
+    "Thyolo",
+    "Dedza",
+    "Balaka",
+    "Ntcheu",
+    "Mzimba",
+    "Nkhotakota",
+    "Chikwawa",
+    "Nsanje",
+    "Mchinji",
+    "Dowa",
+    "Phalombe",
+    "Rumphi",
+    "Nkhata Bay",
+    "Chitipa",
+    "Mwanza",
+    "Neno",
+    "Chiradzulu",
+    "Machinga",
+    "Ntchisi",
+    "Likoma",
+  ];
+  const lower = text.toLowerCase();
+  for (const d of districts) {
+    if (lower.includes(d.toLowerCase())) return d;
+  }
+  if (lower.includes("remote") || lower.includes("nationwide")) {
+    return "Nationwide / Remote";
+  }
+  return null;
+}
+
+export function inferLevel(text: string): string | null {
+  const lower = text.toLowerCase();
+  if (/\bphd\b|doctorate/.test(lower)) return "PhD";
+  if (/\bmasters?\b|\bmsc\b|\bmba\b/.test(lower)) return "Masters";
+  if (/\bbachelor|degree|\bbsc\b|\bba\b|\bbcom\b/.test(lower)) return "Bachelors";
+  if (/\bdiploma\b/.test(lower)) return "Diploma";
+  if (/\bcertificate\b|\btevet\b|trade\s+test/.test(lower)) return "Certificate";
+  if (/\bmsce\b/.test(lower)) return "MSCE";
+  if (/\bjce\b/.test(lower)) return "JCE";
+  if (
+    /\b(?:driver|maid|housekeeper|househelp|nanny|cleaner|gardener|watchman|security\s+guard|messenger|labourer|laborer|cook|chef|waiter|waitress|porter|attendant|general\s+worker|helper)\b/.test(
+      lower
+    )
+  ) {
+    return "MSCE";
+  }
+  return null;
+}
+
+export function inferField(text: string): string | null {
+  const lower = text.toLowerCase();
+  const rules: Array<[RegExp, string]> = [
+    [/accountant|accounting|auditor|audit|finance|financial|tax\b|payroll|budget/, "Accounting and Finance"],
+    [/software|developer|programmer|ict\b|\bit\b|network|cybersecurity|data scientist|systems admin/, "ICT and Computer Science"],
+    [/nurse|midwife|clinical officer|medical|doctor|pharmac|laboratory|public health|nutrition/, "Medicine and Health"],
+    [/human resource|\bhr\b|recruitment|talent|people operations/, "Human Resource Management"],
+    [/procurement|logistics|supply chain|stores|warehouse/, "Procurement and Logistics"],
+    [/marketing|communications|public relations|sales|brand|cashier|shop assistant|retail|merchandiser/, "Marketing and Communications"],
+    [/teacher|lecturer|education|tutor|headteacher/, "Education"],
+    [/civil engineer|electrical engineer|mechanical engineer|quantity surveyor|architect/, "Engineering"],
+    [/agricult|agronom|livestock|veterinary|forestry|fisheries|farm\s+worker|gardener/, "Agriculture"],
+    [/lawyer|legal|advocate|paralegal|compliance/, "Law"],
+    [/driver|chauffeur|courier|transport|rider|delivery|truck|bus\s+driver|heavy\s+goods|forklift|psv\b/, "Transport and Logistics"],
+    [/maid|housekeeper|househelp|house\s+help|nanny|domestic|cleaner|janitor|laundry|cook|chef|kitchen|waiter|waitress|steward|hospitality|hotel|lodge|caretaker/, "Hospitality and Domestic"],
+    [/carpenter|plumber|electrician|welder|mechanic|bricklayer|mason|painter|tailor|artisan|technician|handyman|maintenance|fitter/, "Trades and Technical"],
+    [/security\s+guard|watchman|messenger|office\s+assistant|receptionist|clerk|general\s+worker|labourer|laborer|cleaner|porter|attendant/, "General and Support"],
+  ];
+  for (const [pattern, field] of rules) {
+    if (pattern.test(lower)) return field;
+  }
+  return null;
+}
+
+const SCRAPER_EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+const SCRAPER_PHONE_RE = /(?:\+265|0)(?:[\s-]?\d){8,10}/g;
+const SCRAPER_POSTAL_RE =
+  /\b(?:P\.?\s*O\.?\s*Box|Private\s+Bag)\s+[A-Z0-9\-/]+(?:,\s*[A-Za-z\s]+)?/gi;
+
+export function extractClosingDeadline(text: string | undefined | null): Date | null {
+  if (!text) return null;
+  const match = text.match(
+    /(?:closing\s+date(?:\s+of\s+receiving\s+applications)?|deadline(?:\s+on)?|listing\s+expires|expires|apply\s+before|due\s+date)\s*[:\-]?[\s\r\n]*(?:is\s+)?([^\n\r.;]{4,45})/i
+  );
+  if (match) {
+    const parsed = parseDateLoose(match[1]);
+    if (parsed) return parsed;
+  }
+  const byMatch = text.match(
+    /\bby\s+(?:\d{1,2}(?::\d{2})?\s*(?:am|pm)\s+on\s+)?(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+)?(\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?),?\s+20\d{2})/i
+  );
+  if (byMatch) {
+    const parsed = parseDateLoose(byMatch[1]);
+    if (parsed) return parsed;
+  }
+  return null;
+}
+
+/**
+ * Extracts emails, phone numbers, postal/hand-delivery addresses, and application
+ * instructions from scraped job text and formats a clean Contact & Apply block.
+ */
+export function formatJobDetailsWithContacts(fullText: string): {
+  description: string;
+  requirements: string | null;
+} {
+  const split = splitJobDescriptionAndRequirements(fullText);
+  const emails = Array.from(
+    new Set((fullText.match(SCRAPER_EMAIL_RE) ?? []).map((e) => e.toLowerCase()))
+  );
+  const phones = Array.from(
+    new Set((fullText.match(SCRAPER_PHONE_RE) ?? []).map((p) => cleanText(p)))
+  );
+  const postals = Array.from(
+    new Set((fullText.match(SCRAPER_POSTAL_RE) ?? []).map((a) => cleanText(a)))
+  );
+
+  const contactLines: string[] = [];
+  if (emails.length > 0) contactLines.push(`Email: ${emails.join(", ")}`);
+  if (phones.length > 0) contactLines.push(`Phone: ${phones.join(", ")}`);
+  if (postals.length > 0) contactLines.push(`Postal / Address: ${postals.join(" | ")}`);
+
+  const hasApplyHeading = /\b(?:how\s+to\s+apply|method\s+of\s+application|application\s+procedure)\b/i.test(
+    fullText
+  );
+  let description = split.description;
+  if (contactLines.length > 0 && !hasApplyHeading) {
+    description = `${description}\n\nHow to Apply / Contact Details:\n${contactLines.join("\n")}`;
+  }
+
+  return {
+    description: description.slice(0, 12000),
+    requirements: split.requirements ? split.requirements.slice(0, 6000) : null,
+  };
+}
+
+/**
+ * Extracts structured scholarship sections (summary, eligibility, funding,
+ * required documents, how to apply, country, provider) from a detail page's structured text.
+ */
+export function extractScholarshipDetails(fullText: string): {
+  summary: string | null;
+  eligibility: string | null;
+  funding: string | null;
+  documents: string | null;
+  howToApply: string | null;
+  country: string | null;
+  provider: string | null;
+  deadlineText: string | null;
+} {
+  const cleanedRaw = fullText
+    .replace(/\b(?:Find Scholarships|Buy Maps|Track Investments|Enroll in Classes)\b/gi, "")
+    .trim();
+
+  const normalized = cleanedRaw.replace(
+    /\s+(?=(?:Eligibility(?:\s+Criteria)?|Who\s+can\s+apply|Target\s+group|Requirements?|What\s+(?:it|Commonwealth\s+Scholarships)\s+covers?|Scholarship\s+value|Benefits?|Funding|Required\s+Documents?|Supporting\s+Documents?|Documents?|How\s+to\s+Apply|Apply\s+(?:at|through)|Application\s+(?:instructions?|process|procedure)|Brief\s+description|Deadline|Next\s+cycle|Language|Contact)\s*:?)/gi,
+    "\n"
+  );
+
+  const lines = normalized
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const buckets = {
+    summary: [] as string[],
+    eligibility: [] as string[],
+    funding: [] as string[],
+    documents: [] as string[],
+    howToApply: [] as string[],
+  };
+
+  let current: keyof typeof buckets = "summary";
+  for (const line of lines) {
+    if (/^(?:eligibility(?:\s+criteria)?|who\s+can\s+apply|target\s+group|criteria|requirements?|language)\b[:\s]*/i.test(line)) {
+      current = "eligibility";
+      const rest = line.replace(/^(?:eligibility(?:\s+criteria)?|who\s+can\s+apply|target\s+group|criteria|requirements?)\b[:\s]*/i, "").trim();
+      if (rest) buckets.eligibility.push(rest);
+      continue;
+    }
+    if (/^(?:funding|benefits?|scholarship\s+value|what\s+(?:it|commonwealth\s+scholarships)\s+covers?|award)\b[:\s]*/i.test(line)) {
+      current = "funding";
+      const rest = line.replace(/^(?:funding|benefits?|scholarship\s+value|what\s+(?:it|commonwealth\s+scholarships)\s+covers?|award)\b[:\s]*/i, "").trim();
+      if (rest) buckets.funding.push(rest);
+      continue;
+    }
+    if (/^(?:required\s+documents?|supporting\s+documents?|documents?)\b[:\s]*/i.test(line)) {
+      current = "documents";
+      const rest = line.replace(/^(?:required\s+documents?|supporting\s+documents?|documents?)\b[:\s]*/i, "").trim();
+      if (rest) buckets.documents.push(rest);
+      continue;
+    }
+    if (/^(?:how\s+to\s+apply|apply\s+(?:at|through)|contact|application\s+(?:process|instructions?|procedure))\b[:\s]*/i.test(line)) {
+      current = "howToApply";
+      const rest = line.replace(/^(?:how\s+to\s+apply|application\s+(?:process|instructions?|procedure))\b[:\s]*/i, "").trim();
+      if (rest) buckets.howToApply.push(rest);
+      continue;
+    }
+    if (/^(?:deadline|next\s+cycle)\b[:\s]*/i.test(line)) {
+      buckets.howToApply.push(line);
+      continue;
+    }
+    buckets[current].push(line);
+  }
+
+  const countryMatch = normalized.match(
+    /\b(?:Study\s+in|Host\s+Country|Country|Location)\s*:\s*([A-Za-z\s,/-]{2,40})/i
+  );
+  const inferredCountry =
+    countryMatch?.[1] ??
+    normalized.match(
+      /\b(United Kingdom|UK|United States|USA|Germany|China|Japan|South Africa|Netherlands|Australia|Sweden|Norway|Canada|Switzerland|France|India|New Zealand|Korea|Hungary|Turkey|Ireland|Malawi)\b/i
+    )?.[1] ??
+    null;
+
+  const providerMatch = normalized.match(
+    /\b(?:Host\s+Institution\(s\)|Offered\s+by|Provider|Sponsor|University)\s*:\s*([^\n]{3,80})/i
+  );
+
+  const deadlineMatch = normalized.match(
+    /\b(?:Deadline|Next\s+cycle)\s*:\s*([^\n]{3,80})/i
+  );
+
+  let fundingText = buckets.funding.join("\n").slice(0, 1200) || null;
+  if (!fundingText) {
+    if (/\bfully[\s-]funded\b/i.test(normalized)) fundingText = "Fully Funded";
+    else if (/\bfull\s+tuition\b/i.test(normalized)) fundingText = "Full Tuition";
+    else if (/\bpartial(?:ly)?\s+funded\b/i.test(normalized)) fundingText = "Partial Funding";
+  }
+
+  return {
+    summary: buckets.summary.join("\n").slice(0, 2000) || null,
+    eligibility: buckets.eligibility.join("\n").slice(0, 2000) || null,
+    funding: fundingText,
+    documents: buckets.documents.join("\n").slice(0, 1200) || null,
+    howToApply: buckets.howToApply.join("\n").slice(0, 2000) || null,
+    country: inferredCountry ? cleanText(inferredCountry) : null,
+    provider: providerMatch ? cleanText(providerMatch[1]) : null,
+    deadlineText: deadlineMatch ? cleanText(deadlineMatch[1]) : null,
+  };
+}

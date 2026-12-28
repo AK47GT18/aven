@@ -1,0 +1,369 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Auth & Users (Better Auth compatible + role for /admin)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  role          String   @default("user") // "user" | "admin"
+  suspended     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions   Session[]
+  accounts   Account[]
+  profile    Profile?
+  savedItems SavedItem[]
+  reports    Report[]
+  pushTokens PushToken[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("verifications")
+}
+
+// ---------------------------------------------------------------------------
+// User Profile & Preferences (matching on level, field, district, experience)
+// ---------------------------------------------------------------------------
+
+model Profile {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level                String?
+  field                String?
+  district             String?
+  experienceYears      Int      @default(0)
+  programme            String?
+  licence              String?
+  licenceLevel         String?
+  skills               String[] @default([])
+  notificationsEnabled Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("profiles")
+}
+
+// ---------------------------------------------------------------------------
+// Sources & Scrape Logs
+// ---------------------------------------------------------------------------
+
+model Source {
+  id               String    @id @default(cuid())
+  name             String
+  url              String    @unique
+  type             String    // "job board" | "government" | "parastatal" | "regulator" | "aggregator" | "government scholarships" | "facebook_page"
+  notes            String?
+  enabled          Boolean   @default(false) // Enable only sources approved by admin
+  isApproved       Boolean   @default(false)
+  respectRobotsTxt Boolean   @default(true)
+  lastScrapedAt    DateTime?
+  lastStatus       String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  jobs         Job[]
+  scholarships Scholarship[]
+  scrapeRuns   ScrapeRun[]
+
+  @@map("sources")
+}
+
+model ScrapeRun {
+  id                String    @id @default(cuid())
+  sourceId          String?
+  source            Source?   @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  startedAt         DateTime  @default(now())
+  finishedAt        DateTime?
+  status            String    // "success" | "partial" | "failed" | "empty"
+  itemsFound        Int       @default(0)
+  itemsCreated      Int       @default(0)
+  itemsUpdated      Int       @default(0)
+  itemsSkipped      Int       @default(0)
+  duplicatesFlagged Int       @default(0)
+  errorMessage      String?
+  createdAt         DateTime  @default(now())
+
+  @@index([sourceId, createdAt])
+  @@map("scrape_runs")
+}
+
+// ---------------------------------------------------------------------------
+// Jobs & Scholarships
+// ---------------------------------------------------------------------------
+
+model Job {
+  id              String    @id @default(cuid())
+  title           String
+  company         String
+  description     String
+  requirements    String?
+  level           String?
+  field           String?
+  district        String?
+  experienceYears Int?
+  salary          String?
+  employmentType  String?
+  deadline        DateTime?
+  applyUrl        String?
+  sourceUrl       String?   @unique
+  sourceId        String?
+  source          Source?   @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  status          String    @default("approved") // "pending" | "approved" | "hidden"
+  isDuplicate     Boolean   @default(false)
+  duplicateOfId   String?
+  postedAt        DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  savedBy SavedItem[]
+  reports Report[]
+
+  @@index([status, createdAt])
+  @@index([level, field, district])
+  @@index([deadline])
+  @@map("jobs")
+}
+
+model Scholarship {
+  id            String    @id @default(cuid())
+  title         String
+  levels        String[]
+  fields        String[]  @default([])
+  provider      String?
+  country       String?
+  summary       String?
+  eligibility   String?
+  funding       String?
+  documents     String?
+  howToApply    String?
+  deadline      DateTime?
+  deadlineText  String?
+  statusNote    String?
+  officialLink  String?
+  sourceUrl     String?   @unique
+  sourceId      String?
+  source        Source?   @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  status        String    @default("approved") // "pending" | "approved" | "hidden"
+  isDuplicate   Boolean   @default(false)
+  duplicateOfId String?
+  lastVerified  DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  savedBy SavedItem[]
+  reports Report[]
+
+  @@index([status, createdAt])
+  @@index([deadline])
+  @@map("scholarships")
+}
+
+// ---------------------------------------------------------------------------
+// Saved Items & Application Tracker
+// ---------------------------------------------------------------------------
+
+model SavedItem {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemType      String       // "job" | "scholarship"
+  jobId         String?
+  job           Job?         @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  scholarshipId String?
+  scholarship   Scholarship? @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
+  trackerStatus String       @default("saved") // "saved" | "applied" | "interview"
+  notes         String?
+  appliedAt     DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@unique([userId, jobId])
+  @@unique([userId, scholarshipId])
+  @@index([userId, trackerStatus])
+  @@map("saved_items")
+}
+
+// ---------------------------------------------------------------------------
+// Reports
+// ---------------------------------------------------------------------------
+
+model Report {
+  id            String       @id @default(cuid())
+  userId        String?
+  user          User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  itemType      String       // "job" | "scholarship"
+  jobId         String?
+  job           Job?         @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  scholarshipId String?
+  scholarship   Scholarship? @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
+  reason        String
+  details       String?
+  status        String       @default("open") // "open" | "resolved" | "dismissed"
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([status, createdAt])
+  @@map("reports")
+}
+
+// ---------------------------------------------------------------------------
+// Content (Resources, Guides, Checklists, Scam Alerts, Templates)
+// ---------------------------------------------------------------------------
+
+model Content {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  type        String   // "cv_template" | "cover_letter_template" | "guide" | "checklist" | "scam_alert"
+  title       String
+  summary     String
+  body        String
+  tags        String[]
+  level       String?
+  field       String?
+  fileUrl     String?
+  fileFormat  String?  // "pdf" | "docx"
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([type, isPublished])
+  @@map("content")
+}
+
+// ---------------------------------------------------------------------------
+// Push Tokens
+// ---------------------------------------------------------------------------
+
+model PushToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  platform  String   // "ios" | "android"
+  deviceId  String?
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, enabled])
+  @@map("push_tokens")
+}
+
+// ---------------------------------------------------------------------------
+// Malawi Qualification & Career Reference Data (editable in /admin)
+// ---------------------------------------------------------------------------
+
+model QualificationLevel {
+  id   String @id @default(cuid())
+  name String @unique
+  rank Int    @unique
+
+  @@map("qualification_levels")
+}
+
+model CareerField {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  relatedFields String[]
+  jobsByLevel   Json
+
+  @@map("career_fields")
+}
+
+model JobTitleSuggestion {
+  id           String   @id @default(cuid())
+  title        String
+  category     String   // "school_leaver" | "licensed" | "driving"
+  levelName    String?
+  licence      String?
+  drivingClass String?
+  vehicleType  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([category, levelName])
+  @@map("job_title_suggestions")
+}
+
+model InstitutionProgramme {
+  id          String   @id @default(cuid())
+  institution String
+  levelName   String
+  programme   String
+  fieldName   String
+  jobs        String[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([institution, levelName, programme])
+  @@index([levelName, fieldName])
+  @@map("institution_programmes")
+}
+
+model SystemSettings {
+  id                  String   @id @default("default")
+  cronHoursUtc        String   @default("04:00, 08:00, 12:00, 16:00")
+  cronEnabled         Boolean  @default(true)
+  expiryDays          Int      @default(30)
+  maxJobsPerSource    Int      @default(30)
+  autoApproveComplete Boolean  @default(true)
+  requireEmailOtp     Boolean  @default(false)
+  updatedAt           DateTime @updatedAt
+
+  @@map("system_settings")
+}

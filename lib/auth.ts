@@ -1,0 +1,74 @@
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { nextCookies } from "better-auth/next-js";
+import { emailOTP } from "better-auth/plugins";
+import { expo } from "@better-auth/expo";
+import { prisma } from "./prisma";
+
+async function dispatchOtpEmail(email: string, otp: string, type: string) {
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  const subjectMap: Record<string, string> = {
+    "sign-in": "Your Aven Malawi sign-in code",
+    "email-verification": "Verify your Aven Malawi email",
+    "forget-password": "Reset your Aven Malawi password",
+    "change-email": "Confirm your Aven Malawi email change",
+  };
+  const subject = subjectMap[type] ?? "Your Aven Malawi verification code";
+
+  if (resendKey) {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: process.env.EMAIL_FROM || "Aven Malawi <onboarding@resend.dev>",
+        to: [email],
+        subject,
+        text: `Your 6-digit verification code is: ${otp}\n\nThis code expires in 10 minutes.`,
+      }),
+    }).catch((err) => {
+      console.error("[Aven OTP] Email delivery failed:", err);
+    });
+    return;
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    console.info(`\n[Aven OTP] (${type}) for ${email}: ${otp}\n`);
+  }
+}
+
+export const auth = betterAuth({
+  database: prismaAdapter(prisma, {
+    provider: "postgresql",
+  }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+  },
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "user",
+        input: false, // Prevent users from setting their own role on sign-up
+      },
+    },
+  },
+  trustedOrigins: ["aven://", "exp://"],
+  plugins: [
+    expo(),
+    emailOTP({
+      otpLength: 6,
+      expiresIn: 600,
+      allowedAttempts: 5,
+      storeOTP: "hashed",
+      async sendVerificationOTP({ email, otp, type }) {
+        await dispatchOtpEmail(email, otp, type);
+      },
+    }),
+    nextCookies(),
+  ],
+});

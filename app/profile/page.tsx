@@ -1,0 +1,797 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  HiOutlineBell as Bell,
+  HiOutlineBookmark as Bookmark,
+  HiOutlineBriefcase as Briefcase,
+  HiOutlineCamera as Camera,
+  HiOutlineCheckCircle as CheckCircle,
+  HiOutlineChevronRight as ChevronRight,
+  HiOutlineAcademicCap as GraduationCap,
+  HiOutlineKey as Key,
+  HiOutlineLockClosed as LockClosed,
+  HiOutlineArrowRightStartOnRectangle as LogOut,
+  HiOutlineMapPin as MapPin,
+  HiOutlineShieldCheck as ShieldCheck,
+  HiOutlineAdjustmentsHorizontal as SlidersHorizontal,
+  HiOutlineSparkles as Sparkles,
+  HiOutlineTrash as Trash2,
+  HiOutlineXMark as X,
+} from "react-icons/hi2";
+import { AppShell } from "@/components/AppShell";
+import { AuthPanel } from "@/components/AuthPanel";
+import Loader5 from "@/components/ui/loader-5";
+
+interface UserProfile {
+  level: string | null;
+  field: string | null;
+  district: string | null;
+  experienceYears: number;
+  programme: string | null;
+  licence: string | null;
+  licenceLevel: string | null;
+  skills: string[];
+  notificationsEnabled: boolean;
+}
+
+export default function ProfilePage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<{
+    id: string;
+    name: string;
+    email: string;
+    image?: string | null;
+    role: string;
+  } | null>(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const [profile, setProfile] = useState<UserProfile>({
+    level: null,
+    field: null,
+    district: null,
+    experienceYears: 0,
+    programme: null,
+    licence: null,
+    licenceLevel: null,
+    skills: [],
+    notificationsEnabled: true,
+  });
+
+  const [reference, setReference] = useState<{
+    levels: Array<{ name: string }>;
+    fields: Array<{ name: string }>;
+    districts: string[];
+  } | null>(null);
+
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [statusBanner, setStatusBanner] = useState<{
+    tone: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  const [pwForm, setPwForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+    revokeOtherSessions: true,
+  });
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwError, setPwError] = useState("");
+
+  const loadSession = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [profRes, refRes] = await Promise.all([
+        fetch("/api/profile", { credentials: "include" }),
+        fetch("/api/reference"),
+      ]);
+      if (refRes.ok) setReference(await refRes.json());
+      if (profRes.ok) {
+        const data = await profRes.json();
+        setUser(data.user);
+        setProfile(data.profile);
+      } else {
+        setUser(null);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSession();
+  }, [loadSession]);
+
+  async function savePreferences(nextProfile?: UserProfile) {
+    setSaving(true);
+    setStatusBanner(null);
+    try {
+      const payload = nextProfile ?? profile;
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const d = await res.json();
+        setProfile(d.profile);
+        setPrefsOpen(false);
+        setStatusBanner({
+          tone: "success",
+          text: "Matching preferences updated.",
+        });
+      } else {
+        setStatusBanner({
+          tone: "error",
+          text: "Could not save preferences.",
+        });
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function compressAvatarFile(file: File): Promise<string> {
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("Image must be under 5 MB before compression.");
+    }
+    const bitmap = await createImageBitmap(file);
+    const maxDim = 256;
+    const size = Math.min(bitmap.width, bitmap.height);
+    const sx = Math.max(0, Math.floor((bitmap.width - size) / 2));
+    const sy = Math.max(0, Math.floor((bitmap.height - size) / 2));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = maxDim;
+    canvas.height = maxDim;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas is not supported in this browser.");
+    ctx.drawImage(bitmap, sx, sy, size, size, 0, 0, maxDim, maxDim);
+    bitmap.close?.();
+
+    let dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+    if (dataUrl.length > 180_000) {
+      dataUrl = canvas.toDataURL("image/jpeg", 0.58);
+    }
+    if (dataUrl.length > 210_000) {
+      throw new Error("Could not compress image under the 160 KB limit.");
+    }
+    return dataUrl;
+  }
+
+  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setAvatarUploading(true);
+    setStatusBanner(null);
+    try {
+      const compressed = await compressAvatarFile(file);
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: compressed }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || "Could not update profile picture.");
+      }
+      setUser((prev) => (prev ? { ...prev, image: data.image } : prev));
+      setStatusBanner({ tone: "success", text: "Profile picture updated." });
+    } catch (err) {
+      setStatusBanner({
+        tone: "error",
+        text: err instanceof Error ? err.message : "Failed to upload picture.",
+      });
+    } finally {
+      setAvatarUploading(false);
+    }
+  }
+
+  async function handleChangePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwError("");
+    if (pwForm.newPassword.length < 8) {
+      setPwError("New password must be at least 8 characters.");
+      return;
+    }
+    if (pwForm.newPassword !== pwForm.confirmPassword) {
+      setPwError("New passwords do not match.");
+      return;
+    }
+
+    setPwSaving(true);
+    try {
+      const res = await fetch("/api/auth/change-password", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword: pwForm.currentPassword,
+          newPassword: pwForm.newPassword,
+          revokeOtherSessions: pwForm.revokeOtherSessions,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPwError(data?.message || data?.error || "Incorrect current password.");
+        return;
+      }
+      setPasswordOpen(false);
+      setPwForm({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+        revokeOtherSessions: true,
+      });
+      setStatusBanner({
+        tone: "success",
+        text: "Password updated successfully.",
+      });
+    } finally {
+      setPwSaving(false);
+    }
+  }
+
+  async function signOut() {
+    await fetch("/api/auth/sign-out", { method: "POST", credentials: "include" });
+    setUser(null);
+  }
+
+  async function deleteAccount() {
+    if (!confirm("Permanently delete your account and all saved items?")) return;
+    await fetch("/api/account", { method: "DELETE", credentials: "include" });
+    setUser(null);
+  }
+
+  if (!loading && !user) {
+    return (
+      <AuthPanel
+        fullPage
+        initialView="login"
+        onSuccess={loadSession}
+        onSkip={() => router.push("/")}
+      />
+    );
+  }
+
+  return (
+    <AppShell title="Profile & Security" subtitle="Account, password & job matching">
+      {loading ? (
+        <div className="py-20 flex items-center justify-center">
+          <Loader5 label="Loading your profile..." />
+        </div>
+      ) : !user ? null : (
+        <div className="max-w-3xl mx-auto space-y-5">
+          {statusBanner && (
+            <div
+              className={`rounded-2xl border px-4 py-3 text-xs font-semibold flex items-center justify-between ${
+                statusBanner.tone === "success"
+                  ? "bg-[#ECFDF5] border-[#BBF7D0] text-[#15803D]"
+                  : "bg-red-50 border-red-200 text-red-700"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 shrink-0" />
+                {statusBanner.text}
+              </span>
+              <button
+                type="button"
+                onClick={() => setStatusBanner(null)}
+                aria-label="Dismiss"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {/* Identity Header Card */}
+          <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4 min-w-0">
+              <label className="relative w-14 h-14 rounded-2xl bg-[#16A34A] text-white flex items-center justify-center font-display text-xl font-extrabold shrink-0 cursor-pointer overflow-hidden group">
+                {user.image ? (
+                  <img
+                    src={user.image}
+                    alt={user.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span>
+                    {user.name
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((p) => p[0]?.toUpperCase())
+                      .join("") || "AM"}
+                  </span>
+                )}
+                <span className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                  <Camera className="w-4 h-4 text-white" />
+                </span>
+                <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-white border border-[#E2E8F0] text-[#0F172A] flex items-center justify-center shadow-xs">
+                  <Camera className="w-3 h-3" />
+                </span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  disabled={avatarUploading}
+                  onChange={handleAvatarChange}
+                  className="hidden"
+                />
+              </label>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h2 className="font-display text-lg font-bold truncate">
+                    {user.name}
+                  </h2>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#16A34A]">
+                    · {user.role}
+                  </span>
+                </div>
+                <p className="font-mono text-xs text-[var(--foreground-secondary)] truncate">
+                  {user.email}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {user.role === "admin" && (
+                <Link
+                  href="/admin"
+                  className="rounded-xl bg-[#16A34A] text-white px-4 py-2 text-xs font-bold hover:bg-[#15803D] transition"
+                >
+                  Open Admin Console
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={signOut}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--foreground)] hover:border-[#16A34A]"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign out
+              </button>
+            </div>
+          </div>
+
+          {/* 4 Profile Summary Cards */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--foreground-muted)]">
+                <span>Qualification</span>
+                <GraduationCap className="w-4 h-4 text-[#16A34A]" />
+              </div>
+              <div className="mt-2 font-display text-sm font-bold text-[var(--foreground)] truncate">
+                {profile.level || "Not set"}
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--foreground-muted)]">
+                <span>Career Field</span>
+                <Briefcase className="w-4 h-4 text-[#16A34A]" />
+              </div>
+              <div className="mt-2 font-display text-sm font-bold text-[var(--foreground)] truncate">
+                {profile.field || "Any field"}
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--foreground-muted)]">
+                <span>District</span>
+                <MapPin className="w-4 h-4 text-[#16A34A]" />
+              </div>
+              <div className="mt-2 font-display text-sm font-bold text-[var(--foreground)] truncate">
+                {profile.district || "Nationwide"}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                savePreferences({
+                  ...profile,
+                  notificationsEnabled: !profile.notificationsEnabled,
+                })
+              }
+              className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 text-left hover:border-[#16A34A] transition"
+            >
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--foreground-muted)]">
+                <span>Job Alerts</span>
+                <Bell className="w-4 h-4 text-[#16A34A]" />
+              </div>
+              <div className="mt-2 font-display text-sm font-bold text-[var(--foreground)]">
+                {profile.notificationsEnabled ? "Enabled" : "Paused"}
+              </div>
+            </button>
+          </div>
+
+          {/* Preferences & Security Sections */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Account & Matching */}
+            <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] divide-y divide-[var(--border)] overflow-hidden">
+              <div className="px-5 py-3.5 bg-[#FAFBFB] text-[11px] font-bold uppercase tracking-wider text-[#6C8575]">
+                Profile &amp; Career
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setPrefsOpen(true)}
+                className="w-full px-5 py-4 flex items-center justify-between text-xs font-semibold hover:bg-[var(--surface-muted)]/50"
+              >
+                <span className="flex items-center gap-3">
+                  <SlidersHorizontal className="w-4 h-4 text-[#16A34A]" />
+                  Edit Matching Preferences
+                </span>
+                <span className="flex items-center gap-1 text-[var(--foreground-muted)]">
+                  {profile.experienceYears} yr(s) <ChevronRight className="w-4 h-4" />
+                </span>
+              </button>
+
+              <Link
+                href="/saved"
+                className="w-full px-5 py-4 flex items-center justify-between text-xs font-semibold hover:bg-[var(--surface-muted)]/50"
+              >
+                <span className="flex items-center gap-3">
+                  <Bookmark className="w-4 h-4 text-[#16A34A]" />
+                  Saved &amp; Application Tracker
+                </span>
+                <ChevronRight className="w-4 h-4 text-[var(--foreground-muted)]" />
+              </Link>
+
+              <Link
+                href="/onboarding"
+                className="w-full px-5 py-4 flex items-center justify-between text-xs font-semibold hover:bg-[var(--surface-muted)]/50"
+              >
+                <span className="flex items-center gap-3">
+                  <Sparkles className="w-4 h-4 text-[#16A34A]" />
+                  Replay Guided Onboarding
+                </span>
+                <ChevronRight className="w-4 h-4 text-[var(--foreground-muted)]" />
+              </Link>
+            </div>
+
+            {/* Password, Privacy & Danger Zone */}
+            <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] divide-y divide-[var(--border)] overflow-hidden">
+              <div className="px-5 py-3.5 bg-[#FAFBFB] text-[11px] font-bold uppercase tracking-wider text-[#6C8575]">
+                Password &amp; Security
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setPwError("");
+                  setPasswordOpen(true);
+                }}
+                className="w-full px-5 py-4 flex items-center justify-between text-xs font-semibold hover:bg-[var(--surface-muted)]/50"
+              >
+                <span className="flex items-center gap-3">
+                  <Key className="w-4 h-4 text-[#16A34A]" />
+                  Change Password
+                </span>
+                <span className="flex items-center gap-1 text-[var(--foreground-muted)]">
+                  Update <ChevronRight className="w-4 h-4" />
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPrivacyOpen(true)}
+                className="w-full px-5 py-4 flex items-center justify-between text-xs font-semibold hover:bg-[var(--surface-muted)]/50"
+              >
+                <span className="flex items-center gap-3">
+                  <ShieldCheck className="w-4 h-4 text-[#16A34A]" />
+                  Privacy Policy &amp; Data Use
+                </span>
+                <ChevronRight className="w-4 h-4 text-[var(--foreground-muted)]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={deleteAccount}
+                className="w-full px-5 py-4 flex items-center justify-between text-xs font-semibold text-red-600 hover:bg-red-50/60"
+              >
+                <span className="flex items-center gap-3">
+                  <Trash2 className="w-4 h-4" />
+                  Delete Account &amp; Saved Data
+                </span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Matching Preferences Modal */}
+      {prefsOpen && (
+        <div className="fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-6 space-y-4 max-h-[88vh] overflow-y-auto shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-base font-bold">
+                Matching Preferences
+              </h3>
+              <button type="button" onClick={() => setPrefsOpen(false)}>
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[var(--foreground-secondary)]">
+                Qualification Level
+              </label>
+              <select
+                value={profile.level ?? ""}
+                onChange={(e) =>
+                  setProfile({ ...profile, level: e.target.value || null })
+                }
+                className="w-full rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] px-3 py-2.5 text-xs"
+              >
+                <option value="">Any level</option>
+                {(reference?.levels ?? []).map((l) => (
+                  <option key={l.name} value={l.name}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[var(--foreground-secondary)]">
+                Career Field
+              </label>
+              <select
+                value={profile.field ?? ""}
+                onChange={(e) =>
+                  setProfile({ ...profile, field: e.target.value || null })
+                }
+                className="w-full rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] px-3 py-2.5 text-xs"
+              >
+                <option value="">Any field</option>
+                {(reference?.fields ?? []).map((f) => (
+                  <option key={f.name} value={f.name}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[var(--foreground-secondary)]">
+                Preferred District
+              </label>
+              <select
+                value={profile.district ?? ""}
+                onChange={(e) =>
+                  setProfile({ ...profile, district: e.target.value || null })
+                }
+                className="w-full rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] px-3 py-2.5 text-xs"
+              >
+                <option value="">Any district</option>
+                {(reference?.districts ?? []).map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[var(--foreground-secondary)]">
+                  Licence / Permit
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Class CE, NMCM"
+                  value={profile.licence ?? ""}
+                  onChange={(e) =>
+                    setProfile({ ...profile, licence: e.target.value || null })
+                  }
+                  className="w-full rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] px-3 py-2.5 text-xs"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[var(--foreground-secondary)]">
+                  Licence Level
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Grade 1, PSV"
+                  value={profile.licenceLevel ?? ""}
+                  onChange={(e) =>
+                    setProfile({ ...profile, licenceLevel: e.target.value || null })
+                  }
+                  className="w-full rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] px-3 py-2.5 text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[var(--foreground-secondary)]">
+                Skills (comma-separated for keyword matching)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Driving, Accounting, Excel, Plumbing"
+                value={(profile.skills ?? []).join(", ")}
+                onChange={(e) =>
+                  setProfile({
+                    ...profile,
+                    skills: e.target.value
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  })
+                }
+                className="w-full rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] px-3 py-2.5 text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[var(--foreground-secondary)]">
+                Years of Experience
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={50}
+                value={profile.experienceYears}
+                onChange={(e) =>
+                  setProfile({
+                    ...profile,
+                    experienceYears: Number.parseInt(e.target.value, 10) || 0,
+                  })
+                }
+                className="w-full rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] px-3 py-2.5 text-xs"
+              />
+            </div>
+
+            <label className="flex items-center gap-2.5 text-xs font-medium text-[var(--foreground-secondary)]">
+              <input
+                type="checkbox"
+                checked={profile.notificationsEnabled}
+                onChange={(e) =>
+                  setProfile({ ...profile, notificationsEnabled: e.target.checked })
+                }
+                className="rounded border-[var(--border)] accent-[#16A34A]"
+              />
+              Enable job &amp; scholarship deadline alerts
+            </label>
+
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => savePreferences()}
+              className="w-full rounded-xl bg-[#16A34A] text-white py-2.5 text-xs font-bold hover:bg-[#15803D]"
+            >
+              {saving ? "Saving..." : "Save Preferences"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Change Password Modal */}
+      {passwordOpen && (
+        <div className="fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-center justify-center p-4">
+          <form
+            onSubmit={handleChangePassword}
+            className="w-full max-w-md rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-6 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <LockClosed className="w-4 h-4 text-[#16A34A]" />
+                <h3 className="font-display text-base font-bold">Change Password</h3>
+              </div>
+              <button type="button" onClick={() => setPasswordOpen(false)}>
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {pwError && (
+              <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700">
+                {pwError}
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[var(--foreground-secondary)]">
+                Current Password
+              </label>
+              <input
+                type="password"
+                required
+                value={pwForm.currentPassword}
+                onChange={(e) =>
+                  setPwForm({ ...pwForm, currentPassword: e.target.value })
+                }
+                className="w-full rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] px-3 py-2.5 text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[var(--foreground-secondary)]">
+                New Password (min 8 characters)
+              </label>
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={pwForm.newPassword}
+                onChange={(e) =>
+                  setPwForm({ ...pwForm, newPassword: e.target.value })
+                }
+                className="w-full rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] px-3 py-2.5 text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[var(--foreground-secondary)]">
+                Confirm New Password
+              </label>
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={pwForm.confirmPassword}
+                onChange={(e) =>
+                  setPwForm({ ...pwForm, confirmPassword: e.target.value })
+                }
+                className="w-full rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] px-3 py-2.5 text-xs"
+              />
+            </div>
+
+            <label className="flex items-center gap-2.5 text-xs text-[var(--foreground-secondary)]">
+              <input
+                type="checkbox"
+                checked={pwForm.revokeOtherSessions}
+                onChange={(e) =>
+                  setPwForm({ ...pwForm, revokeOtherSessions: e.target.checked })
+                }
+                className="accent-[#16A34A]"
+              />
+              Sign out of all other devices after changing password
+            </label>
+
+            <button
+              type="submit"
+              disabled={pwSaving}
+              className="w-full rounded-xl bg-[#16A34A] text-white py-2.5 text-xs font-bold hover:bg-[#15803D] disabled:opacity-60"
+            >
+              {pwSaving ? "Updating password..." : "Update Password"}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Privacy Modal */}
+      {privacyOpen && (
+        <div className="fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-6 space-y-3 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-base font-bold">Privacy Policy</h3>
+              <button type="button" onClick={() => setPrivacyOpen(false)}>
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs text-[var(--foreground-secondary)] leading-relaxed">
+              Aven Malawi collects only the minimum information needed to match
+              you with relevant jobs and scholarships: your name, email, and
+              optional qualification level, field, district, and experience.
+            </p>
+            <p className="text-xs text-[var(--foreground-secondary)] leading-relaxed">
+              You can browse all listings without an account, and you can delete
+              your account and all saved data at any time from Profile.
+            </p>
+          </div>
+        </div>
+      )}
+    </AppShell>
+  );
+}

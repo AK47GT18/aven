@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/cron/scrape?batch=0",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/scrape?batch=1",
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/cron/scrape?batch=2",
+      "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/cron/scrape?batch=3",
+      "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/cron/notify",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}
