@@ -8,21 +8,21 @@ import { AuthPanel } from "@/components/AuthPanel";
 const SLIDES = [
   {
     step: "Step 1 of 3",
-    image: "/images/onboard-jobs.jpg?v=2",
+    image: "/images/onboard-jobs.jpg?v=3",
     title: "Graduated and wondering where to start?",
     subtitle:
       "Stop chasing broken links. Explore verified Malawi vacancies from JCE & MSCE to Bachelors, Masters, driving & skilled trades in one place.",
   },
   {
     step: "Step 2 of 3",
-    image: "/images/onboard-scholarships.jpg?v=2",
+    image: "/images/onboard-scholarships.jpg?v=3",
     title: "Matched to your skills, licence & district",
     subtitle:
       "Add your qualification, driving or professional licence, and skills to see exact job and scholarship matches immediately.",
   },
   {
     step: "Step 3 of 3",
-    image: "/images/onboard-alerts.jpg?v=2",
+    image: "/images/onboard-alerts.jpg?v=3",
     title: "Save roles & never miss a closing date",
     subtitle:
       "Bookmark opportunities, track applications from Saved to Interview, and get timely reminders before deadlines close.",
@@ -80,11 +80,11 @@ export default function OnboardingPage() {
       <main className="flex-1 mx-auto w-full max-w-md px-6 pb-8 flex flex-col justify-between sm:justify-center gap-6">
         <div className="space-y-6">
           {/* Clean Framed Illustration */}
-          <div className="relative w-full h-72 sm:h-80 rounded-3xl overflow-hidden border border-[#EEF2F0] bg-[#FAFBFB]">
+          <div className="relative w-full h-72 sm:h-80 rounded-3xl overflow-hidden bg-white flex items-center justify-center p-2">
             <img
               src={SLIDES[step].image}
               alt={SLIDES[step].title}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain"
             />
           </div>
 

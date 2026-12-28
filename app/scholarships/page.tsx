@@ -13,6 +13,7 @@ import {
   ScholarshipItem,
   SkeletonCard,
 } from "@/components/OpportunityCards";
+import { fetchWithCache, invalidateCache } from "@/lib/client-cache";
 
 const LEVELS = ["Diploma", "Bachelors", "Masters", "PhD"];
 
@@ -31,10 +32,16 @@ export default function ScholarshipsPage() {
   const [signedIn, setSignedIn] = useState(false);
 
   const loadSaved = useCallback(async () => {
-    const res = await fetch("/api/saved", { credentials: "include" }).catch(() => null);
-    if (res && res.ok) {
+    const data = await fetchWithCache(
+      "scholarships:saved",
+      () =>
+        fetch("/api/saved", { credentials: "include" })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+      120_000
+    );
+    if (data) {
       setSignedIn(true);
-      const data = await res.json();
       const map: Record<string, string> = {};
       for (const item of data.items ?? []) {
         if (item.scholarshipId) map[item.scholarshipId] = item.id;
@@ -55,8 +62,12 @@ export default function ScholarshipsPage() {
         qs.set("page", String(targetPage));
         qs.set("limit", "20");
 
-        const res = await fetch(`/api/scholarships?${qs.toString()}`);
-        const data = await res.json();
+        const qsStr = qs.toString();
+        const data = await fetchWithCache(
+          `scholarships:list:${qsStr}`,
+          () => fetch(`/api/scholarships?${qsStr}`).then((r) => r.json()),
+          120_000
+        );
         setPage(data.pagination?.page ?? 1);
         setTotalPages(data.pagination?.totalPages ?? 1);
         setItems((prev) => (append ? [...prev, ...(data.items ?? [])] : (data.items ?? [])));
@@ -69,6 +80,9 @@ export default function ScholarshipsPage() {
   );
 
   useEffect(() => {
+    invalidateCache("scholarships:saved");
+    invalidateCache("notifications:saved");
+    invalidateCache("home:saved");
     loadSaved();
   }, [loadSaved]);
 
@@ -93,6 +107,9 @@ export default function ScholarshipsPage() {
         body: JSON.stringify({ itemType: "scholarship", scholarshipId }),
       });
     }
+    invalidateCache("scholarships:saved");
+    invalidateCache("notifications:saved");
+    invalidateCache("home:saved");
     loadSaved();
   }
 

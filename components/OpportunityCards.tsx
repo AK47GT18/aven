@@ -116,8 +116,8 @@ export function JobCard({
             aria-label={saved ? "Remove from saved" : "Save job"}
             className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-all active:scale-90 ${
               saved
-                ? "bg-[#16A34A] border-[#16A34A] text-white"
-                : "bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] hover:border-[#CBD5E1]"
+                ? "bg-amber-50 border-amber-400 text-amber-500 shadow-2xs"
+                : "bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:border-amber-400 hover:bg-amber-50 hover:text-amber-500"
             }`}
           >
             <Bookmark className={`w-4 h-4 ${saved ? "fill-current" : ""}`} />
@@ -205,8 +205,8 @@ export function ScholarshipCard({
             aria-label={saved ? "Remove from saved" : "Save scholarship"}
             className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-all active:scale-90 ${
               saved
-                ? "bg-[#16A34A] border-[#16A34A] text-white"
-                : "bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] hover:border-[#CBD5E1]"
+                ? "bg-amber-50 border-amber-400 text-amber-500 shadow-2xs"
+                : "bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:border-amber-400 hover:bg-amber-50 hover:text-amber-500"
             }`}
           >
             <Bookmark className={`w-4 h-4 ${saved ? "fill-current" : ""}`} />

@@ -251,8 +251,8 @@ function JobDetailContent({
               onClick={handleToggleSave}
               className={`inline-flex items-center gap-1.5 rounded-full border px-5 py-2.5 text-sm font-semibold transition ${
                 savedId
-                  ? "bg-[#ECFDF5] border-[#16A34A] text-[#15803D]"
-                  : "bg-white border-[#CBD5E1] text-[#334155] hover:border-[#16A34A]"
+                  ? "bg-amber-50 border-amber-400 text-amber-600"
+                  : "bg-white border-[#CBD5E1] text-[#334155] hover:border-amber-400 hover:bg-amber-50 hover:text-amber-600"
               }`}
             >
               <Bookmark className={`w-4 h-4 ${savedId ? "fill-current" : ""}`} />

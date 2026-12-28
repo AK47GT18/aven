@@ -208,10 +208,10 @@ function ScholarshipDetailContent({
           <button
             type="button"
             onClick={handleToggleSave}
-            className={`w-12 h-12 rounded-full border flex items-center justify-center shrink-0 ${
+            className={`w-12 h-12 rounded-full border flex items-center justify-center shrink-0 transition ${
               savedId
-                ? "bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]"
-                : "bg-[var(--surface)] border-[var(--border)]"
+                ? "bg-amber-50 border-amber-400 text-amber-500"
+                : "bg-white border-[#E2E8F0] text-[#64748B] hover:border-amber-400 hover:bg-amber-50 hover:text-amber-500"
             }`}
           >
             <Bookmark className={`w-5 h-5 ${savedId ? "fill-current" : ""}`} />

@@ -25,6 +25,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { AuthPanel } from "@/components/AuthPanel";
 import Loader5 from "@/components/ui/loader-5";
+import { invalidateCache } from "@/lib/client-cache";
 
 interface UserProfile {
   level: string | null;
@@ -124,6 +125,8 @@ export default function ProfilePage() {
         const d = await res.json();
         setProfile(d.profile);
         setPrefsOpen(false);
+        invalidateCache("shell:profile");
+        invalidateCache("home:matches");
         setStatusBanner({
           tone: "success",
           text: "Matching preferences updated.",
@@ -244,12 +247,14 @@ export default function ProfilePage() {
 
   async function signOut() {
     await fetch("/api/auth/sign-out", { method: "POST", credentials: "include" });
+    invalidateCache();
     setUser(null);
   }
 
   async function deleteAccount() {
     if (!confirm("Permanently delete your account and all saved items?")) return;
     await fetch("/api/account", { method: "DELETE", credentials: "include" });
+    invalidateCache();
     setUser(null);
   }
 

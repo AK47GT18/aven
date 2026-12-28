@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   HiOutlineAdjustmentsHorizontal as FilterIcon,
@@ -10,6 +10,7 @@ import {
 } from "react-icons/hi2";
 import { AppShell } from "@/components/AppShell";
 import { JobCard, JobSummary, SkeletonCard } from "@/components/OpportunityCards";
+import { fetchWithCache, invalidateCache } from "@/lib/client-cache";
 
 const LEVELS = ["JCE", "MSCE", "Certificate", "Diploma", "Bachelors", "Masters", "PhD"];
 const CATEGORIES = [
@@ -34,6 +35,8 @@ export default function JobsPage() {
   const [closingSoon, setClosingSoon] = useState(false);
 
   const [filterOpen, setFilterOpen] = useState(false);
+  const filterWrapRef = useRef<HTMLDivElement | null>(null);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const [jobs, setJobs] = useState<JobSummary[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -50,10 +53,16 @@ export default function JobsPage() {
     (closingSoon ? 1 : 0);
 
   const loadSaved = useCallback(async () => {
-    const res = await fetch("/api/saved", { credentials: "include" }).catch(() => null);
-    if (res && res.ok) {
+    const data = await fetchWithCache(
+      "jobs:saved",
+      () =>
+        fetch("/api/saved", { credentials: "include" })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+      120_000
+    );
+    if (data) {
       setSignedIn(true);
-      const data = await res.json();
       const map: Record<string, string> = {};
       for (const item of data.items ?? []) {
         if (item.jobId) map[item.jobId] = item.id;
@@ -77,8 +86,12 @@ export default function JobsPage() {
         qs.set("page", String(targetPage));
         qs.set("limit", "20");
 
-        const res = await fetch(`/api/jobs?${qs.toString()}`);
-        const data = await res.json();
+        const qsStr = qs.toString();
+        const data = await fetchWithCache(
+          `jobs:list:${qsStr}`,
+          () => fetch(`/api/jobs?${qsStr}`).then((r) => r.json()),
+          120_000
+        );
         setPage(data.pagination?.page ?? 1);
         setTotalPages(data.pagination?.totalPages ?? 1);
         setJobs((prev) =>
@@ -102,9 +115,45 @@ export default function JobsPage() {
   }, [loadSaved]);
 
   useEffect(() => {
-    const t = setTimeout(() => loadJobs(1, false), 220);
+    function handleOutside(e: MouseEvent) {
+      if (
+        filterWrapRef.current &&
+        !filterWrapRef.current.contains(e.target as Node)
+      ) {
+        setFilterOpen(false);
+      }
+    }
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === "Escape") setFilterOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => loadJobs(1, false), 160);
     return () => clearTimeout(t);
   }, [loadJobs]);
+
+  // Infinite scroll observer
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || loading || loadingMore || page >= totalPages) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          loadJobs(page + 1, true);
+        }
+      },
+      { rootMargin: "240px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loading, loadingMore, page, totalPages, loadJobs]);
 
   async function toggleSave(jobId: string) {
     if (!signedIn) {
@@ -125,6 +174,9 @@ export default function JobsPage() {
         body: JSON.stringify({ itemType: "job", jobId }),
       });
     }
+    invalidateCache("jobs:saved");
+    invalidateCache("notifications:saved");
+    invalidateCache("home:saved");
     loadSaved();
   }
 
@@ -162,23 +214,133 @@ export default function JobsPage() {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setFilterOpen(true)}
-            className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition shrink-0 ${
-              activeFilterCount > 0
-                ? "bg-[#16A34A] border-[#16A34A] text-white"
-                : "bg-white border-[#E2E8F0] text-[#0F172A] hover:border-[#16A34A]"
-            }`}
-          >
-            <FilterIcon className="w-4 h-4" />
-            <span>Filters</span>
-            {activeFilterCount > 0 && (
-              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white text-[#16A34A] text-[11px] font-bold">
-                {activeFilterCount}
-              </span>
+          <div ref={filterWrapRef} className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setFilterOpen((v) => !v)}
+              className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition ${
+                activeFilterCount > 0 || filterOpen
+                  ? "bg-[#16A34A] border-[#16A34A] text-white"
+                  : "bg-white border-[#E2E8F0] text-[#0F172A] hover:border-[#16A34A]"
+              }`}
+            >
+              <FilterIcon className="w-4 h-4" />
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white text-[#16A34A] text-[11px] font-bold">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+
+            {/* Small Anchored Popover Menu */}
+            {filterOpen && (
+              <div className="absolute right-0 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-white border border-[#E2E8F0] shadow-xl p-4 space-y-3.5 z-40">
+                <div className="flex items-center justify-between">
+                  <span className="font-display text-xs font-bold uppercase tracking-wider text-[#0F172A]">
+                    Filter Jobs
+                  </span>
+                  {activeFilterCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="text-[11px] font-semibold text-[#16A34A] hover:underline"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-[11px] font-semibold text-[#64748B]">
+                    Qualification Level
+                  </label>
+                  <select
+                    value={level}
+                    onChange={(e) => setLevel(e.target.value)}
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-medium text-[#0F172A] outline-none focus:border-[#16A34A]"
+                  >
+                    <option value="">All levels</option>
+                    {LEVELS.map((lvl) => (
+                      <option key={lvl} value={lvl}>
+                        {lvl}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-[11px] font-semibold text-[#64748B]">
+                    Category
+                  </label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-medium text-[#0F172A] outline-none focus:border-[#16A34A]"
+                  >
+                    {CATEGORIES.map((cat) => (
+                      <option key={cat.label} value={cat.value}>
+                        {cat.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-[11px] font-semibold text-[#64748B]">
+                    District
+                  </label>
+                  <select
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-medium text-[#0F172A] outline-none focus:border-[#16A34A]"
+                  >
+                    <option value="">All districts</option>
+                    {DISTRICTS.map((d) => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDateWindow((w) => (w === "30d" ? "all" : "30d"))
+                    }
+                    className={`flex-1 rounded-xl border py-1.5 text-[11px] font-semibold transition ${
+                      dateWindow === "30d"
+                        ? "bg-[#16A34A] border-[#16A34A] text-white"
+                        : "bg-white border-[#E2E8F0] text-[#475569]"
+                    }`}
+                  >
+                    {dateWindow === "30d" ? "Past 30 days" : "All dates"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setClosingSoon((v) => !v)}
+                    className={`flex-1 inline-flex items-center justify-center gap-1 rounded-xl border py-1.5 text-[11px] font-semibold transition ${
+                      closingSoon
+                        ? "bg-amber-600 border-amber-600 text-white"
+                        : "bg-white border-[#E2E8F0] text-[#475569]"
+                    }`}
+                  >
+                    <Flame className="w-3 h-3" /> Closing soon
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setFilterOpen(false)}
+                  className="w-full rounded-xl bg-[#16A34A] text-white py-2 text-xs font-bold hover:bg-[#15803D] transition"
+                >
+                  Done
+                </button>
+              </div>
             )}
-          </button>
+          </div>
         </div>
 
         {/* Active Filter Summary Chips (only shown when filters are applied) */}
@@ -270,179 +432,16 @@ export default function JobsPage() {
             </div>
 
             {page < totalPages && (
-              <button
-                type="button"
-                disabled={loadingMore}
-                onClick={() => loadJobs(page + 1, true)}
-                className="w-full rounded-full bg-white border border-[#E2E8F0] py-3 text-sm font-bold text-[#16A34A] hover:border-[#16A34A] transition-colors"
+              <div
+                ref={sentinelRef}
+                className="py-6 flex items-center justify-center text-xs font-medium text-[#64748B]"
               >
-                {loadingMore
-                  ? "Loading more..."
-                  : `Load more (page ${page} of ${totalPages})`}
-              </button>
+                {loadingMore ? "Loading more jobs..." : "Scroll for more"}
+              </div>
             )}
           </>
         )}
       </div>
-
-      {/* Filter Popup Modal */}
-      {filterOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
-          onClick={() => setFilterOpen(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white border border-[#E2E8F0] p-5 sm:p-6 space-y-5 max-h-[85vh] overflow-y-auto shadow-2xl"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-display text-base font-bold text-[#0F172A]">
-                  Filter Jobs
-                </h3>
-                <p className="text-xs text-[#64748B]">
-                  Narrow down by qualification, category, district or deadline
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setFilterOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#F1F5F9] flex items-center justify-center text-[#475569] hover:text-[#0F172A]"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Level */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
-                Qualification Level
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {["", ...LEVELS].map((lvl) => (
-                  <button
-                    key={lvl || "all"}
-                    type="button"
-                    onClick={() => setLevel(lvl)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-                      level === lvl
-                        ? "bg-[#16A34A] text-white border-[#16A34A]"
-                        : "bg-white text-[#475569] border-[#E2E8F0] hover:border-[#16A34A]/50"
-                    }`}
-                  >
-                    {lvl || "All levels"}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Category */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
-                Category
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {CATEGORIES.map((cat) => (
-                  <button
-                    key={cat.label}
-                    type="button"
-                    onClick={() => setCategory(cat.value)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-                      category === cat.value
-                        ? "bg-[#16A34A] text-white border-[#16A34A]"
-                        : "bg-white text-[#475569] border-[#E2E8F0] hover:border-[#16A34A]/50"
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* District */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
-                District
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {["", ...DISTRICTS].map((d) => (
-                  <button
-                    key={d || "all-d"}
-                    type="button"
-                    onClick={() => setDistrict(d)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-                      district === d
-                        ? "bg-[#16A34A] text-white border-[#16A34A]"
-                        : "bg-white text-[#475569] border-[#E2E8F0] hover:border-[#16A34A]/50"
-                    }`}
-                  >
-                    {d || "All districts"}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Timing */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
-                Deadline &amp; Date Window
-              </label>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setDateWindow("30d")}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${
-                    dateWindow === "30d"
-                      ? "bg-[#16A34A] text-white border-[#16A34A]"
-                      : "bg-white text-[#475569] border-[#E2E8F0]"
-                  }`}
-                >
-                  Past 30 days
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDateWindow("all")}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${
-                    dateWindow === "all"
-                      ? "bg-[#16A34A] text-white border-[#16A34A]"
-                      : "bg-white text-[#475569] border-[#E2E8F0]"
-                  }`}
-                >
-                  All dates
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setClosingSoon((v) => !v)}
-                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border ${
-                    closingSoon
-                      ? "bg-amber-600 text-white border-amber-600"
-                      : "bg-white text-[#475569] border-[#E2E8F0]"
-                  }`}
-                >
-                  <Flame className="w-3.5 h-3.5" /> Closing within 7 days
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2.5 pt-2 border-t border-[#F1F5F9]">
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="flex-1 rounded-full border border-[#E2E8F0] py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
-              >
-                Reset
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterOpen(false)}
-                className="flex-1 rounded-full bg-[#16A34A] text-white py-2.5 text-xs font-bold hover:bg-[#15803D]"
-              >
-                Apply Filters
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </AppShell>
   );
 }

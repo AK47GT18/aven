@@ -4,11 +4,10 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  HiOutlineArrowRight as ArrowRight,
   HiOutlineBellAlert as BellAlert,
-  HiOutlineBriefcase as Briefcase,
   HiOutlineChevronRight as ChevronRight,
   HiOutlineFire as Flame,
-  HiOutlineAcademicCap as GraduationCap,
   HiOutlineSparkles as Sparkles,
 } from "react-icons/hi2";
 import { AppShell } from "@/components/AppShell";
@@ -19,6 +18,7 @@ import {
   ScholarshipItem,
   SkeletonCard,
 } from "@/components/OpportunityCards";
+import { fetchWithCache, invalidateCache } from "@/lib/client-cache";
 
 const HOME_CATEGORIES = [
   { label: "All", field: "" },
@@ -51,12 +51,35 @@ export default function HomePage() {
       const qs = new URLSearchParams({ limit: "6" });
       if (selectedField) qs.set("field", selectedField);
       if (closingOnly) qs.set("closingSoon", "true");
+      const qsStr = qs.toString();
 
       const [jobsRes, schRes, matchRes, savedRes] = await Promise.all([
-        fetch(`/api/jobs?${qs.toString()}`).then((r) => r.json()),
-        fetch("/api/scholarships?limit=4").then((r) => r.json()),
-        fetch("/api/matches", { credentials: "include" }).catch(() => null),
-        fetch("/api/saved", { credentials: "include" }).catch(() => null),
+        fetchWithCache(
+          `home:jobs:${qsStr}`,
+          () => fetch(`/api/jobs?${qsStr}`).then((r) => r.json()),
+          120_000
+        ),
+        fetchWithCache(
+          "home:scholarships",
+          () => fetch("/api/scholarships?limit=4").then((r) => r.json()),
+          120_000
+        ),
+        fetchWithCache(
+          "home:matches",
+          () =>
+            fetch("/api/matches", { credentials: "include" })
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null),
+          120_000
+        ),
+        fetchWithCache(
+          "home:saved",
+          () =>
+            fetch("/api/saved", { credentials: "include" })
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null),
+          120_000
+        ),
       ]);
 
       setJobs(jobsRes.items ?? []);
@@ -66,18 +89,16 @@ export default function HomePage() {
         schRes.pagination?.total ?? (schRes.items ?? []).length
       );
 
-      if (matchRes && matchRes.ok) {
+      if (matchRes) {
         setSignedIn(true);
-        const m = await matchRes.json();
-        setExactJobs(m.exactJobs ?? []);
-        setRelatedJobs(m.relatedJobs ?? []);
+        setExactJobs(matchRes.exactJobs ?? []);
+        setRelatedJobs(matchRes.relatedJobs ?? []);
       }
 
-      if (savedRes && savedRes.ok) {
-        const s = await savedRes.json();
+      if (savedRes) {
         const jMap: Record<string, string> = {};
         const sMap: Record<string, string> = {};
-        for (const item of s.items ?? []) {
+        for (const item of savedRes.items ?? []) {
           if (item.jobId) jMap[item.jobId] = item.id;
           if (item.scholarshipId) sMap[item.scholarshipId] = item.id;
         }
@@ -103,7 +124,7 @@ export default function HomePage() {
 
   async function enableQuickAlerts() {
     if (typeof window === "undefined" || !("Notification" in window)) {
-      router.push("/profile");
+      router.push("/notifications");
       return;
     }
     const perm = await Notification.requestPermission();
@@ -120,7 +141,7 @@ export default function HomePage() {
         });
       }
     } else {
-      router.push("/profile");
+      router.push("/notifications");
     }
   }
 
@@ -147,65 +168,57 @@ export default function HomePage() {
         }),
       });
     }
+    invalidateCache("home:saved");
+    invalidateCache("jobs:saved");
+    invalidateCache("notifications:saved");
     loadData();
   }
-
-  const closingWeekCount = jobs.filter((j) => j.closingSoon).length;
 
   return (
     <AppShell
       title="Aven Malawi"
       subtitle="Curated jobs & scholarships across Malawi"
     >
-      <div className="space-y-6">
-        {/* Live Opportunity Pulse Strip */}
-        <section className="grid grid-cols-3 gap-2.5 sm:gap-3">
-          <Link
-            href="/jobs"
-            className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 sm:p-4 hover:border-[#16A34A]/50 transition shadow-2xs"
-          >
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B]">
-              <span>Open Jobs</span>
-              <Briefcase className="w-4 h-4 text-[#16A34A]" />
+      <div className="space-y-5">
+        {/* Compact Modern Editorial Hero with Full Illustration */}
+        <section className="rounded-3xl bg-white border border-[#E2E8F0] overflow-hidden shadow-[0_1px_4px_rgba(15,23,42,0.03)] grid grid-cols-1 md:grid-cols-12 items-center">
+          <div className="md:col-span-7 p-5 sm:p-7 space-y-3">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#16A34A]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+              Malawi Career &amp; Scholarship Hub
             </div>
-            <div className="mt-1.5 font-display text-lg sm:text-xl font-extrabold text-[#0F172A] tabular-nums">
-              {loading ? "—" : totalJobs}
+            <h2 className="font-display text-xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A] leading-tight">
+              Opportunities across Malawi, updated daily.
+            </h2>
+            <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed max-w-md">
+              Verified vacancies, general &amp; driving roles, and scholarships matched to your profile.
+            </p>
+            <div className="flex items-center gap-2.5 pt-1">
+              <Link
+                href="/jobs"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#16A34A] text-white px-5 py-2.5 text-xs sm:text-sm font-bold hover:bg-[#15803D] transition"
+              >
+                Browse Jobs <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/scholarships"
+                className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0F172A] hover:border-[#16A34A] transition"
+              >
+                Awards
+              </Link>
             </div>
-          </Link>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setClosingOnly((v) => !v)}
-            className={`rounded-2xl border p-3.5 sm:p-4 text-left transition shadow-2xs ${
-              closingOnly
-                ? "bg-amber-50 border-amber-300"
-                : "bg-white border-[#E2E8F0] hover:border-amber-300"
-            }`}
-          >
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B]">
-              <span>Closing Soon</span>
-              <Flame className="w-4 h-4 text-amber-600" />
-            </div>
-            <div className="mt-1.5 font-display text-lg sm:text-xl font-extrabold text-[#0F172A] tabular-nums">
-              {loading ? "—" : closingWeekCount}
-            </div>
-          </button>
-
-          <Link
-            href="/scholarships"
-            className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 sm:p-4 hover:border-[#16A34A]/50 transition shadow-2xs"
-          >
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B]">
-              <span>Awards</span>
-              <GraduationCap className="w-4 h-4 text-[#16A34A]" />
-            </div>
-            <div className="mt-1.5 font-display text-lg sm:text-xl font-extrabold text-[#0F172A] tabular-nums">
-              {loading ? "—" : totalScholarships}
-            </div>
-          </Link>
+          <div className="md:col-span-5 bg-white h-48 sm:h-56 md:h-full flex items-center justify-center p-3">
+            <img
+              src="/images/hero-career.jpg?v=1"
+              alt="Malawi careers and scholarships"
+              className="w-full h-full max-h-56 object-contain"
+            />
+          </div>
         </section>
 
-        {/* Mobile Push Alerts Prompt (disappears once enabled) */}
+        {/* Mobile Push Alerts Prompt */}
         {!pushReady && (
           <section className="rounded-2xl bg-white border border-[#E2E8F0] px-4 py-3.5 flex items-center justify-between gap-3 shadow-2xs">
             <div className="flex items-center gap-3 min-w-0">
@@ -267,7 +280,7 @@ export default function HomePage() {
           </button>
         </section>
 
-        {/* Exact Matches (Keyword + Licence + Qualification) */}
+        {/* Exact Matches */}
         {exactJobs.length > 0 && !selectedField && !closingOnly && (
           <section className="space-y-3">
             <div className="flex items-center justify-between">
@@ -319,13 +332,20 @@ export default function HomePage() {
         {/* Latest Jobs */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A]">
-              {closingOnly
-                ? "Closing Within 7 Days"
-                : selectedField
-                ? `${HOME_CATEGORIES.find((c) => c.field === selectedField)?.label ?? selectedField} Jobs`
-                : "Latest Jobs"}
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A]">
+                {closingOnly
+                  ? "Closing Within 7 Days"
+                  : selectedField
+                  ? `${HOME_CATEGORIES.find((c) => c.field === selectedField)?.label ?? selectedField} Jobs`
+                  : "Latest Jobs"}
+              </h2>
+              {!loading && (
+                <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-bold text-[#475569] tabular-nums">
+                  {totalJobs}
+                </span>
+              )}
+            </div>
             <Link
               href={
                 selectedField
@@ -364,9 +384,16 @@ export default function HomePage() {
         {/* Scholarships */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A]">
-              Scholarships &amp; Awards
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A]">
+                Scholarships &amp; Awards
+              </h2>
+              {!loading && (
+                <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-bold text-[#475569] tabular-nums">
+                  {totalScholarships}
+                </span>
+              )}
+            </div>
             <Link
               href="/scholarships"
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#475569] hover:text-[#16A34A]"

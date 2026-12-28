@@ -8,11 +8,14 @@ import {
   HiOutlineBell as BellIcon,
   HiOutlineBriefcase as BriefcaseIcon,
   HiOutlineAcademicCap as CapIcon,
+  HiOutlineFire as FlameIcon,
   HiOutlineHome as HomeIcon,
   HiOutlineMagnifyingGlass as SearchIcon,
+  HiOutlineSparkles as SparklesIcon,
   HiOutlineUser as UserIcon,
   HiOutlineXMark as XIcon,
 } from "react-icons/hi2";
+import { fetchWithCache } from "@/lib/client-cache";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: HomeIcon },
@@ -35,6 +38,21 @@ interface QuickSchResult {
   country: string | null;
 }
 
+interface NotificationPreview {
+  closingSaved: Array<{
+    id: string;
+    targetId: string;
+    itemType: "job" | "scholarship";
+    title: string;
+    daysLeft: number;
+  }>;
+  latestJobs: Array<{
+    id: string;
+    title: string;
+    company: string;
+  }>;
+}
+
 function AppShellInner({
   title,
   subtitle,
@@ -53,24 +71,77 @@ function AppShellInner({
   const [searching, setSearching] = useState(false);
   const [jobResults, setJobResults] = useState<QuickJobResult[]>([]);
   const [schResults, setSchResults] = useState<QuickSchResult[]>([]);
-  const searchWrapRef = useRef<HTMLDivElement | null>(null);
+
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifData, setNotifData] = useState<NotificationPreview>({
+    closingSaved: [],
+    latestJobs: [],
+  });
+
+  const headerRef = useRef<HTMLElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
-  const loadGreeting = useCallback(async () => {
-    const res = await fetch("/api/profile", { credentials: "include" }).catch(
-      () => null
-    );
-    if (res && res.ok) {
-      const data = await res.json().catch(() => null);
-      if (data?.user?.name) setUserName(data.user.name.split(" ")[0]);
+  const loadHeaderMeta = useCallback(async () => {
+    const [profData, savedData, jobsData] = await Promise.all([
+      fetchWithCache(
+        "shell:profile",
+        () =>
+          fetch("/api/profile", { credentials: "include" })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
+        180_000
+      ),
+      fetchWithCache(
+        "notifications:saved",
+        () =>
+          fetch("/api/saved", { credentials: "include" })
+            .then((r) => (r.ok ? r.json() : { items: [] }))
+            .catch(() => ({ items: [] })),
+        90_000
+      ),
+      fetchWithCache(
+        "notifications:newjobs",
+        () =>
+          fetch("/api/jobs?limit=5")
+            .then((r) => (r.ok ? r.json() : { items: [] }))
+            .catch(() => ({ items: [] })),
+        90_000
+      ),
+    ]);
+
+    if (profData?.user?.name) {
+      setUserName(profData.user.name.split(" ")[0]);
     }
+
+    const now = Date.now();
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+    const closingSaved: NotificationPreview["closingSaved"] = [];
+    for (const s of savedData?.items ?? []) {
+      const target = s.job || s.scholarship;
+      if (!target?.deadline) continue;
+      const diff = new Date(target.deadline).getTime() - now;
+      if (diff > 0 && diff <= sevenDaysMs) {
+        closingSaved.push({
+          id: s.id,
+          targetId: target.id,
+          itemType: s.itemType,
+          title: target.title,
+          daysLeft: Math.max(1, Math.ceil(diff / (24 * 60 * 60 * 1000))),
+        });
+      }
+    }
+
+    setNotifData({
+      closingSaved: closingSaved.slice(0, 3),
+      latestJobs: (jobsData?.items ?? []).slice(0, 3),
+    });
   }, []);
 
   useEffect(() => {
-    loadGreeting();
-  }, [loadGreeting]);
+    loadHeaderMeta();
+  }, [loadHeaderMeta]);
 
-  // Register Service Worker & check for newly opened positions for mobile alerts
+  // Register Service Worker & notify when a brand new position opens
   useEffect(() => {
     if (typeof window === "undefined") return;
     if ("serviceWorker" in navigator) {
@@ -116,7 +187,7 @@ function AppShellInner({
           }
         }
       } catch {
-        // Ignore background polling errors
+        // Ignore background errors
       }
     };
 
@@ -133,15 +204,16 @@ function AppShellInner({
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
-      if (
-        searchWrapRef.current &&
-        !searchWrapRef.current.contains(e.target as Node)
-      ) {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setSearchOpen(false);
+        setNotifOpen(false);
       }
     }
     function handleEsc(e: KeyboardEvent) {
-      if (e.key === "Escape") setSearchOpen(false);
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        setNotifOpen(false);
+      }
     }
     document.addEventListener("mousedown", handleOutside);
     document.addEventListener("keydown", handleEsc);
@@ -198,11 +270,13 @@ function AppShellInner({
     router.push(q ? `/jobs?q=${encodeURIComponent(q)}` : "/jobs");
   }
 
+  const notifCount = notifData.closingSaved.length + notifData.latestJobs.length;
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
-      {/* Mobile-First Header + Expandable Top Search */}
+      {/* Mobile-First Header + Expandable Top Search & Notification Popover */}
       <header
-        ref={searchWrapRef}
+        ref={headerRef}
         className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md"
       >
         <div className="mx-auto max-w-5xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
@@ -251,11 +325,14 @@ function AppShellInner({
             })}
           </nav>
 
-          {/* Top Nav Actions (Search + Alerts, no Profile Icon) */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Top Nav Actions (Search + Notification Popover) */}
+          <div className="flex items-center gap-2 shrink-0 relative">
             <button
               type="button"
-              onClick={() => setSearchOpen((v) => !v)}
+              onClick={() => {
+                setNotifOpen(false);
+                setSearchOpen((v) => !v);
+              }}
               aria-label="Toggle Search"
               className={`w-9 h-9 rounded-full border flex items-center justify-center transition ${
                 searchOpen
@@ -269,14 +346,109 @@ function AppShellInner({
                 <SearchIcon className="w-4 h-4" />
               )}
             </button>
+
             <button
               type="button"
-              onClick={() => router.push("/profile")}
-              aria-label="Mobile Job Alerts & Preferences"
-              className="w-9 h-9 rounded-full bg-white border border-[#E2E8F0] flex items-center justify-center text-[#475569] hover:border-[#16A34A] hover:text-[#16A34A] transition"
+              onClick={() => {
+                setSearchOpen(false);
+                setNotifOpen((v) => !v);
+              }}
+              aria-label="Notifications"
+              className={`relative w-9 h-9 rounded-full border flex items-center justify-center transition ${
+                notifOpen || pathname === "/notifications"
+                  ? "bg-[#16A34A] border-[#16A34A] text-white"
+                  : "bg-white border-[#E2E8F0] text-[#475569] hover:border-[#16A34A] hover:text-[#16A34A]"
+              }`}
             >
               <BellIcon className="w-4 h-4" />
+              {notifCount > 0 && !notifOpen && (
+                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white" />
+              )}
             </button>
+
+            {/* Small Notification Popover Menu */}
+            {notifOpen && (
+              <div className="absolute right-0 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-white border border-[#E2E8F0] shadow-xl overflow-hidden z-50">
+                <div className="px-4 py-2.5 border-b border-[#F1F5F9] flex items-center justify-between">
+                  <span className="font-display text-xs font-bold text-[#0F172A]">
+                    Notifications
+                  </span>
+                  <Link
+                    href="/notifications"
+                    onClick={() => setNotifOpen(false)}
+                    className="text-[11px] font-semibold text-[#16A34A] hover:underline"
+                  >
+                    View all
+                  </Link>
+                </div>
+
+                <div className="max-h-72 overflow-y-auto divide-y divide-[#F1F5F9]">
+                  {notifData.closingSaved.length > 0 && (
+                    <div className="py-1.5">
+                      <div className="px-4 py-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-600">
+                        <FlameIcon className="w-3 h-3" /> Saved Closing Soon
+                      </div>
+                      {notifData.closingSaved.map((item) => (
+                        <Link
+                          key={item.id}
+                          href={
+                            item.itemType === "job"
+                              ? `/jobs/${item.targetId}`
+                              : `/scholarships/${item.targetId}`
+                          }
+                          onClick={() => setNotifOpen(false)}
+                          className="flex items-center justify-between gap-2 px-4 py-2 hover:bg-[#F8FAFC]"
+                        >
+                          <span className="text-xs font-semibold text-[#0F172A] truncate">
+                            {item.title}
+                          </span>
+                          <span className="text-[10px] font-bold text-amber-700 shrink-0">
+                            {item.daysLeft}d left
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+
+                  {notifData.latestJobs.length > 0 && (
+                    <div className="py-1.5">
+                      <div className="px-4 py-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#16A34A]">
+                        <SparklesIcon className="w-3 h-3" /> New Job Listings
+                      </div>
+                      {notifData.latestJobs.map((job) => (
+                        <Link
+                          key={job.id}
+                          href={`/jobs/${job.id}`}
+                          onClick={() => setNotifOpen(false)}
+                          className="block px-4 py-2 hover:bg-[#F8FAFC]"
+                        >
+                          <p className="text-xs font-semibold text-[#0F172A] truncate">
+                            {job.title}
+                          </p>
+                          <p className="text-[11px] text-[#64748B] truncate">
+                            {job.company}
+                          </p>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+
+                  {notifCount === 0 && (
+                    <div className="px-4 py-6 text-center text-xs text-[#64748B]">
+                      You&apos;re all caught up.
+                    </div>
+                  )}
+                </div>
+
+                <Link
+                  href="/notifications"
+                  onClick={() => setNotifOpen(false)}
+                  className="flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#16A34A] bg-[#F8FAFC] border-t border-[#F1F5F9] hover:bg-[#F1F5F9]"
+                >
+                  Open Notifications Center <ArrowRightIcon className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            )}
           </div>
         </div>
 
@@ -315,7 +487,6 @@ function AppShellInner({
                 </button>
               </form>
 
-              {/* Related Results Menu */}
               {searchQuery.trim().length > 0 && (
                 <div className="mt-2 rounded-2xl bg-white border border-[#E2E8F0] shadow-lg overflow-hidden divide-y divide-[#F1F5F9] max-h-80 overflow-y-auto">
                   {searching ? (
@@ -399,15 +570,15 @@ function AppShellInner({
         )}
       </header>
 
-      {/* Main Content with bottom clearance for floating mobile nav */}
-      <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 pt-4 pb-28 md:pb-12">
+      {/* Main Content with bottom clearance for mobile nav */}
+      <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 pt-4 pb-24 md:pb-12">
         {children}
       </main>
 
-      {/* Rounded Pill Floating Bottom Navigation (Mobile Primary) */}
+      {/* Full-Width Docked Bottom Navigation (Mobile Primary) */}
       <nav
         aria-label="Primary Mobile Navigation"
-        className="md:hidden fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-sm rounded-full border border-[#E2E8F0] bg-white/95 backdrop-blur-md shadow-xl px-3 py-1.5 flex items-center justify-around"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[#E2E8F0] bg-white/95 backdrop-blur-md px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center justify-around"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -416,8 +587,10 @@ function AppShellInner({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-[10px] font-semibold transition-colors ${
-                active ? "text-[#16A34A]" : "text-[#94A3B8]"
+              className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-semibold transition-colors ${
+                active
+                  ? "text-[#16A34A]"
+                  : "text-[#94A3B8] hover:text-[#475569]"
               }`}
             >
               <Icon className="w-5 h-5" />
