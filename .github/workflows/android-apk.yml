@@ -39,6 +39,7 @@ jobs:
       - name: Install Capacitor & Android platform
         run: |
           npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/push-notifications
+          rm -rf android
           npx cap add android
           npx cap sync android
 
