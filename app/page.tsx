@@ -4,8 +4,11 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  HiOutlineBellAlert as BellAlert,
+  HiOutlineBriefcase as Briefcase,
   HiOutlineChevronRight as ChevronRight,
   HiOutlineFire as Flame,
+  HiOutlineAcademicCap as GraduationCap,
   HiOutlineSparkles as Sparkles,
 } from "react-icons/hi2";
 import { AppShell } from "@/components/AppShell";
@@ -31,12 +34,15 @@ export default function HomePage() {
   const [selectedField, setSelectedField] = useState("");
   const [closingOnly, setClosingOnly] = useState(false);
   const [jobs, setJobs] = useState<JobSummary[]>([]);
+  const [totalJobs, setTotalJobs] = useState(0);
+  const [totalScholarships, setTotalScholarships] = useState(0);
   const [exactJobs, setExactJobs] = useState<JobSummary[]>([]);
   const [relatedJobs, setRelatedJobs] = useState<JobSummary[]>([]);
   const [scholarships, setScholarships] = useState<ScholarshipItem[]>([]);
   const [savedJobIds, setSavedJobIds] = useState<Record<string, string>>({});
   const [savedSchIds, setSavedSchIds] = useState<Record<string, string>>({});
   const [signedIn, setSignedIn] = useState(false);
+  const [pushReady, setPushReady] = useState(true);
   const [loading, setLoading] = useState(true);
 
   const loadData = useCallback(async () => {
@@ -54,7 +60,11 @@ export default function HomePage() {
       ]);
 
       setJobs(jobsRes.items ?? []);
+      setTotalJobs(jobsRes.pagination?.total ?? (jobsRes.items ?? []).length);
       setScholarships(schRes.items ?? []);
+      setTotalScholarships(
+        schRes.pagination?.total ?? (schRes.items ?? []).length
+      );
 
       if (matchRes && matchRes.ok) {
         setSignedIn(true);
@@ -85,8 +95,34 @@ export default function HomePage() {
       router.replace("/onboarding");
       return;
     }
+    if (typeof window !== "undefined" && "Notification" in window) {
+      setPushReady(Notification.permission === "granted");
+    }
     loadData();
   }, [loadData, router]);
+
+  async function enableQuickAlerts() {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      router.push("/profile");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === "granted") {
+      setPushReady(true);
+      const reg = await navigator.serviceWorker
+        ?.register("/sw.js")
+        .catch(() => null);
+      if (reg) {
+        reg.showNotification("Aven Mobile Alerts Enabled", {
+          body: "You will be notified when new positions open.",
+          icon: "/images/aven-logo.jpg",
+          badge: "/icon.svg",
+        });
+      }
+    } else {
+      router.push("/profile");
+    }
+  }
 
   async function toggleSave(itemType: "job" | "scholarship", id: string) {
     if (!signedIn) {
@@ -114,13 +150,88 @@ export default function HomePage() {
     loadData();
   }
 
+  const closingWeekCount = jobs.filter((j) => j.closingSoon).length;
+
   return (
     <AppShell
       title="Aven Malawi"
       subtitle="Curated jobs & scholarships across Malawi"
     >
       <div className="space-y-6">
-        {/* Clean Category Strip (No Search Box, No Hero Clutter) */}
+        {/* Live Opportunity Pulse Strip */}
+        <section className="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <Link
+            href="/jobs"
+            className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 sm:p-4 hover:border-[#16A34A]/50 transition shadow-2xs"
+          >
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B]">
+              <span>Open Jobs</span>
+              <Briefcase className="w-4 h-4 text-[#16A34A]" />
+            </div>
+            <div className="mt-1.5 font-display text-lg sm:text-xl font-extrabold text-[#0F172A] tabular-nums">
+              {loading ? "—" : totalJobs}
+            </div>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setClosingOnly((v) => !v)}
+            className={`rounded-2xl border p-3.5 sm:p-4 text-left transition shadow-2xs ${
+              closingOnly
+                ? "bg-amber-50 border-amber-300"
+                : "bg-white border-[#E2E8F0] hover:border-amber-300"
+            }`}
+          >
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B]">
+              <span>Closing Soon</span>
+              <Flame className="w-4 h-4 text-amber-600" />
+            </div>
+            <div className="mt-1.5 font-display text-lg sm:text-xl font-extrabold text-[#0F172A] tabular-nums">
+              {loading ? "—" : closingWeekCount}
+            </div>
+          </button>
+
+          <Link
+            href="/scholarships"
+            className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 sm:p-4 hover:border-[#16A34A]/50 transition shadow-2xs"
+          >
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B]">
+              <span>Awards</span>
+              <GraduationCap className="w-4 h-4 text-[#16A34A]" />
+            </div>
+            <div className="mt-1.5 font-display text-lg sm:text-xl font-extrabold text-[#0F172A] tabular-nums">
+              {loading ? "—" : totalScholarships}
+            </div>
+          </Link>
+        </section>
+
+        {/* Mobile Push Alerts Prompt (disappears once enabled) */}
+        {!pushReady && (
+          <section className="rounded-2xl bg-white border border-[#E2E8F0] px-4 py-3.5 flex items-center justify-between gap-3 shadow-2xs">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0">
+                <BellAlert className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#0F172A] truncate">
+                  Get instant mobile alerts when positions open
+                </p>
+                <p className="text-[11px] text-[#64748B] truncate">
+                  Never miss new Malawi jobs or 7-day closing reminders.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={enableQuickAlerts}
+              className="shrink-0 rounded-full bg-[#16A34A] text-white px-4 py-1.5 text-xs font-bold hover:bg-[#15803D] transition"
+            >
+              Turn on
+            </button>
+          </section>
+        )}
+
+        {/* Clean Category Strip */}
         <section className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           {HOME_CATEGORIES.map((cat) => {
             const active = selectedField === cat.field && !closingOnly;
@@ -166,7 +277,7 @@ export default function HomePage() {
               </h2>
               <Link
                 href="/profile"
-                className="text-xs font-semibold text-[#475569] hover:text-[#0F172A]"
+                className="text-xs font-semibold text-[#475569] hover:text-[#16A34A]"
               >
                 Tune skills
               </Link>
@@ -210,14 +321,18 @@ export default function HomePage() {
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A]">
               {closingOnly
-                ? "Closing Soon"
+                ? "Closing Within 7 Days"
                 : selectedField
                 ? `${HOME_CATEGORIES.find((c) => c.field === selectedField)?.label ?? selectedField} Jobs`
                 : "Latest Jobs"}
             </h2>
             <Link
-              href={selectedField ? `/jobs?field=${encodeURIComponent(selectedField)}` : "/jobs"}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#475569] hover:text-[#0F172A]"
+              href={
+                selectedField
+                  ? `/jobs?field=${encodeURIComponent(selectedField)}`
+                  : "/jobs"
+              }
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#475569] hover:text-[#16A34A]"
             >
               See All <ChevronRight className="w-3.5 h-3.5" />
             </Link>
@@ -254,7 +369,7 @@ export default function HomePage() {
             </h2>
             <Link
               href="/scholarships"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#475569] hover:text-[#0F172A]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#475569] hover:text-[#16A34A]"
             >
               See All <ChevronRight className="w-3.5 h-3.5" />
             </Link>

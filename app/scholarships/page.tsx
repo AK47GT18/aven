@@ -102,18 +102,18 @@ export default function ScholarshipsPage() {
       subtitle="Local & international awards for Malawians"
     >
       <div className="space-y-4">
-        <div className="flex items-center gap-2.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] px-3.5 py-3">
-          <Search className="w-4 h-4 text-[var(--foreground-muted)] shrink-0" />
+        <div className="flex items-center gap-2.5 rounded-2xl bg-white border border-[#E2E8F0] px-3.5 py-3 shadow-2xs focus-within:border-[#16A34A] transition-colors">
+          <Search className="w-4 h-4 text-[#64748B] shrink-0" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search scholarships, countries, providers..."
-            className="w-full bg-transparent text-sm outline-none"
+            className="w-full bg-transparent text-sm text-[#0F172A] placeholder:text-[#94A3B8] outline-none"
           />
           {query && (
             <button type="button" onClick={() => setQuery("")}>
-              <X className="w-4 h-4 text-[var(--foreground-muted)]" />
+              <X className="w-4 h-4 text-[#94A3B8] hover:text-[#0F172A]" />
             </button>
           )}
         </div>
@@ -139,8 +139,8 @@ export default function ScholarshipsPage() {
             onClick={() => setClosingSoon((v) => !v)}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${
               closingSoon
-                ? "bg-amber-100 border-amber-500 text-amber-800"
-                : "bg-[var(--surface)] border-[var(--border)] text-[var(--foreground-secondary)]"
+                ? "bg-amber-600 border-amber-600 text-white"
+                : "bg-white border-[#E2E8F0] text-[#475569]"
             }`}
           >
             <Flame className="w-3.5 h-3.5" /> Closing soon
@@ -153,7 +153,7 @@ export default function ScholarshipsPage() {
             <SkeletonCard />
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-8 text-center text-sm text-[var(--foreground-secondary)]">
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-8 text-center text-sm text-[#64748B]">
             No matching scholarships found.
           </div>
         ) : (

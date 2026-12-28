@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   HiOutlineBell as Bell,
   HiOutlineBookmark as Bookmark,
+  HiOutlineBookOpen as BookOpen,
   HiOutlineBriefcase as Briefcase,
   HiOutlineCamera as Camera,
   HiOutlineCheckCircle as CheckCircle,
@@ -445,6 +446,65 @@ export default function ProfilePage() {
                 </span>
                 <ChevronRight className="w-4 h-4 text-[var(--foreground-muted)]" />
               </Link>
+
+              <Link
+                href="/resources"
+                className="w-full px-5 py-4 flex items-center justify-between text-xs font-semibold hover:bg-[var(--surface-muted)]/50"
+              >
+                <span className="flex items-center gap-3">
+                  <BookOpen className="w-4 h-4 text-[#16A34A]" />
+                  Career Guides &amp; CV Templates
+                </span>
+                <ChevronRight className="w-4 h-4 text-[var(--foreground-muted)]" />
+              </Link>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  if (typeof window === "undefined" || !("Notification" in window)) {
+                    setStatusBanner({
+                      tone: "error",
+                      text: "Push notifications are not supported on this browser.",
+                    });
+                    return;
+                  }
+                  const perm = await Notification.requestPermission();
+                  if (perm !== "granted") {
+                    setStatusBanner({
+                      tone: "error",
+                      text: "Please allow notifications in your browser settings.",
+                    });
+                    return;
+                  }
+                  const reg = await navigator.serviceWorker
+                    ?.register("/sw.js")
+                    .catch(() => null);
+                  await savePreferences({
+                    ...profile,
+                    notificationsEnabled: true,
+                  });
+                  if (reg) {
+                    reg.showNotification("Mobile Push Alerts Active", {
+                      body: "You will be alerted whenever new matching positions open.",
+                      icon: "/images/aven-logo.jpg",
+                      badge: "/icon.svg",
+                    });
+                  }
+                  setStatusBanner({
+                    tone: "success",
+                    text: "Mobile push notifications enabled for new open positions.",
+                  });
+                }}
+                className="w-full px-5 py-4 flex items-center justify-between text-xs font-semibold hover:bg-[var(--surface-muted)]/50"
+              >
+                <span className="flex items-center gap-3">
+                  <Bell className="w-4 h-4 text-[#16A34A]" />
+                  Enable Mobile Push Alerts
+                </span>
+                <span className="text-[11px] font-semibold text-[#16A34A]">
+                  {profile.notificationsEnabled ? "Active" : "Turn on"}
+                </span>
+              </button>
 
               <Link
                 href="/onboarding"
