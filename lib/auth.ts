@@ -3,10 +3,16 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP } from "better-auth/plugins";
 import { expo } from "@better-auth/expo";
+import nodemailer from "nodemailer";
 import { prisma } from "./prisma";
 
 async function dispatchOtpEmail(email: string, otp: string, type: string) {
+  const smtpHost = process.env.EMAIL_HOST?.trim();
+  const smtpPort = Number(process.env.EMAIL_PORT || "587");
+  const smtpUser = process.env.EMAIL_USER?.trim();
+  const smtpPass = process.env.EMAIL_PASS?.trim();
   const resendKey = process.env.RESEND_API_KEY?.trim();
+
   const subjectMap: Record<string, string> = {
     "sign-in": "Your Aven Malawi sign-in code",
     "email-verification": "Verify your Aven Malawi email",
@@ -14,6 +20,30 @@ async function dispatchOtpEmail(email: string, otp: string, type: string) {
     "change-email": "Confirm your Aven Malawi email change",
   };
   const subject = subjectMap[type] ?? "Your Aven Malawi verification code";
+  const textBody = `Your 6-digit verification code is: ${otp}\n\nThis code expires in 10 minutes.`;
+
+  if (smtpHost && smtpUser && smtpPass) {
+    try {
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+      });
+      await transporter.sendMail({
+        from: process.env.EMAIL_FROM || `Aven Malawi <${smtpUser}>`,
+        to: email,
+        subject,
+        text: textBody,
+      });
+      return;
+    } catch (err) {
+      console.error("[Aven OTP] SMTP email delivery failed:", err);
+    }
+  }
 
   if (resendKey) {
     await fetch("https://api.resend.com/emails", {
@@ -26,10 +56,10 @@ async function dispatchOtpEmail(email: string, otp: string, type: string) {
         from: process.env.EMAIL_FROM || "Aven Malawi <onboarding@resend.dev>",
         to: [email],
         subject,
-        text: `Your 6-digit verification code is: ${otp}\n\nThis code expires in 10 minutes.`,
+        text: textBody,
       }),
     }).catch((err) => {
-      console.error("[Aven OTP] Email delivery failed:", err);
+      console.error("[Aven OTP] Resend email delivery failed:", err);
     });
     return;
   }

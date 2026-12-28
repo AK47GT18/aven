@@ -1,6 +1,6 @@
 "use client";
 
-import React, { use, useEffect, useState } from "react";
+import React, { Suspense, use, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   LuArrowLeft as ArrowLeft,
@@ -20,7 +20,7 @@ interface ContentItem {
   updatedAt: string;
 }
 
-export default function ResourceDetailPage({
+function ResourceDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -120,5 +120,23 @@ export default function ResourceDetailPage({
         </button>
       </div>
     </AppShell>
+  );
+}
+
+export default function ResourceDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <AppShell title="Resource">
+          <SkeletonCard />
+        </AppShell>
+      }
+    >
+      <ResourceDetailContent params={params} />
+    </Suspense>
   );
 }

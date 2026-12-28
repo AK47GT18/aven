@@ -289,13 +289,6 @@ export default function ScrapeAuditsPage() {
         open={Boolean(selectedRun)}
         onClose={() => setSelectedRun(null)}
         badge={selectedRun?.status.toUpperCase()}
-        badgeTone={
-          selectedRun?.status === "success"
-            ? "emerald"
-            : selectedRun?.status === "failed"
-              ? "rose"
-              : "amber"
-        }
         title={selectedRun?.source?.name ?? "Batch Scrape Run"}
         subtitle={selectedRun?.source?.url ?? "Scheduled / Manual Batch"}
         metaItems={
