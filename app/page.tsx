@@ -43,6 +43,7 @@ export default function HomePage() {
   const [savedSchIds, setSavedSchIds] = useState<Record<string, string>>({});
   const [signedIn, setSignedIn] = useState(false);
   const [pushReady, setPushReady] = useState(true);
+  const [checkingOnboarding, setCheckingOnboarding] = useState(true);
   const [loading, setLoading] = useState(true);
 
   const loadData = useCallback(async () => {
@@ -116,6 +117,7 @@ export default function HomePage() {
       router.replace("/onboarding");
       return;
     }
+    setCheckingOnboarding(false);
     if (typeof window !== "undefined" && "Notification" in window) {
       setPushReady(Notification.permission === "granted");
     }
@@ -172,6 +174,18 @@ export default function HomePage() {
     invalidateCache("jobs:saved");
     invalidateCache("notifications:saved");
     loadData();
+  }
+
+  if (checkingOnboarding) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <img
+          src="/images/aven-logo.jpg?v=2"
+          alt="Aven Malawi"
+          className="w-12 h-12 rounded-2xl object-cover animate-pulse"
+        />
+      </div>
+    );
   }
 
   return (

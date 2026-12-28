@@ -54,33 +54,33 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#0F291A] flex flex-col">
+    <div className="min-h-[100dvh] bg-white text-[#0F291A] flex flex-col">
       {/* Top Bar */}
-      <header className="mx-auto w-full max-w-2xl px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
+      <header className="mx-auto w-full max-w-2xl px-5 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
           <img
             src="/images/aven-logo.jpg?v=2"
             alt="Aven Malawi"
-            className="w-8 h-8 rounded-xl object-cover border border-[#E5EBE7]"
+            className="w-7 h-7 rounded-xl object-cover border border-[#E5EBE7]"
           />
-          <span className="font-display font-extrabold text-base tracking-tight">
+          <span className="font-display font-extrabold text-sm tracking-tight">
             Aven Malawi
           </span>
         </div>
         <button
           type="button"
           onClick={finishOnboarding}
-          className="rounded-full bg-[#F4F7F5] px-3.5 py-1.5 text-xs font-semibold text-[#3F5C4A] hover:text-[#16A34A] transition"
+          className="rounded-full bg-[#F4F7F5] px-3 py-1 text-xs font-semibold text-[#3F5C4A] hover:text-[#16A34A] transition"
         >
           Skip
         </button>
       </header>
 
-      {/* Main Centered Card */}
-      <main className="flex-1 mx-auto w-full max-w-md px-6 pb-8 flex flex-col justify-between sm:justify-center gap-6">
-        <div className="space-y-6">
+      {/* Main Centered Card (fits single mobile viewport without scrolling) */}
+      <main className="flex-1 mx-auto w-full max-w-md px-5 pb-5 flex flex-col justify-between sm:justify-center gap-4">
+        <div className="space-y-4">
           {/* Clean Framed Illustration */}
-          <div className="relative w-full h-72 sm:h-80 rounded-3xl overflow-hidden bg-white flex items-center justify-center p-2">
+          <div className="relative w-full h-52 sm:h-64 rounded-3xl overflow-hidden bg-white flex items-center justify-center p-1">
             <img
               src={SLIDES[step].image}
               alt={SLIDES[step].title}
@@ -104,11 +104,11 @@ export default function OnboardingPage() {
           </div>
 
           {/* Copy */}
-          <div className="text-center space-y-2.5 px-1">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[#16A34A]">
+          <div className="text-center space-y-1.5 px-1">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#16A34A]">
               {SLIDES[step].step}
             </p>
-            <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#0F291A] leading-snug">
+            <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#0F291A] leading-snug">
               {SLIDES[step].title}
             </h1>
             <p className="text-xs sm:text-sm text-[#5A7564] leading-relaxed">
@@ -118,7 +118,7 @@ export default function OnboardingPage() {
         </div>
 
         {/* Bottom Actions */}
-        <div className="space-y-3 pt-2">
+        <div className="space-y-2.5 pt-1">
           <button
             type="button"
             onClick={() => {
@@ -128,7 +128,7 @@ export default function OnboardingPage() {
                 setStep(3);
               }
             }}
-            className="w-full rounded-full bg-[#16A34A] text-white py-3.5 text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#15803D] transition shadow-sm"
+            className="w-full rounded-full bg-[#16A34A] text-white py-3 text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#15803D] transition shadow-sm"
           >
             {step < 2 ? "Continue" : "Create Free Account"}
             <ArrowRight className="w-4 h-4" />
@@ -140,7 +140,7 @@ export default function OnboardingPage() {
               setAuthView("login");
               setStep(3);
             }}
-            className="w-full rounded-full border border-[#E5EBE7] bg-white py-3 text-xs font-semibold text-[#3F5C4A] hover:border-[#16A34A] transition"
+            className="w-full rounded-full border border-[#E5EBE7] bg-white py-2.5 text-xs font-semibold text-[#3F5C4A] hover:border-[#16A34A] transition"
           >
             Already have an account? <span className="text-[#16A34A] font-bold">Log in</span>
           </button>

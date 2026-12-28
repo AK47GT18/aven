@@ -338,44 +338,44 @@ export function AuthPanel({
           : "mx-auto max-w-5xl rounded-[28px] border border-[#E5E9E7] shadow-xl min-h-[600px]"
       }`}
     >
-      {/* Mobile Curved Botanical Header (Matches Mobile Reference) */}
+      {/* Mobile Curved Botanical Header (Compact so Login fits above the fold) */}
       <div className="md:hidden relative w-full">
         {view === "login" ? (
-          <div className="relative h-48 w-full overflow-hidden bg-[#0B2919]">
+          <div className="relative h-32 w-full overflow-hidden bg-[#0B2919]">
             <img
               src="/images/auth-leaves.jpg?v=2"
               alt="Aven Malawi"
               className="h-full w-full object-cover opacity-90"
             />
-            <div className="absolute inset-0 bg-[#052E16]/35 flex items-center justify-center pb-5">
+            <div className="absolute inset-0 bg-[#052E16]/35 flex items-center justify-center pb-4">
               <img
                 src="/images/aven-logo.jpg?v=2"
                 alt="Aven Malawi"
-                className="w-14 h-14 rounded-2xl border-2 border-white/80 object-cover shadow-lg"
+                className="w-11 h-11 rounded-2xl border-2 border-white/80 object-cover shadow-lg"
               />
             </div>
             <svg
               viewBox="0 0 1440 120"
               preserveAspectRatio="none"
-              className="absolute bottom-0 left-0 w-full h-10 text-white fill-current"
+              className="absolute bottom-0 left-0 w-full h-8 text-white fill-current"
             >
               <path d="M0,64 C360,120 1080,0 1440,64 L1440,120 L0,120 Z" />
             </svg>
           </div>
         ) : (
-          <div className="px-6 pt-6 flex items-center justify-between">
+          <div className="px-5 pt-4 flex items-center justify-between">
             <button
               type="button"
               onClick={() => switchView("login")}
               aria-label="Back to Login"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4F7F5] text-[#14532D]"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5F3] text-[#14532D]"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <img
               src="/images/aven-logo.jpg?v=2"
               alt="Aven Malawi"
-              className="w-8 h-8 rounded-xl object-cover"
+              className="w-7 h-7 rounded-xl object-cover"
             />
           </div>
         )}
@@ -419,7 +419,7 @@ export function AuthPanel({
       </div>
 
       {/* RIGHT (~46% on desktop, full clean white card on mobile) */}
-      <div className="px-6 py-6 sm:p-14 flex flex-col justify-center bg-white text-[#14532D]">
+      <div className="px-6 py-4 sm:p-12 flex flex-col justify-center bg-white text-[#14532D]">
         <div
           key={shakeKey}
           className={`mx-auto w-full max-w-md ${
@@ -430,13 +430,13 @@ export function AuthPanel({
             <button
               type="button"
               onClick={() => switchView("login")}
-              className="mb-5 inline-flex items-center gap-1 text-xs font-semibold text-[#4A6355] hover:text-[#16A34A]"
+              className="mb-3 inline-flex items-center gap-1 text-xs font-semibold text-[#4A6355] hover:text-[#16A34A]"
             >
               <ChevronLeft className="w-4 h-4" /> Back to Log in
             </button>
           )}
 
-          <div className="space-y-1 mb-6 text-center md:text-left">
+          <div className="space-y-0.5 mb-4 text-center md:text-left">
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#14532D]">
               {view === "login"
                 ? "Welcome back"
@@ -470,7 +470,7 @@ export function AuthPanel({
             </div>
           )}
 
-          <form onSubmit={submitHandler} noValidate className="space-y-3.5">
+          <form onSubmit={submitHandler} noValidate className="space-y-2.5">
             {view === "register" && (
               <div
                 className={`flex items-center gap-3 rounded-2xl bg-[#F1F5F3] border px-4 py-3 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#16A34A]/20 focus-within:border-[#16A34A] ${
@@ -710,7 +710,7 @@ export function AuthPanel({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-full bg-[#16A34A] text-white py-3.5 text-sm font-bold shadow-sm hover:bg-[#15803D] disabled:opacity-70 transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+              className="w-full rounded-full bg-[#16A34A] text-white py-3 text-sm font-bold shadow-sm hover:bg-[#15803D] disabled:opacity-70 transition-all active:scale-[0.99] flex items-center justify-center gap-2"
             >
               {submitting ? (
                 <>
@@ -752,7 +752,7 @@ export function AuthPanel({
           )}
 
           {(view === "login" || view === "register") && (
-            <p className="mt-6 text-center text-xs text-[#4A6355]">
+            <p className="mt-4 text-center text-xs text-[#4A6355]">
               {view === "login"
                 ? "Don't have an account? "
                 : "Already have an account? "}
