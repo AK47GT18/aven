@@ -434,11 +434,27 @@ export function inferLevel(text: string): string | null {
 export function inferField(text: string): string | null {
   const rules: Array<[RegExp, string]> = [
     [
-      /\b(?:ict|it\s+officer|it\s+support|information\s+technology|techops|technology\s+operations|software|developer|programmer|database|dba|infrastructure|network|cybersecurity|data\s+scientist|data\s+analyst|systems?\s+admin|business\s+intelligence|coremis|echannels|helpdesk|devops|cloud|web\s+developer)\b/gi,
+      /\b(?:geo[\s-]?information(?:\s+system)?|\bgis\b|geomatics|cartograph(?:y|er)|remote\s+sensing|spatial\s+(?:data|database|analysis)|land\s+survey(?:or|ing)?|land\s+administration|land\s+economy|land\s+management|land\s+registrar|physical\s+planning|urban\s+planning|town\s+planning|earth\s+observation)\b/gi,
+      "Land Surveying and GIS",
+    ],
+    [
+      /\b(?:ict|it\s+officer|it\s+support|information\s+technology|techops|technology\s+operations|software|developer|programmer|database\s+admin|dba\b|network\s+(?:admin|engineer)|cybersecurity|data\s+scientist|data\s+analyst|systems?\s+admin|business\s+intelligence|coremis|echannels|helpdesk|devops|cloud\s+engineer|web\s+developer)\b/gi,
       "ICT and Computer Science",
     ],
     [
-      /\b(?:land\s+registrar|land\s+administration|land\s+economy|land\s+management|land\s+survey(?:or|ing)?|real\s+estate|quantity\s+survey(?:or|ing)?|architect(?:ure)?|urban\s+planning|town\s+planning|built\s+environment|construction)\b/gi,
+      /\b(?:public\s+health|epidemiolog(?:y|ist)|environmental\s+health|occupational\s+safety\s+and\s+health|health\s+promotion|disease\s+control|reproductive\s+health|srhr\b|\bwash\b)\b/gi,
+      "Public Health",
+    ],
+    [
+      /\b(?:nurse|midwife|midwifery|nursing\s+(?:officer|facilitator|superintendent|tutor|assistant))\b/gi,
+      "Nursing and Midwifery",
+    ],
+    [
+      /\b(?:environmental\s+(?:management|studies|science|officer|specialist)|climate\s+(?:change|resilience|science)|disaster\s+risk|biodiversity|ecology|conservation\s+(?:officer|manager)|forestry)\b/gi,
+      "Environmental Management",
+    ],
+    [
+      /\b(?:quantity\s+survey(?:or|ing)?|real\s+estate|architect(?:ure)?|built\s+environment|construction\s+(?:manager|engineer|supervisor))\b/gi,
       "Construction and Built Environment",
     ],
     [
@@ -450,7 +466,7 @@ export function inferField(text: string): string | null {
       "Accounting and Finance",
     ],
     [
-      /\b(?:nurse|midwife|clinical\s+officer|medical\s+officer|doctor|gynaecologist|obstetrician|pharmac(?:ist|y)|laboratory\s+technician|public\s+health|caregiver)\b/gi,
+      /\b(?:clinical\s+officer|medical\s+officer|doctor|gynaecologist|obstetrician|pharmac(?:ist|y)|laboratory\s+technician|caregiver|health\s+worker)\b/gi,
       "Medicine and Health",
     ],
     [
@@ -466,7 +482,11 @@ export function inferField(text: string): string | null {
       "Marketing and Communications",
     ],
     [
-      /\b(?:teacher|lecturer|tutor|headteacher|professor|vice-chancellor|dean\b|secondary\s+school|primary\s+school)\b/gi,
+      /\b(?:mathematics|math|physics|chemistry|biology|science|ict|computer\s+studies|stem)\s+(?:teacher|tutor|lecturer|educator|instructor)|stem\s+education\b/gi,
+      "STEM Education",
+    ],
+    [
+      /\b(?:early\s+childhood|\becd\b|pre-primary|preschool|kindergarten|montessori|special\s+needs\s+education|inclusive\s+education|teacher|lecturer|assistant\s+lecturer|senior\s+lecturer|tutor|headteacher|deputy\s+head|school\s+principal|professor|vice-chancellor|dean\b|secondary\s+school|primary\s+school|tvet|teveta|curriculum\s+(?:developer|specialist)|humanities\s+(?:teacher|lecturer)|english\s+teacher|chichewa\s+teacher|history\s+teacher|geography\s+teacher)\b/gi,
       "Education",
     ],
     [
@@ -474,7 +494,7 @@ export function inferField(text: string): string | null {
       "Engineering",
     ],
     [
-      /\b(?:agricult(?:ure|ural)|agronom(?:y|ist)|livestock|veterinary|forestry|fisheries|farm\s+worker|gardener|irrigation)\b/gi,
+      /\b(?:agricult(?:ure|ural)|agronom(?:y|ist)|livestock|veterinary|fisheries|farm\s+worker|gardener|irrigation)\b/gi,
       "Agriculture and Natural Resources",
     ],
     [
@@ -514,9 +534,9 @@ export function inferField(text: string): string | null {
     if (pattern.test(titleHead)) return field;
   }
 
-  // 2. Check explicit qualification/degree line before general body text
+  // 2. Check explicit degree/qualification phrase before general body text
   const qualMatch = text.match(
-    /(?:degree|diploma|certificate|qualification)[^\n]{0,140}/i
+    /(?:bachelor['’]?s?|master['’]?s?|diploma|certificate|degree)\s+(?:degree\s+)?in\s+[^\n.]{5,180}/i
   );
   if (qualMatch) {
     const qualText = qualMatch[0].toLowerCase();
@@ -607,6 +627,22 @@ export function extractExperienceYears(text: string | undefined | null): number 
   }
 
   return null;
+}
+
+export function inferEmploymentType(text: string | undefined | null): string {
+  if (!text) return "Full-time";
+  if (
+    /\b(?:intern(?:ship)?|graduate\s+trainee|industrial\s+attachment|attach[eé]|apprentice(?:ship)?|fellow(?:ship)?)\b/i.test(
+      text
+    )
+  ) {
+    return "Internship";
+  }
+  if (/\bpart[\s-]time\b/i.test(text)) return "Part-time";
+  if (/\b(?:contract|fixed[\s-]term|consultan(?:t|cy)|temporary)\b/i.test(text)) {
+    return "Contract";
+  }
+  return "Full-time";
 }
 
 export function extractClosingDeadline(text: string | undefined | null): Date | null {

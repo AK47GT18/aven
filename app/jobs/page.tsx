@@ -14,13 +14,19 @@ import { fetchWithCache, getCached, invalidateCache } from "@/lib/client-cache";
 const LEVELS = ["JCE", "MSCE", "Certificate", "Diploma", "Bachelors", "Masters", "PhD"];
 const CATEGORIES = [
   { label: "All categories", value: "" },
+  { label: "Internships & Graduate", value: "Internship" },
   { label: "General & Support", value: "General" },
   { label: "Driving & Transport", value: "Transport" },
   { label: "Domestic & Hospitality", value: "Hospitality" },
   { label: "Trades & Technical", value: "Trades" },
   { label: "ICT & Tech", value: "ICT" },
   { label: "Finance & Admin", value: "Accounting" },
+  { label: "Education & Teaching", value: "Education" },
+  { label: "Public Health", value: "Public Health" },
+  { label: "Nursing & Midwifery", value: "Nursing" },
   { label: "Health & Medical", value: "Medicine" },
+  { label: "Environmental & Climate", value: "Environmental" },
+  { label: "Land Surveying & GIS", value: "Land Surveying" },
 ];
 const DISTRICTS = ["Lilongwe", "Blantyre", "Mzuzu", "Zomba", "Nationwide / Remote"];
 

@@ -10,6 +10,7 @@ import {
   HiOutlineBuildingOffice2 as Building2,
   HiOutlineCalendar as Calendar,
   HiOutlineCheckCircle as CheckCircle2,
+  HiOutlineClock as Clock,
   HiOutlineArrowTopRightOnSquare as ExternalLink,
   HiOutlineDocumentText as FileText,
   HiOutlineFlag as Flag,
@@ -306,6 +307,16 @@ function JobDetailContent({
                 icon: Ribbon,
                 label: "Level",
                 val: job.level || "Any",
+              },
+              {
+                icon: Clock,
+                label: "Experience",
+                val:
+                  job.experienceYears != null
+                    ? job.experienceYears === 0
+                      ? "No experience required"
+                      : `${job.experienceYears}+ years`
+                    : "Not specified",
               },
               {
                 icon: Wallet,

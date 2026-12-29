@@ -4,8 +4,10 @@ import React from "react";
 import Link from "next/link";
 import {
   HiOutlineBookmark as Bookmark,
+  HiOutlineBriefcase as Briefcase,
   HiOutlineBuildingOffice2 as Building2,
   HiOutlineCalendar as Calendar,
+  HiOutlineClock as Clock,
   HiOutlineFire as Flame,
   HiOutlineGlobeAlt as Globe,
   HiOutlineAcademicCap as GraduationCap,
@@ -157,9 +159,23 @@ export function JobCard({
             <Flame className="w-3 h-3" /> Closing soon
           </span>
         )}
+        {(job.employmentType === "Internship" ||
+          /\bintern(?:ship)?\b|\bgraduate\s+trainee\b/i.test(job.title)) && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200/80 px-2 py-0.5 font-semibold text-blue-700">
+            <Briefcase className="w-3 h-3" /> Internship
+          </span>
+        )}
         {job.level && (
           <span className="inline-flex items-center gap-1">
             <Ribbon className="w-3.5 h-3.5 text-[#94A3B8]" /> {job.level}
+          </span>
+        )}
+        {job.experienceYears != null && (
+          <span className="inline-flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5 text-[#94A3B8]" />{" "}
+            {job.experienceYears === 0
+              ? "0 yrs exp"
+              : `${job.experienceYears}+ yrs exp`}
           </span>
         )}
         {job.district && (

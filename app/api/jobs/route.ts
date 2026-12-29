@@ -88,7 +88,17 @@ export async function GET(request: Request) {
   }
 
   if (field) {
-    if (field === "General") {
+    if (field === "Internship") {
+      andConditions.push({
+        OR: [
+          { employmentType: { contains: "Intern", mode: "insensitive" as const } },
+          { title: { contains: "intern", mode: "insensitive" as const } },
+          { title: { contains: "graduate trainee", mode: "insensitive" as const } },
+          { title: { contains: "attachment", mode: "insensitive" as const } },
+          { title: { contains: "apprentice", mode: "insensitive" as const } },
+        ],
+      });
+    } else if (field === "General") {
       andConditions.push({
         OR: [
           { field: null },
