@@ -7,10 +7,13 @@ import {
   inferField,
   inferLevel,
   isLikelyListingUrl,
+  isNonJobDocumentTitle,
+  isScholarshipListingTitle,
   mapWithConcurrency,
   parseDateLoose,
   resolveUrl,
   ScrapedJob,
+  ScrapedScholarship,
   SiteScraper,
 } from "./utils";
 
@@ -19,6 +22,7 @@ const BASE_URL = "https://www.mvungi.com/";
 export const scrapeMvungi: SiteScraper = async () => {
   const $ = await fetchHtml(BASE_URL);
   const jobs: ScrapedJob[] = [];
+  const scholarships: ScrapedScholarship[] = [];
   let skipped = 0;
   const seen = new Set<string>();
 
@@ -50,6 +54,30 @@ export const scrapeMvungi: SiteScraper = async () => {
       "Employer on Mvungi";
     const combined = `${title} ${snippet}`;
 
+    // Route scholarship posts to scholarships instead of jobs
+    if (
+      /\/scholarship/i.test(sourceUrl) ||
+      isScholarshipListingTitle(title)
+    ) {
+      const inferredLvl = inferLevel(combined);
+      scholarships.push({
+        title,
+        levels: inferredLvl ? [inferredLvl] : ["Bachelors"],
+        provider: company === "Employer on Mvungi" ? "Mvungi" : company,
+        country: "International / Malawi",
+        summary: snippet.slice(0, 800),
+        deadline: parseDateLoose(snippet),
+        officialLink: sourceUrl,
+        sourceUrl,
+      });
+      return;
+    }
+
+    if (isNonJobDocumentTitle(title, sourceUrl)) {
+      skipped += 1;
+      return;
+    }
+
     jobs.push({
       title,
       company,
@@ -63,8 +91,8 @@ export const scrapeMvungi: SiteScraper = async () => {
     });
   });
 
-  const sliced = jobs.slice(0, 25);
-  await mapWithConcurrency(sliced, 6, async (job) => {
+  const slicedJobs = jobs.slice(0, 25);
+  await mapWithConcurrency(slicedJobs, 6, async (job) => {
     const detail = await fetchDetailBody(job.sourceUrl, [
       ".entry-content",
       ".job-description",
@@ -82,5 +110,5 @@ export const scrapeMvungi: SiteScraper = async () => {
     }
   });
 
-  return { jobs: sliced, skipped };
+  return { jobs: slicedJobs, scholarships: scholarships.slice(0, 20), skipped };
 };

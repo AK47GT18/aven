@@ -9,6 +9,8 @@ import { SCRAPER_REGISTRY } from "./index";
 import {
   inferField,
   isAllowedByRobots,
+  isNonJobDocumentTitle,
+  isScholarshipListingTitle,
   ScrapedJob,
   ScrapedScholarship,
 } from "./utils";
@@ -136,6 +138,8 @@ export async function runScrapeBatch(options?: {
       for (const job of jobs) {
         if (
           !isCompleteJob(job) ||
+          isNonJobDocumentTitle(job.title, job.sourceUrl) ||
+          isScholarshipListingTitle(job.title) ||
           isStaleHistoricalPosting(job) ||
           batchUrls.has(job.sourceUrl)
         ) {

@@ -1,5 +1,8 @@
 import { prisma } from "./prisma";
-import { isScholarshipListingTitle } from "./scrapers/utils";
+import {
+  isNonJobDocumentTitle,
+  isScholarshipListingTitle,
+} from "./scrapers/utils";
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -196,15 +199,25 @@ export async function cleanupRedundantJobs() {
     },
   });
 
-  // Also prune any remaining active jobs whose title/summary clearly references an old year (< currentYear - 1)
+  // Also prune any remaining active jobs whose title/summary clearly references an old year, scholarship, or non-job act/document
   const currentYear = new Date().getUTCFullYear();
   const candidates = await prisma.job.findMany({
-    where: { id: { notIn: Array.from(deletedIds) }, deadline: null },
-    select: { id: true, title: true, description: true, deadline: true, postedAt: true },
+    where: { id: { notIn: Array.from(deletedIds) } },
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      deadline: true,
+      postedAt: true,
+      sourceUrl: true,
+    },
   });
   const staleIds = candidates
     .filter(
-      (j) => isStaleHistoricalPosting(j) || isScholarshipListingTitle(j.title)
+      (j) =>
+        isScholarshipListingTitle(j.title) ||
+        isNonJobDocumentTitle(j.title, j.sourceUrl) ||
+        (!j.deadline && isStaleHistoricalPosting(j))
     )
     .map((j) => j.id);
   let historicalDeleted = 0;

@@ -5,6 +5,8 @@ import {
   inferField,
   inferLevel,
   isLikelyListingUrl,
+  isNonJobDocumentTitle,
+  isScholarshipListingTitle,
   parseDateLoose,
   resolveUrl,
   ScrapedJob,
@@ -30,8 +32,11 @@ export const scrapeMinistryOfLabour: SiteScraper = async () => {
         !title ||
         title.length < 5 ||
         !isLikelyListingUrl(sourceUrl) ||
+        isNonJobDocumentTitle(title, sourceUrl) ||
+        isScholarshipListingTitle(title) ||
         seen.has(sourceUrl)
       ) {
+        skipped += 1;
         return;
       }
       seen.add(sourceUrl);

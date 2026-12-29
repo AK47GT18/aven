@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import {
   HiOutlineAdjustmentsHorizontal as FilterIcon,
   HiOutlineFire as Flame,
-  HiOutlineMagnifyingGlass as Search,
   HiOutlineXMark as X,
 } from "react-icons/hi2";
 import { AppShell } from "@/components/AppShell";
@@ -203,29 +202,14 @@ export default function JobsPage() {
   }
 
   return (
-    <AppShell title="Jobs" subtitle="Search by title, qualification or district">
+    <AppShell title="Jobs" subtitle="Browse & filter Malawi vacancies">
       <div className="space-y-4">
-        {/* White Search Bar + Filter Popup Button */}
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="flex-1 min-w-0 flex items-center gap-2.5 rounded-2xl bg-white border border-[#E2E8F0] px-3.5 py-2.5 shadow-2xs focus-within:border-[#16A34A] transition-colors">
-            <Search className="w-4 h-4 text-[#64748B] shrink-0" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search jobs, companies, fields..."
-              className="w-full bg-transparent text-sm text-[#0F172A] placeholder:text-[#94A3B8] outline-none"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                aria-label="Clear search"
-                className="text-[#94A3B8] hover:text-[#0F172A]"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
+        {/* Filter Bar (Search is in the Top Navigation Bar) */}
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <div className="text-xs font-medium text-[#64748B] truncate">
+            {query.trim()
+              ? `Search: "${query.trim()}"`
+              : "Showing latest Malawi vacancies"}
           </div>
 
           <div ref={filterWrapRef} className="relative shrink-0">

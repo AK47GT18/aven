@@ -135,9 +135,35 @@ export function isScholarshipListingTitle(title: string): boolean {
   if (/\b(?:officer|coordinator|manager|assistant|administrator)\b/.test(lower)) {
     return false;
   }
-  return /\b(?:scholarships?|studentships?|fellowships?|bursar(?:y|ies)|postdoctoral\s+(?:research\s+)?opportunities)\b/i.test(
+  return /\b(?:scholarships?|studentships?|fellowships?|bursar(?:y|ies)|grants?|postdoctoral\s+(?:research\s+)?opportunities)\b/i.test(
     lower
   );
+}
+
+/**
+ * Rejects government acts, bills, policies, regulations, tenders, and scholarship URLs
+ * that should never be stored as job vacancies.
+ */
+export function isNonJobDocumentTitle(title: string, url?: string | null): boolean {
+  const lowerTitle = title.toLowerCase().trim();
+  const lowerUrl = (url ?? "").toLowerCase();
+
+  if (/\/scholarships?(?:\/|\?|$)/i.test(lowerUrl)) {
+    return true;
+  }
+
+  if (
+    /\b(?:act|bill|policy|policies|regulation|regulations|gazette|amendment|strategic\s+plan|annual\s+report|guidelines|code\s+of\s+conduct|constitution|standing\s+orders|tender|request\s+for\s+proposals|rfp|rfq|expression\s+of\s+interest|eoi|press\s+release|speech)\b/i.test(
+      lowerTitle
+    ) &&
+    !/\b(?:officer|manager|coordinator|assistant|director|specialist|engineer|clerk|analyst|driver|guard|cleaner|intern|consultant)\b/i.test(
+      lowerTitle
+    )
+  ) {
+    return true;
+  }
+
+  return false;
 }
 
 export function stripRssNoise(text: string): string {
