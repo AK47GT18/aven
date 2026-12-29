@@ -7,6 +7,7 @@ import {
   JOB_CLOSING_SOON_DAYS,
   SCHOLARSHIP_CLOSING_SOON_DAYS,
 } from "@/lib/constants";
+import { resolveQualificationLinks } from "@/lib/qualification-matching";
 
 export async function GET(request: Request) {
   const authResult = await requireUser(request);
@@ -87,47 +88,18 @@ export async function GET(request: Request) {
     fieldRows.flatMap((fr) => fr.relatedFields ?? [])
   );
 
-  // Computer Engineering / STEM / ICT fields cover Computer Science, Software, IT, and Engineering roles
-  const hasStemOrCompEng =
-    allUserFields.some((f) => /computer|ict|software|engineering|stem|tech/i.test(f)) ||
-    /computer|software|ict|engineering/i.test(profile.programme ?? "");
+  const qualLinks = resolveQualificationLinks([
+    ...allUserFields,
+    profile.programme,
+    ...extraQuals.map((q) => q.programme),
+    profile.licence,
+    profile.licenceLevel,
+    ...(profile.skills ?? []),
+  ]);
 
-  if (hasStemOrCompEng) {
-    relatedFieldNames.add("ICT and Computer Science");
-    relatedFieldNames.add("Engineering");
-    relatedFieldNames.add("Computer Engineering");
-    relatedFieldNames.add("Information Technology");
-    relatedFieldNames.add("Mathematics and Statistics");
+  for (const rf of qualLinks.relatedFields) {
+    relatedFieldNames.add(rf);
   }
-
-  const stemKeywords = hasStemOrCompEng
-    ? [
-        "software",
-        "developer",
-        "programmer",
-        "ict",
-        "computer",
-        "systems administrator",
-        "systems engineer",
-        "network",
-        "cyber",
-        "devops",
-        "it officer",
-        "it support",
-        "data entry",
-        "data analyst",
-        "data analysis",
-        "data engineer",
-        "data science",
-        "data management",
-        "database",
-        "web developer",
-        "business analyst",
-        "monitoring and evaluation",
-        "helpdesk",
-        "technical support",
-      ]
-    : [];
 
   const userKeywords = [
     ...(profile.skills ?? []),
@@ -136,7 +108,7 @@ export async function GET(request: Request) {
       ...(q.programme ? [q.programme] : []),
       ...(q.field ? [q.field] : []),
     ]),
-    ...stemKeywords,
+    ...Array.from(qualLinks.keywords),
     ...(profile.licence ? [profile.licence] : []),
     ...(profile.licenceLevel ? [profile.licenceLevel] : []),
   ]

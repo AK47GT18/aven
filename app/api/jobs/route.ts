@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isClosingSoon, JOB_CLOSING_SOON_DAYS } from "@/lib/constants";
+import { resolveQualificationLinks } from "@/lib/qualification-matching";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function GET(request: Request) {
@@ -47,15 +48,43 @@ export async function GET(request: Request) {
   }
 
   if (q) {
-    andConditions.push({
-      OR: [
-        { title: { contains: q, mode: "insensitive" as const } },
-        { company: { contains: q, mode: "insensitive" as const } },
-        { description: { contains: q, mode: "insensitive" as const } },
-        { field: { contains: q, mode: "insensitive" as const } },
-        { district: { contains: q, mode: "insensitive" as const } },
-      ],
-    });
+    const lowerQ = q.toLowerCase();
+    const links = resolveQualificationLinks([q]);
+    const synonyms = new Set<string>([q, ...links.keywords]);
+
+    const tokens = lowerQ
+      .split(/\s+/)
+      .map((t) => t.trim())
+      .filter((t) => t.length >= 2);
+
+    const synonymOrs = Array.from(synonyms).flatMap((term) => [
+      { title: { contains: term, mode: "insensitive" as const } },
+      { company: { contains: term, mode: "insensitive" as const } },
+      { description: { contains: term, mode: "insensitive" as const } },
+      { requirements: { contains: term, mode: "insensitive" as const } },
+      { field: { contains: term, mode: "insensitive" as const } },
+      { district: { contains: term, mode: "insensitive" as const } },
+    ]);
+
+    if (tokens.length > 1) {
+      andConditions.push({
+        OR: [
+          ...synonymOrs,
+          {
+            AND: tokens.map((tok) => ({
+              OR: [
+                { title: { contains: tok, mode: "insensitive" as const } },
+                { description: { contains: tok, mode: "insensitive" as const } },
+                { requirements: { contains: tok, mode: "insensitive" as const } },
+                { field: { contains: tok, mode: "insensitive" as const } },
+              ],
+            })),
+          },
+        ],
+      });
+    } else {
+      andConditions.push({ OR: synonymOrs });
+    }
   }
 
   if (field) {
@@ -108,10 +137,17 @@ export async function GET(request: Request) {
         ],
       });
     } else {
+      const fieldLinks = resolveQualificationLinks([field]);
       andConditions.push({
         OR: [
           { field: { contains: field, mode: "insensitive" as const } },
           { title: { contains: field, mode: "insensitive" as const } },
+          ...Array.from(fieldLinks.relatedFields).map((rf) => ({
+            field: { contains: rf, mode: "insensitive" as const },
+          })),
+          ...Array.from(fieldLinks.keywords).map((kw) => ({
+            title: { contains: kw, mode: "insensitive" as const },
+          })),
         ],
       });
     }
