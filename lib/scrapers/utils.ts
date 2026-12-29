@@ -230,7 +230,7 @@ export function splitJobDescriptionAndRequirements(fullText: string): {
   requirements: string | null;
 } {
   const reqMarker = fullText.search(
-    /\n(?:minimum\s+requirements?|requirements?|qualifications?(?:\s+and\s+experience)?|person\s+specification)\b[:\s]*/i
+    /(?:^|\n)(?:minimum\s+requirements?(?:\s*(?:&|and)\s*qualifications?)?|requirements?(?:\s*(?:&|and)\s*qualifications?)?|qualifications?(?:\s*(?:&|and)\s*experience)?|experience\s+and\s+education\s+qualification|education\s+and\s+experience|person\s+specification)\b[:\s]*/i
   );
   if (reqMarker === -1) {
     return { description: fullText, requirements: null };
@@ -573,7 +573,7 @@ export function extractExperienceYears(text: string | undefined | null): number 
 
   // e.g. "1 - 2 years experience", "at least 5+ years of experience", "minimum of 3 yrs"
   const numMatch = normalized.match(
-    /(?:at\s+least|minimum(?:\s+of)?|with)?\s*(\d{1,2})\s*(?:\+|(?:\s*-\s*\d{1,2}))?\s*(?:years?|yrs?)(?:\s+of)?\s+(?:relevant\s+|practical\s+|professional\s+|work\s+|technical\s+)?experienc/i
+    /(?:at\s+least|minimum(?:\s+of)?|with)?\s*(\d{1,2})\s*(?:\+|(?:\s*-\s*\d{1,2}))?\s*(?:years?|yrs?)['’]?(?:\s+of)?\s+(?:relevant\s+|practical\s+|professional\s+|work\s+|technical\s+)?experienc/i
   );
   if (numMatch) {
     const n = Number(numMatch[1]);
@@ -582,16 +582,16 @@ export function extractExperienceYears(text: string | undefined | null): number 
 
   // e.g. "experience: 3 years" or "experience of 2+ years"
   const revNumMatch = normalized.match(
-    /experienc(?:e|ing)\s*(?:of|:|for)?\s*(?:at\s+least|minimum\s+of)?\s*(\d{1,2})\s*(?:\+|(?:\s*-\s*\d{1,2}))?\s*(?:years?|yrs?)/i
+    /experienc(?:e|ing)\s*(?:of|:|for)?\s*(?:at\s+least|minimum\s+of)?\s*(\d{1,2})\s*(?:\+|(?:\s*-\s*\d{1,2}))?\s*(?:years?|yrs?)['’]?/i
   );
   if (revNumMatch) {
     const n = Number(revNumMatch[1]);
     if (n >= 0 && n <= 25) return n;
   }
 
-  // Worded numbers: "three (3) years", "at least five years of experience"
+  // Worded numbers: "three (3) years", "two (2) years’ experience", "at least five years of experience"
   const wordMatch = normalized.match(
-    /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen)\s*(?:\(\s*\d{1,2}\s*\))?\s*(?:years?|yrs?)(?:\s+of)?\s+(?:relevant\s+|practical\s+|professional\s+|work\s+|technical\s+)?experienc/i
+    /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen)\s*(?:\(\s*\d{1,2}\s*\))?\s*(?:years?|yrs?)['’]?(?:\s+of)?\s+(?:relevant\s+|practical\s+|professional\s+|work\s+|technical\s+)?experienc/i
   );
   if (wordMatch) {
     const n = WORD_NUMBERS[wordMatch[1].toLowerCase()];
@@ -599,7 +599,7 @@ export function extractExperienceYears(text: string | undefined | null): number 
   }
 
   const revWordMatch = normalized.match(
-    /experienc(?:e|ing)\s*(?:of|:|for)?\s*(?:at\s+least|minimum\s+of)?\s*\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen)\b\s*(?:\(\s*\d{1,2}\s*\))?\s*(?:years?|yrs?)/i
+    /experienc(?:e|ing)\s*(?:of|:|for)?\s*(?:at\s+least|minimum\s+of)?\s*\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen)\b\s*(?:\(\s*\d{1,2}\s*\))?\s*(?:years?|yrs?)['’]?/i
   );
   if (revWordMatch) {
     const n = WORD_NUMBERS[revWordMatch[1].toLowerCase()];
@@ -638,9 +638,11 @@ export function formatJobDetailsWithContacts(fullText: string): {
 } {
   const sectioned = fullText
     .replace(
-      /\s+(?=(?:Background|About\s+the\s+Project|Position\s+Overview|Job\s+Summary|Objective\s+of\s+the\s+Assignment|Duties\s+and\s+Responsibilities|Key\s+Responsibilities|Responsibilities|Minimum\s+Requirements|Qualifications?\s*(?:&|and)\s*Experience|Person\s+Specification|Key\s+Competencies|Deliverables|Reporting|Duration|How\s+to\s+Apply|Method\s+of\s+Application)\b)/gi,
+      /\s+(?=(?:Background|About\s+the\s+Project|Position\s+Overview|Job\s+Summary|Objective\s+of\s+the\s+Assignment|Duties\s+and\s+(?:Key\s+)?Responsibilities|(?<!Duties\s+and\s+)Key\s+Responsibilities|(?<!Duties\s+and\s+)(?<!Key\s+)Responsibilities|Experience\s+and\s+Education\s+Qualification|Minimum\s+Requirements(?:\s*(?:&|and)\s*Qualifications?)?|Qualifications?\s*(?:&|and)\s*Experience|Person\s+Specification|Key\s+Competencies|Deliverables|Reporting|Duration|How\s+to\s+Apply|Method\s+of\s+Application)\b)/gi,
       "\n\n"
     )
+    .replace(/For\s+the\s+latest\s+job\s+opportunities[\s\S]*$/i, "")
+    .replace(/Applications\s+go\s+directly\s+to\s+the\s+employer,?\s+not\s+to\s+Malawi24\.?/gi, "")
     .trim();
 
   const split = splitJobDescriptionAndRequirements(sectioned);

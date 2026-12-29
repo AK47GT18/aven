@@ -79,9 +79,11 @@ export const scrapeMalawi24Jobs: SiteScraper = async () => {
       const structured = htmlToStructuredText(rawHtml)
         .replace(/Copy job details[\s\S]*?WhatsApp\./gi, "")
         .replace(
-          /Applications go directly to the employer; see how to apply below\./gi,
+          /Applications go directly to the employer(?:;\s*see how to apply below|,\s*not to Malawi24)\.?/gi,
           ""
         )
+        .replace(/For the latest job opportunities[\s\S]*/gi, "")
+        .replace(/Share this job\s*Close$/gi, "")
         .replace(/^Marketplace\s*›\s*Job\s*/im, "")
         .trim();
 
@@ -91,9 +93,11 @@ export const scrapeMalawi24Jobs: SiteScraper = async () => {
         const closeMatch = structured.match(
           /\b(?:Closing date|Closes)\s*:\s*([^\n]{4,60})/i
         );
+        const salMatch = structured.match(/\bSALARY\s*:?\s*([^\n]{3,60})/i);
 
         if (empMatch?.[1]) job.company = cleanText(empMatch[1]);
         if (locMatch?.[1]) job.district = inferDistrict(locMatch[1]) ?? job.district;
+        if (salMatch?.[1]) job.salary = cleanText(salMatch[1]);
         if (closeMatch?.[1]) {
           job.deadline =
             extractClosingDeadline(closeMatch[1]) ??
@@ -102,11 +106,8 @@ export const scrapeMalawi24Jobs: SiteScraper = async () => {
         }
 
         const formatted = formatJobDetailsWithContacts(structured);
-        const split = splitJobDescriptionAndRequirements(
-          formatted.description || structured
-        );
-        job.description = split.description || structured.slice(0, 4500);
-        job.requirements = split.requirements;
+        job.description = formatted.description || structured.slice(0, 4500);
+        job.requirements = formatted.requirements;
         job.level = inferLevel(`${job.title} ${structured}`);
         job.field = inferField(`${job.title} ${structured}`);
         job.employmentType = /\bpart[\s-]time\b/i.test(structured)

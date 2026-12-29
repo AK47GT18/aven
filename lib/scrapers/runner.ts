@@ -176,6 +176,7 @@ export async function runScrapeBatch(options?: {
               level: job.level ?? undefined,
               field: job.field ?? undefined,
               district: job.district ?? undefined,
+              salary: job.salary ?? undefined,
               experienceYears: inferredExp ?? undefined,
               deadline: job.deadline ?? null,
               postedAt: job.postedAt ?? undefined,
