@@ -9,7 +9,6 @@ import {
   LuExternalLink as ExternalLink,
   LuFlag as Flag,
   LuFlame as Flame,
-  LuShare2 as Share2,
 } from "react-icons/lu";
 import {
   FaFacebookF,
@@ -157,106 +156,113 @@ function ScholarshipDetailContent({
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Scholarships
         </Link>
 
-        <section className="rounded-2xl bg-white border border-[#E2E8F0] p-5 space-y-4">
-          {item.closingSoon && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
-              <Flame className="w-3.5 h-3.5" /> Closing soon
-            </span>
-          )}
-          <div>
-            <h2 className="font-[family-name:var(--font-outfit)] text-2xl font-extrabold tracking-tight">
+        {/* Clean Header Card */}
+        <section className="rounded-2xl bg-white border border-[#E2E8F0] p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] space-y-5">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#475569]">
+              <span className="font-semibold text-[#0F172A]">
+                {item.provider || "Provider not confirmed"}
+              </span>
+              <span>·</span>
+              <span>{item.country || "Country not confirmed"}</span>
+              {item.closingSoon && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
+                  <Flame className="w-3 h-3" /> Closing this week
+                </span>
+              )}
+            </div>
+
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#0F172A]">
               {item.title}
             </h2>
-            <p className="mt-1 text-sm font-semibold text-[var(--foreground-secondary)]">
-              {item.levels.join(", ")} · {item.country || "Not confirmed"}
+
+            <p className="text-xs text-[#64748B]">
+              {item.levels.join(", ")} · Deadline{" "}
+              {formatDate(item.deadline, item.deadlineText)}
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[var(--border)] text-xs">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {item.officialLink && (
+              <a
+                href={item.officialLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#16A34A] text-white px-6 py-2.5 text-sm font-bold hover:bg-[#15803D] transition"
+              >
+                Official Link <ExternalLink className="w-4 h-4" />
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={handleToggleSave}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-5 py-2.5 text-sm font-semibold transition ${
+                savedId
+                  ? "bg-amber-50 border-amber-400 text-amber-600"
+                  : "bg-white border-[#CBD5E1] text-[#334155] hover:border-amber-400 hover:bg-amber-50 hover:text-amber-600"
+              }`}
+            >
+              <Bookmark className={`w-4 h-4 ${savedId ? "fill-current" : ""}`} />
+              {savedId ? "Saved" : "Save"}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pt-4 border-t border-[#F1F5F9] text-xs">
             <div>
-              <div className="text-[10px] font-bold uppercase text-[var(--foreground-muted)]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
                 Provider
               </div>
-              <div className="font-semibold">{item.provider || "Not confirmed"}</div>
+              <div className="font-semibold text-[#0F172A] mt-0.5">
+                {item.provider || "Not confirmed"}
+              </div>
             </div>
             <div>
-              <div className="text-[10px] font-bold uppercase text-[var(--foreground-muted)]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
                 Country
               </div>
-              <div className="font-semibold">{item.country || "Not confirmed"}</div>
+              <div className="font-semibold text-[#0F172A] mt-0.5">
+                {item.country || "Not confirmed"}
+              </div>
             </div>
             <div>
-              <div className="text-[10px] font-bold uppercase text-[var(--foreground-muted)]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
                 Deadline
               </div>
-              <div className="font-semibold">
+              <div className="font-semibold text-[#0F172A] mt-0.5">
                 {formatDate(item.deadline, item.deadlineText)}
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-bold uppercase text-[var(--foreground-muted)]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
                 Last Verified
               </div>
-              <div className="font-semibold">{formatDate(item.lastVerified)}</div>
+              <div className="font-semibold text-[#0F172A] mt-0.5">
+                {formatDate(item.lastVerified)}
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="rounded-2xl bg-white border border-[#E2E8F0] p-5 space-y-4">
-          {[
-            ["Summary", item.summary],
-            ["Eligibility", item.eligibility],
-            ["Funding", item.funding],
-            ["Required Documents", item.documents],
-            ["How to Apply", item.howToApply],
-          ].map(([label, val]) => (
-            <div key={String(label)} className="space-y-1">
-              <h3 className="font-[family-name:var(--font-outfit)] font-bold text-sm">
-                {label}
-              </h3>
-              <p className="text-sm leading-relaxed text-[var(--foreground-secondary)]">
-                {val || "Not confirmed"}
-              </p>
-            </div>
-          ))}
-        </section>
-
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleToggleSave}
-            className={`w-12 h-12 rounded-full border flex items-center justify-center shrink-0 transition ${
-              savedId
-                ? "bg-amber-50 border-amber-400 text-amber-500"
-                : "bg-white border-[#E2E8F0] text-[#64748B] hover:border-amber-400 hover:bg-amber-50 hover:text-amber-500"
-            }`}
+        {/* Structured Detail Sections */}
+        {[
+          { label: "Summary", val: item.summary },
+          { label: "Eligibility Criteria", val: item.eligibility },
+          { label: "Funding & Benefits", val: item.funding },
+          { label: "Required Documents", val: item.documents },
+          { label: "How to Apply", val: item.howToApply },
+        ].map(({ label, val }) => (
+          <section
+            key={label}
+            className="rounded-2xl bg-white border border-[#E2E8F0] p-5 sm:p-6 space-y-2"
           >
-            <Bookmark className={`w-5 h-5 ${savedId ? "fill-current" : ""}`} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              if (navigator.share) navigator.share({ title: item.title, text: shareText });
-              else navigator.clipboard?.writeText(shareText);
-            }}
-            className="w-12 h-12 rounded-full bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center shrink-0"
-            aria-label="Share scholarship"
-          >
-            <Share2 className="w-5 h-5" />
-          </button>
-
-          {item.officialLink && (
-            <a
-              href={item.officialLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 rounded-full bg-[#16A34A] text-white py-3.5 text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#15803D] transition"
-            >
-              Official Link <ExternalLink className="w-4 h-4" />
-            </a>
-          )}
-        </div>
+            <h3 className="font-display font-bold text-base text-[#0F172A]">
+              {label}
+            </h3>
+            <p className="text-sm leading-relaxed text-[#475569] whitespace-pre-line">
+              {val || "Not confirmed"}
+            </p>
+          </section>
+        ))}
 
         <div className="rounded-2xl bg-white border border-[#E2E8F0] px-4 py-3 flex items-center justify-between gap-2">
           <span className="text-xs font-medium text-[#64748B]">Share scholarship</span>

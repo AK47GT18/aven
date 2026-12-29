@@ -55,7 +55,7 @@ export async function GET(request: Request) {
   const [items, total] = await Promise.all([
     prisma.scholarship.findMany({
       where,
-      orderBy: [{ deadline: "asc" }, { createdAt: "desc" }],
+      orderBy: [{ createdAt: "desc" }, { deadline: "asc" }],
       skip: (page - 1) * limit,
       take: limit,
     }),

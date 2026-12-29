@@ -1,5 +1,6 @@
 import {
   cleanText,
+  extractScholarshipDetails,
   fetchDetailBody,
   fetchHtml,
   formatJobDetailsWithContacts,
@@ -78,6 +79,12 @@ export const scrapeMvungi: SiteScraper = async () => {
       return;
     }
 
+    // Only keep actual Mvungi job URLs (skip blogs, hubs, tenders, info pages)
+    if (!/\/(?:job|jobs|vacanc)/i.test(sourceUrl)) {
+      skipped += 1;
+      return;
+    }
+
     jobs.push({
       title,
       company,
@@ -110,5 +117,25 @@ export const scrapeMvungi: SiteScraper = async () => {
     }
   });
 
-  return { jobs: slicedJobs, scholarships: scholarships.slice(0, 20), skipped };
+  const slicedScholarships = scholarships.slice(0, 20);
+  await mapWithConcurrency(slicedScholarships, 4, async (s) => {
+    const detail = await fetchDetailBody(s.sourceUrl, [
+      ".entry-content",
+      "article",
+      "main",
+    ]);
+    if (detail) {
+      const parsed = extractScholarshipDetails(detail);
+      s.summary = parsed.summary ?? s.summary;
+      s.eligibility = parsed.eligibility;
+      s.funding = parsed.funding;
+      s.documents = parsed.documents;
+      s.howToApply = parsed.howToApply;
+      s.country = parsed.country ?? s.country;
+      s.provider = parsed.provider ?? s.provider;
+      s.deadline = s.deadline ?? parseDateLoose(detail);
+    }
+  });
+
+  return { jobs: slicedJobs, scholarships: slicedScholarships, skipped };
 };

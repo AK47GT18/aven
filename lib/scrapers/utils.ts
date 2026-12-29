@@ -148,7 +148,30 @@ export function isNonJobDocumentTitle(title: string, url?: string | null): boole
   const lowerTitle = title.toLowerCase().trim();
   const lowerUrl = (url ?? "").toLowerCase();
 
-  if (/\/scholarships?(?:\/|\?|$)/i.test(lowerUrl)) {
+  if (
+    /\/(?:scholarships?|tenders?|procurement|blogs?|articles?|news|about|how-it-works|hubs?|interviews?|smart-hr)(?:\/|\?|$)/i.test(
+      lowerUrl
+    )
+  ) {
+    return true;
+  }
+
+  // Navigation / promo / info / how-to pages
+  if (
+    /^(?:browse\s+jobs|find\s+a\s+hub|how\s+.+\s+works|how\s+to\s+find|open\s+smart\s+hr|practi[cs]e\s+interviews|organi[sz]ational\s+chart)\b/i.test(
+      lowerTitle
+    ) ||
+    /\bwhat\s+employers\s+can\s+do\b/i.test(lowerTitle)
+  ) {
+    return true;
+  }
+
+  // Tenders, procurement, bids, supply contracts (EN & FR)
+  if (
+    /\b(?:invitation\s+to\s+bid|retender|procure|procurement|prequalification|long[- ]term\s+agreement|supply\s+and\s+delivery|drilling\s+and\s+construction|construction\s+of|provision\s+of\s+.+\s+system|catering\s+services|achat\s+de|s[eé]lection\s+de\s+prestataires|r[eé]alisation\s+d['’]une|fresque\s+murale)\b/i.test(
+      lowerTitle
+    )
+  ) {
     return true;
   }
 
@@ -510,10 +533,18 @@ export function extractScholarshipDetails(fullText: string): {
 } {
   const cleanedRaw = fullText
     .replace(/\b(?:Find Scholarships|Buy Maps|Track Investments|Enroll in Classes)\b/gi, "")
+    .replace(/Applying from your country\?[\s\S]*/i, "")
+    .replace(/Browse by category\s*&\s*country[\s\S]*/i, "")
+    .replace(/\b(?:Editorial verification note|Frequently asked questions|Guides for this scholarship|Next steps\s*&\s*guides|Explore related programmes|Related hubs|Read next|Get deadlines like this by email|Tell us you['’]re applying|Share this scholarship|Ready to apply\?|Source and checks)\b[\s\S]*/i, "")
+    .replace(/This text cannot be safely converted to a countdown\.?/gi, "")
+    .replace(/Confirm amounts, exclusions and conditions on the official source\.?/gi, "")
+    .replace(/This label does not establish any additional components\.?/gi, "")
+    .replace(/Coverage and exclusions are set by the provider; see the full details below and on the official page\.?/gi, "")
+    .replace(/Closing time and time zone are not recorded\s*[—–-]\s*check the official page\.?/gi, "")
     .trim();
 
   const normalized = cleanedRaw.replace(
-    /\s+(?=(?:Eligibility(?:\s+Criteria)?|Who\s+can\s+apply|Target\s+group|Requirements?|What\s+(?:it|Commonwealth\s+Scholarships)\s+covers?|Scholarship\s+value|Benefits?|Funding|Required\s+Documents?|Supporting\s+Documents?|Documents?|How\s+to\s+Apply|Apply\s+(?:at|through)|Application\s+(?:instructions?|process|procedure)|Brief\s+description|Deadline|Next\s+cycle|Language|Contact)\s*:?)/gi,
+    /\s+(?=(?:Eligibility(?:\s+Criteria)?|Who\s+can\s+apply|Target\s+group|Requirements?|What\s+(?:it|Commonwealth\s+Scholarships)\s+covers?|Scholarship\s+value|Benefits?|Funding|Required\s+Documents?|Supporting\s+Documents?|Documents?|How\s+to\s+Apply|Apply\s+(?:at|through)|Application\s+(?:instructions?|process|procedure)|Brief\s+description|Deadline|Next\s+cycle|Language|Contact|Where\s+you\s+study(?:\s*\(host\s+country\))?|Funder\s*\/\s*provider)\s*:?)/gi,
     "\n"
   );
 
@@ -563,25 +594,40 @@ export function extractScholarshipDetails(fullText: string): {
     buckets[current].push(line);
   }
 
+  const dedupeBucket = (lines: string[], maxLen: number): string | null => {
+    const seenLines = new Set<string>();
+    const result: string[] = [];
+    for (const l of lines) {
+      const cleaned = cleanText(l);
+      if (!cleaned || cleaned.length < 3) continue;
+      const key = cleaned.toLowerCase();
+      if (seenLines.has(key)) continue;
+      seenLines.add(key);
+      result.push(cleaned);
+    }
+    const joined = result.join("\n").slice(0, maxLen).trim();
+    return joined || null;
+  };
+
   const countryMatch = normalized.match(
-    /\b(?:Study\s+in|Host\s+Country|Country|Location)\s*:\s*([A-Za-z\s,/-]{2,40})/i
+    /\b(?:Where\s+you\s+study(?:\s*\(host\s+country\))?|Study\s+in|Host\s+Country|Country|Location)\s*:?\s*([A-Za-z][A-Za-z\s,/-]{1,38})/i
   );
   const inferredCountry =
     countryMatch?.[1] ??
     normalized.match(
-      /\b(United Kingdom|UK|United States|USA|Germany|China|Japan|South Africa|Netherlands|Australia|Sweden|Norway|Canada|Switzerland|France|India|New Zealand|Korea|Hungary|Turkey|Ireland|Malawi)\b/i
+      /\b(United Kingdom|UK|United States|USA|Germany|China|Japan|South Africa|Netherlands|Australia|Sweden|Norway|Finland|Belgium|Italy|Spain|Austria|Denmark|Poland|Portugal|Singapore|Malaysia|Canada|Switzerland|France|India|New Zealand|Korea|Hungary|Turkey|Ireland|Malawi)\b/i
     )?.[1] ??
     null;
 
   const providerMatch = normalized.match(
-    /\b(?:Host\s+Institution\(s\)|Offered\s+by|Provider|Sponsor|University)\s*:\s*([^\n]{3,80})/i
+    /\b(?:Funder\s*\/\s*provider|Host\s+Institution\(s\)|Offered\s+by|Provider|Sponsor|University)\s*:?\s*([^\n]{3,80})/i
   );
 
   const deadlineMatch = normalized.match(
     /\b(?:Deadline|Next\s+cycle)\s*:\s*([^\n]{3,80})/i
   );
 
-  let fundingText = buckets.funding.join("\n").slice(0, 1200) || null;
+  let fundingText = dedupeBucket(buckets.funding, 1200);
   if (!fundingText) {
     if (/\bfully[\s-]funded\b/i.test(normalized)) fundingText = "Fully Funded";
     else if (/\bfull\s+tuition\b/i.test(normalized)) fundingText = "Full Tuition";
@@ -589,11 +635,11 @@ export function extractScholarshipDetails(fullText: string): {
   }
 
   return {
-    summary: buckets.summary.join("\n").slice(0, 2000) || null,
-    eligibility: buckets.eligibility.join("\n").slice(0, 2000) || null,
+    summary: dedupeBucket(buckets.summary, 2000),
+    eligibility: dedupeBucket(buckets.eligibility, 2000),
     funding: fundingText,
-    documents: buckets.documents.join("\n").slice(0, 1200) || null,
-    howToApply: buckets.howToApply.join("\n").slice(0, 2000) || null,
+    documents: dedupeBucket(buckets.documents, 1200),
+    howToApply: dedupeBucket(buckets.howToApply, 2000),
     country: inferredCountry ? cleanText(inferredCountry) : null,
     provider: providerMatch ? cleanText(providerMatch[1]) : null,
     deadlineText: deadlineMatch ? cleanText(deadlineMatch[1]) : null,

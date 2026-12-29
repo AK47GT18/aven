@@ -44,6 +44,16 @@ export const scrapeMinistryOfLabour: SiteScraper = async () => {
       const snippet = cleanText($(el).text()) || title;
       const combined = `${title} ${snippet}`;
 
+      // Only accept actual vacancy/recruitment notices from Ministry of Labour
+      if (
+        !/\b(?:vacanc|job|position|recruit|career|intern|officer|driver|clerk|assistant|inspector|manager|specialist|engineer)\b/i.test(
+          `${title} ${sourceUrl}`
+        )
+      ) {
+        skipped += 1;
+        return;
+      }
+
       jobs.push({
         title,
         company: "Ministry of Labour (Malawi)",
