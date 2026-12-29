@@ -41,7 +41,7 @@ export async function GET(request: Request) {
         ],
       },
       {
-        OR: [{ deadline: { gte: thirtyDaysAgo } }, { deadline: null }],
+        OR: [{ deadline: { gte: now } }, { deadline: null }],
       }
     );
   }

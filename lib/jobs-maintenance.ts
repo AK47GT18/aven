@@ -6,6 +6,14 @@ import {
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
+export function isDeadlinePassed(
+  deadline: Date | null | undefined,
+  now = new Date()
+): boolean {
+  if (!deadline) return false;
+  return deadline.getTime() < now.getTime();
+}
+
 export function isExpiredOver30Days(
   deadline: Date | null | undefined,
   now = new Date()
@@ -15,8 +23,8 @@ export function isExpiredOver30Days(
 }
 
 /**
- * Rejects old archived postings (e.g. 2014/2015 RBM notices or posts >30 days old)
- * even when no explicit closing deadline was parsed.
+ * Rejects expired postings (deadline passed) and old archived postings
+ * (e.g. 2014/2015 RBM notices or posts >30 days old) even when no explicit closing deadline was parsed.
  */
 export function isStaleHistoricalPosting(
   params: {
@@ -27,7 +35,7 @@ export function isStaleHistoricalPosting(
   },
   now = new Date()
 ): boolean {
-  if (isExpiredOver30Days(params.deadline, now)) return true;
+  if (isDeadlinePassed(params.deadline, now)) return true;
 
   const cutoff30 = now.getTime() - THIRTY_DAYS_MS;
   if (params.postedAt && params.postedAt.getTime() < cutoff30) {
@@ -115,7 +123,8 @@ export async function getRedundantJobsReport() {
  * and prunes unsaved jobs older than 30 days past deadline/creation.
  */
 export async function cleanupRedundantJobs() {
-  const cutoff30Days = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const now = new Date();
+  const cutoff30Days = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
   const allJobs = await prisma.job.findMany({
     orderBy: [{ createdAt: "asc" }],
@@ -187,12 +196,12 @@ export async function cleanupRedundantJobs() {
     }
   }
 
-  // Delete jobs that are >30 days past deadline, >30 days old with no deadline, or historical archive postings
+  // Delete jobs whose deadline has passed, or >30 days old with no deadline
   const expiredJobsDelete = await prisma.job.deleteMany({
     where: {
       id: { notIn: Array.from(deletedIds) },
       OR: [
-        { deadline: { lt: cutoff30Days } },
+        { deadline: { lt: now } },
         { postedAt: { lt: cutoff30Days } },
         { deadline: null, createdAt: { lt: cutoff30Days } },
       ],
@@ -226,10 +235,10 @@ export async function cleanupRedundantJobs() {
     historicalDeleted = res.count;
   }
 
-  // Delete scholarships that are >30 days past their deadline
+  // Delete scholarships whose deadline has passed
   const expiredScholarshipsDelete = await prisma.scholarship.deleteMany({
     where: {
-      deadline: { lt: cutoff30Days },
+      deadline: { lt: now },
     },
   });
 

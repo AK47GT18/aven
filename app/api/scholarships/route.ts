@@ -28,7 +28,7 @@ export async function GET(request: Request) {
   );
 
   const andConditions: Array<Record<string, unknown>> = [
-    { OR: [{ deadline: { gte: thirtyDaysAgo } }, { deadline: null }] },
+    { OR: [{ deadline: { gte: now } }, { deadline: null }] },
   ];
 
   if (q) {

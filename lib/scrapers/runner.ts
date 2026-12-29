@@ -2,7 +2,7 @@ import { prisma } from "../prisma";
 import {
   cleanupRedundantJobs,
   findCanonicalDuplicate,
-  isExpiredOver30Days,
+  isDeadlinePassed,
   isStaleHistoricalPosting,
 } from "../jobs-maintenance";
 import { SCRAPER_REGISTRY } from "./index";
@@ -210,7 +210,7 @@ export async function runScrapeBatch(options?: {
       for (const sch of scholarships) {
         if (
           !isCompleteScholarship(sch) ||
-          isExpiredOver30Days(sch.deadline) ||
+          isDeadlinePassed(sch.deadline) ||
           batchUrls.has(sch.sourceUrl)
         ) {
           skipped += 1;

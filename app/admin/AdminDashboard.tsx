@@ -175,6 +175,8 @@ export default function AdminDashboard({
 
   const [userLevelFilter, setUserLevelFilter] = useState("");
   const [jobLevelFilter, setJobLevelFilter] = useState("");
+  const [jobSourceFilter, setJobSourceFilter] = useState("");
+  const [schSourceFilter, setSchSourceFilter] = useState("");
   const [userDrawer, setUserDrawer] = useState<"create" | any | null>(null);
   const [userForm, setUserForm] = useState({
     name: "",
@@ -1534,14 +1536,18 @@ export default function AdminDashboard({
               <AdminTableCard
                 title="Job Listings"
                 subtitle="Click any row to inspect full requirements & contacts"
-                rows={
-                  jobLevelFilter
-                    ? jobs.filter((j) => (j.level || "Any") === jobLevelFilter)
-                    : jobs
-                }
+                rows={jobs.filter((j) => {
+                  if (jobLevelFilter && (j.level || "Any") !== jobLevelFilter) return false;
+                  if (jobSourceFilter && (j.source?.name || "Manual") !== jobSourceFilter) {
+                    return false;
+                  }
+                  return true;
+                })}
                 loading={syncingTab}
                 searchPlaceholder="Search jobs, companies..."
-                getSearchText={(j) => `${j.title} ${j.company} ${j.district ?? ""} ${j.field ?? ""}`}
+                getSearchText={(j) =>
+                  `${j.title} ${j.company} ${j.district ?? ""} ${j.field ?? ""} ${j.source?.name ?? ""}`
+                }
                 filterLabel="All statuses"
                 filterOptions={[
                   { label: "Approved", value: "approved" },
@@ -1566,6 +1572,21 @@ export default function AdminDashboard({
                 }
                 headerActions={
                   <>
+                    <select
+                      aria-label="Filter jobs by source"
+                      value={jobSourceFilter}
+                      onChange={(e) => setJobSourceFilter(e.target.value)}
+                      className="rounded-xl border border-[#E5EBE7] bg-white px-2.5 py-1.5 text-xs font-medium text-[#3F5C4A] outline-none hover:border-[#16A34A]"
+                    >
+                      <option value="">All sources</option>
+                      {Array.from(new Set(jobs.map((j) => j.source?.name || "Manual")))
+                        .sort()
+                        .map((src) => (
+                          <option key={src} value={src}>
+                            {src}
+                          </option>
+                        ))}
+                    </select>
                     <select
                       aria-label="Filter jobs by level"
                       value={jobLevelFilter}
@@ -1737,11 +1758,15 @@ export default function AdminDashboard({
               <AdminTableCard
                 title="Scholarships"
               subtitle="Verified local & international awards"
-              rows={scholarships}
+              rows={
+                schSourceFilter
+                  ? scholarships.filter((s) => (s.source?.name || "Manual") === schSourceFilter)
+                  : scholarships
+              }
               loading={syncingTab}
               searchPlaceholder="Search scholarships, country..."
               getSearchText={(s) =>
-                `${s.title} ${s.provider ?? ""} ${s.country ?? ""} ${s.funding ?? ""}`
+                `${s.title} ${s.provider ?? ""} ${s.country ?? ""} ${s.funding ?? ""} ${s.source?.name ?? ""}`
               }
               filterLabel="All statuses"
               filterOptions={[
@@ -1766,13 +1791,30 @@ export default function AdminDashboard({
                 )
               }
               headerActions={
-                <button
-                  type="button"
-                  onClick={() => setAddDrawer("scholarship")}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#16A34A] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#15803D]"
-                >
-                  <Plus className="w-4 h-4" /> Add Scholarship
-                </button>
+                <>
+                  <select
+                    aria-label="Filter scholarships by source"
+                    value={schSourceFilter}
+                    onChange={(e) => setSchSourceFilter(e.target.value)}
+                    className="rounded-xl border border-[#E5EBE7] bg-white px-2.5 py-1.5 text-xs font-medium text-[#3F5C4A] outline-none hover:border-[#16A34A]"
+                  >
+                    <option value="">All sources</option>
+                    {Array.from(new Set(scholarships.map((s) => s.source?.name || "Manual")))
+                      .sort()
+                      .map((src) => (
+                        <option key={src} value={src}>
+                          {src}
+                        </option>
+                      ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setAddDrawer("scholarship")}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#16A34A] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#15803D]"
+                  >
+                    <Plus className="w-4 h-4" /> Add Scholarship
+                  </button>
+                </>
               }
               columns={[
                 { key: "title", label: "Scholarship & Provider" },
