@@ -67,11 +67,151 @@ export function normalizeJobTitle(title: string): string {
   return clean;
 }
 
+const TITLE_STOP_WORDS = new Set([
+  "job",
+  "jobs",
+  "vacancy",
+  "vacancies",
+  "position",
+  "opportunity",
+  "urgent",
+  "re",
+  "advertised",
+  "readvertised",
+  "remote",
+  "full",
+  "time",
+  "part",
+  "contract",
+  "malawi",
+  "the",
+  "and",
+  "of",
+  "for",
+  "in",
+  "to",
+  "a",
+  "an",
+  "at",
+  "with",
+]);
+
+function tokenizeMeaningful(text: string): Set<string> {
+  const tokens = normalizeJobTitle(text)
+    .split(/\s+/)
+    .filter((t) => t.length >= 2 && !TITLE_STOP_WORDS.has(t));
+  return new Set(tokens);
+}
+
+function jaccardSimilarity(a: Set<string>, b: Set<string>): number {
+  if (a.size === 0 || b.size === 0) return 0;
+  let intersection = 0;
+  for (const t of a) {
+    if (b.has(t)) intersection += 1;
+  }
+  const union = a.size + b.size - intersection;
+  return union > 0 ? intersection / union : 0;
+}
+
+function normalizeCompanyName(company?: string | null): string {
+  if (!company) return "";
+  return company
+    .toLowerCase()
+    .replace(/\b(?:limited|ltd|plc|inc|malawi|corp|corporation|company|co)\b/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function extractDescriptionSentences(desc?: string | null): Set<string> {
+  if (!desc) return new Set();
+  const sentences = desc
+    .slice(0, 1800)
+    .toLowerCase()
+    .split(/[\n.!?;]+/)
+    .map((s) => s.replace(/[^a-z0-9]+/g, " ").trim())
+    .filter((s) => s.length >= 35);
+  return new Set(sentences);
+}
+
+/**
+ * Pure text pattern-recognition duplicate detector (no AI):
+ * checks exact normalized title, meaningful-token Jaccard similarity,
+ * same-company + title overlap, and description sentence overlap.
+ */
+export function isLikelyDuplicateJob(
+  a: { title: string; company?: string | null; description?: string | null },
+  b: { title: string; company?: string | null; description?: string | null }
+): boolean {
+  const normA = normalizeJobTitle(a.title);
+  const normB = normalizeJobTitle(b.title);
+  if (!normA || !normB) return false;
+  if (normA === normB) return true;
+
+  const tokA = tokenizeMeaningful(a.title);
+  const tokB = tokenizeMeaningful(b.title);
+  const titleSim = jaccardSimilarity(tokA, tokB);
+
+  if (titleSim >= 0.78) return true;
+
+  const compA = normalizeCompanyName(a.company);
+  const compB = normalizeCompanyName(b.company);
+  const sameCompany =
+    compA.length >= 3 &&
+    compB.length >= 3 &&
+    (compA === compB || compA.includes(compB) || compB.includes(compA));
+
+  if (sameCompany && titleSim >= 0.52) return true;
+
+  if (titleSim >= 0.35 && a.description && b.description) {
+    const sentA = extractDescriptionSentences(a.description);
+    const sentB = extractDescriptionSentences(b.description);
+    if (sentA.size >= 2 && sentB.size >= 2) {
+      let shared = 0;
+      for (const s of sentA) {
+        if (sentB.has(s)) shared += 1;
+      }
+      if (shared >= 3 || shared / Math.min(sentA.size, sentB.size) >= 0.45) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+export function isOriginalCompanySource(
+  sourceUrl?: string | null,
+  sourceType?: string | null
+): boolean {
+  const t = (sourceType ?? "").toLowerCase();
+  if (
+    t === "company" ||
+    t === "government" ||
+    t === "parastatal" ||
+    t === "regulator"
+  ) {
+    return true;
+  }
+  const u = (sourceUrl ?? "").toLowerCase();
+  return /\b(?:mra\.mw|escom\.mw|rbm\.mw|macra\.mw|labour\.gov\.mw|smartrecruiters\.com\/standardbankgroup|sunking\.pinpointhq\.com|mcidirecthire\.com|idias\.mw|edf\.mw|raiplymalawi\.com|mtl\.mw|airtel|tnm\.co\.mw|fdh\.co\.mw)\b/.test(
+    u
+  );
+}
+
 export async function findCanonicalDuplicate(
-  title: string,
+  candidate:
+    | string
+    | { title: string; company?: string | null; description?: string | null },
   excludeSourceId?: string | null
-): Promise<{ id: string } | null> {
-  const normalized = normalizeJobTitle(title);
+): Promise<{
+  id: string;
+  sourceId: string | null;
+  sourceUrl: string;
+  sourceType: string | null;
+} | null> {
+  const cand =
+    typeof candidate === "string" ? { title: candidate } : candidate;
+  const normalized = normalizeJobTitle(cand.title);
   if (normalized.length < 4) return null;
 
   const recentJobs = await prisma.job.findMany({
@@ -82,13 +222,26 @@ export async function findCanonicalDuplicate(
     },
     orderBy: { createdAt: "asc" },
     take: 300,
-    select: { id: true, title: true },
+    select: {
+      id: true,
+      title: true,
+      company: true,
+      description: true,
+      sourceId: true,
+      sourceUrl: true,
+      source: { select: { type: true } },
+    },
   });
 
-  const match = recentJobs.find(
-    (j) => normalizeJobTitle(j.title) === normalized
-  );
-  return match ? { id: match.id } : null;
+  const match = recentJobs.find((j) => isLikelyDuplicateJob(cand, j));
+  return match
+    ? {
+        id: match.id,
+        sourceId: match.sourceId,
+        sourceUrl: match.sourceUrl ?? "",
+        sourceType: match.source?.type ?? null,
+      }
+    : null;
 }
 
 export async function getRedundantJobsReport() {
@@ -129,28 +282,44 @@ export async function cleanupRedundantJobs() {
   const allJobs = await prisma.job.findMany({
     orderBy: [{ createdAt: "asc" }],
     include: {
+      source: { select: { type: true } },
       _count: { select: { savedBy: true } },
     },
   });
 
-  const groups = new Map<string, typeof allJobs>();
+  const groups: Array<typeof allJobs> = [];
+  const exactMap = new Map<string, typeof allJobs>();
   for (const job of allJobs) {
     const key = normalizeJobTitle(job.title);
     if (!key) continue;
-    const list = groups.get(key) ?? [];
-    list.push(job);
-    groups.set(key, list);
+    const exact = exactMap.get(key);
+    if (exact) {
+      exact.push(job);
+      continue;
+    }
+    const fuzzy = groups.find((g) => isLikelyDuplicateJob(job, g[0]));
+    if (fuzzy) {
+      fuzzy.push(job);
+      exactMap.set(key, fuzzy);
+    } else {
+      const createdGroup = [job];
+      groups.push(createdGroup);
+      exactMap.set(key, createdGroup);
+    }
   }
 
   let duplicatesDeleted = 0;
   let keptCanonical = 0;
   const deletedIds = new Set<string>();
 
-  for (const group of groups.values()) {
+  for (const group of groups) {
     if (group.length <= 1) continue;
 
-    // Pick best canonical job to keep: approved > most detailed description > earliest
+    // Pick best canonical job to keep: original company source > approved > most detailed > earliest
     const sorted = [...group].sort((a, b) => {
+      const aOrig = isOriginalCompanySource(a.sourceUrl, a.source?.type) ? 1 : 0;
+      const bOrig = isOriginalCompanySource(b.sourceUrl, b.source?.type) ? 1 : 0;
+      if (aOrig !== bOrig) return bOrig - aOrig;
       if (a.status === "approved" && b.status !== "approved") return -1;
       if (b.status === "approved" && a.status !== "approved") return 1;
       if (b.description.length !== a.description.length) {

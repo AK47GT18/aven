@@ -15,7 +15,7 @@ import {
 const BASE_URL = "https://scholarshipsforafricans.com/scholarships/malawi";
 
 const SFA_NOISE_RE =
-  /(?:Coverage and exclusions are set by the provider; see the full details below and on the official page\.?|Closing time and time zone are not recorded\s*[—–-]\s*check the official page\.?|Confirm amounts, exclusions and conditions on the official source\.?|This label does not establish any additional components\.?|This text cannot be safely converted to a countdown\.?|Applying from your country\?[\s\S]*)/gi;
+  /(?:Coverage and exclusions are set by the provider; see the full details below and on the official page\.?|Closing time and time zone are not recorded\s*[—–-]\s*check the official page\.?|Confirm amounts, exclusions and conditions on the official source\.?|This label does not establish any additional components\.?|This text cannot be safely converted to a countdown\.?|The funding information below is recorded in this listing; it does not establish additional covered components\.?|Check amounts, caps, exclusions and conditions on the official source\.?|Review the recorded eligibility, funding and deadline information below\.?|Confirm the current award conditions on the provider['’]s official source\.?|Always cross-check eligibility against the sponsor['’]s official site before applying(?:\s*[—–-]\s*sponsor rules can change between intakes)?\.?|Always confirm final requirements, admission timing, funding and any visa restrictions with the official provider before applying\.?|The application form is unavailable until opening\.?|No explicit document checklist is recorded here\.\s*(?:If an application is required, prepare only the materials the provider requests\.?)?|Status:\s*(?:UPCOMING|OPEN|CLOSED)\.?|Follow the provider['’]s stated process\.[\s\S]*|Consult\s+https?:\/\/\S+\s+to confirm whether consideration is automatic[\s\S]*|Listed eligibility:[\s\S]*|Listed deadline information:[\s\S]*|Provider deadline information:[\s\S]*|Check the current call and decide whether this opportunity fits your plans\.?|If the provider requires tests or documents that take time,[\s\S]*|If an application is required, review the provider['’]s process[\s\S]*|If submission is required, allow time to check your materials[\s\S]*|Applying from your country\?[\s\S]*)/gi;
 
 const SFA_SKIP_HEADINGS =
   /^(?:source and checks|get deadlines like this by email|ready to apply\??|editorial verification note|frequently asked questions|guides for this scholarship|next steps\s*&\s*guides|explore related programmes|related hubs|read next|site information|share this scholarship|tell us you['’]re applying|browse by category)/i;
@@ -91,10 +91,14 @@ async function parseSfaDetail(url: string) {
 
       const sectionEls = $(h2).nextUntil("h2");
       const lines: string[] = [];
-      sectionEls.find("p, li").addBack("p, li").each((__, item) => {
-        const txt = stripSfaNoise($(item).text());
-        if (txt && txt.length >= 6) lines.push(txt);
-      });
+      sectionEls
+        .find("p, li")
+        .addBack("p, li")
+        .filter((_, item) => $(item).find("p, li").length === 0)
+        .each((__, item) => {
+          const txt = stripSfaNoise($(item).text());
+          if (txt && txt.length >= 6) lines.push(txt);
+        });
       if (!lines.length) {
         const fallback = stripSfaNoise(sectionEls.text());
         if (fallback && fallback.length >= 10) lines.push(fallback);
@@ -143,12 +147,48 @@ async function parseSfaDetail(url: string) {
       };
     }
 
+    const cleanFunding = dedupeJoin(fundingLines, 1000);
+    const fundingLower = (cleanFunding ?? "").toLowerCase();
+    const cleanEligibility = dedupeJoin(
+      eligibilityLines.filter((line) => {
+        const norm = stripSfaNoise(line).toLowerCase();
+        return norm && !fundingLower.includes(norm);
+      }),
+      1600
+    );
+    const cleanDocuments = dedupeJoin(documentLines, 1000);
+    const cleanHowToApply = dedupeJoin(howToApplyLines, 1600);
+
+    // Keep summary focused: drop bare URLs, truncated teasers, and exact duplicates of dedicated sections
+    const otherTextLower = [cleanFunding, cleanEligibility, cleanHowToApply]
+      .filter(Boolean)
+      .join("\n")
+      .toLowerCase();
+    const filteredSummaryLines = summaryLines.filter((line) => {
+      const norm = stripSfaNoise(line).toLowerCase();
+      if (!norm || norm.length < 12) return false;
+      if (/^https?:\/\/\S+$/i.test(norm)) return false;
+      if (norm.endsWith("...") || /\bapplying be\b/i.test(norm)) return false;
+      return !otherTextLower.includes(norm);
+    });
+    const nonUrlSummaryLines = summaryLines.filter(
+      (line) => !/^https?:\/\/\S+$/i.test(stripSfaNoise(line))
+    );
+    const cleanSummary = dedupeJoin(
+      filteredSummaryLines.length > 0
+        ? filteredSummaryLines
+        : nonUrlSummaryLines.length > 0
+        ? nonUrlSummaryLines
+        : summaryLines,
+      1400
+    );
+
     return {
-      summary: dedupeJoin(summaryLines, 1600),
-      eligibility: dedupeJoin(eligibilityLines, 1600),
-      funding: dedupeJoin(fundingLines, 1000),
-      documents: dedupeJoin(documentLines, 1000),
-      howToApply: dedupeJoin(howToApplyLines, 1600),
+      summary: cleanSummary,
+      eligibility: cleanEligibility,
+      funding: cleanFunding,
+      documents: cleanDocuments,
+      howToApply: cleanHowToApply,
       country: country ? cleanText(country) : null,
       provider: provider ? cleanText(provider) : null,
       deadlineText: deadlineText ? cleanText(deadlineText).slice(0, 200) : null,

@@ -76,15 +76,54 @@ export const scrapeScholarWing: SiteScraper = async () => {
     const inferredFld = inferField(combined);
     const parsed = extractScholarshipDetails(structuredText);
 
+    const titleCountryMatch = title.match(
+      /\b(United Kingdom|UK|United States|USA|Germany|China|Japan|South Africa|Netherlands|Australia|Sweden|Norway|Finland|Canada|Switzerland|France|India|New Zealand|Korea|Hungary|Turkey|Turkiye|Türkiye|Ireland|Malawi)\b/i
+    );
+    const resolvedCountry =
+      parsed.country ??
+      (titleCountryMatch?.[1]
+        ? /turk/i.test(titleCountryMatch[1])
+          ? "Turkey"
+          : titleCountryMatch[1]
+        : null);
+
+    let resolvedEligibility = parsed.eligibility;
+    if (!resolvedEligibility) {
+      const eligSentences = structuredText
+        .split(/(?<=[.!?])\s+|\n+/)
+        .filter((s) =>
+          /\b(?:open to|eligible|eligibility|applicants?|nationalities|citizens?|bachelor|master|phd|ielts|gpa|degree)\b/i.test(
+            s
+          )
+        );
+      if (eligSentences.length > 0) {
+        resolvedEligibility = eligSentences.join("\n").slice(0, 1200);
+      }
+    }
+
+    let resolvedFunding = parsed.funding;
+    if (!resolvedFunding) {
+      const fundSentences = structuredText
+        .split(/(?<=[.!?])\s+|\n+/)
+        .filter((s) =>
+          /\b(?:fully[\s-]funded|tuition|stipend|living|allowance|flight|airfare|covers)\b/i.test(
+            s
+          )
+        );
+      if (fundSentences.length > 0) {
+        resolvedFunding = fundSentences.join("\n").slice(0, 800);
+      }
+    }
+
     scholarships.push({
       title,
       levels: inferredLvl ? [inferredLvl] : ["Masters", "PhD"],
       fields: inferredFld ? [inferredFld] : [],
       provider: parsed.provider ?? "ScholarWing",
-      country: parsed.country,
+      country: resolvedCountry,
       summary: parsed.summary ?? (structuredText.slice(0, 800) || null),
-      eligibility: parsed.eligibility,
-      funding: parsed.funding,
+      eligibility: resolvedEligibility,
+      funding: resolvedFunding,
       documents: parsed.documents,
       howToApply: parsed.howToApply,
       deadline: parseDateLoose(combined),

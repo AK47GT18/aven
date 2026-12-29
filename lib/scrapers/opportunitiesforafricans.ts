@@ -64,7 +64,10 @@ export const scrapeOpportunitiesForAfricans: SiteScraper = async () => {
       "main",
     ]);
     if (detail) {
-      const parsed = extractScholarshipDetails(detail);
+      const cleanedDetail = detail
+        .replace(/^\s*\d+(?:\.\d+)?[KM]?\s+(?:Application|Shares?|Views?)\s+/i, "")
+        .replace(/\b(?:Share|Tweet|Pin|Email)\s+(?:Share|Tweet|Pin|Email)\b/gi, "");
+      const parsed = extractScholarshipDetails(cleanedDetail);
       s.summary = parsed.summary ?? s.summary;
       s.eligibility = parsed.eligibility;
       s.funding = parsed.funding;
@@ -72,7 +75,7 @@ export const scrapeOpportunitiesForAfricans: SiteScraper = async () => {
       s.howToApply = parsed.howToApply;
       s.country = parsed.country ?? s.country;
       s.provider = parsed.provider ?? s.provider;
-      s.deadline = s.deadline ?? parseDateLoose(detail);
+      s.deadline = s.deadline ?? parseDateLoose(cleanedDetail);
     }
   });
 

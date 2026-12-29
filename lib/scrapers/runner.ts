@@ -3,6 +3,7 @@ import {
   cleanupRedundantJobs,
   findCanonicalDuplicate,
   isDeadlinePassed,
+  isOriginalCompanySource,
   isStaleHistoricalPosting,
 } from "../jobs-maintenance";
 import { SCRAPER_REGISTRY } from "./index";
@@ -176,10 +177,47 @@ export async function runScrapeBatch(options?: {
           });
           updated += 1;
         } else {
-          // Check likely duplicate across sites using normalized title
-          const duplicate = await findCanonicalDuplicate(job.title, source.id);
+          // Block duplicates across sites using pattern recognition;
+          // if an original company source arrives after an aggregator copy, upgrade the existing record to the original source.
+          const duplicate = await findCanonicalDuplicate(
+            {
+              title: job.title,
+              company: job.company,
+              description: job.description,
+            },
+            source.id
+          );
 
-          if (duplicate) duplicatesFlagged += 1;
+          if (duplicate) {
+            duplicatesFlagged += 1;
+            const incomingIsOriginal = isOriginalCompanySource(
+              job.sourceUrl,
+              source.type
+            );
+            const existingIsOriginal = isOriginalCompanySource(
+              duplicate.sourceUrl,
+              duplicate.sourceType
+            );
+
+            if (incomingIsOriginal && !existingIsOriginal) {
+              await prisma.job.update({
+                where: { id: duplicate.id },
+                data: {
+                  title: job.title,
+                  company: job.company,
+                  description: job.description,
+                  requirements: job.requirements ?? undefined,
+                  applyUrl: job.applyUrl ?? job.sourceUrl,
+                  sourceUrl: job.sourceUrl,
+                  sourceId: source.id,
+                },
+              });
+              updated += 1;
+            } else {
+              skipped += 1;
+            }
+            continue;
+          }
 
           await prisma.job.create({
             data: {
@@ -198,8 +236,8 @@ export async function runScrapeBatch(options?: {
               sourceUrl: job.sourceUrl,
               sourceId: source.id,
               status: "approved",
-              isDuplicate: Boolean(duplicate),
-              duplicateOfId: duplicate?.id ?? null,
+              isDuplicate: false,
+              duplicateOfId: null,
               postedAt: job.postedAt ?? new Date(),
             },
           });

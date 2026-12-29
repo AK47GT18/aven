@@ -533,6 +533,9 @@ export function extractScholarshipDetails(fullText: string): {
 } {
   const cleanedRaw = fullText
     .replace(/\b(?:Find Scholarships|Buy Maps|Track Investments|Enroll in Classes)\b/gi, "")
+    .replace(/\bPOSTED BY MVUNGI JOB MASTER\b/gi, "")
+    .replace(/^\s*\d+(?:\.\d+)?[KM]?\s+(?:Application|Shares?|Views?)\b\s*/gim, "")
+    .replace(/^\s*Brief description:\s*/gim, "")
     .replace(/Applying from your country\?[\s\S]*/i, "")
     .replace(/Browse by category\s*&\s*country[\s\S]*/i, "")
     .replace(/\b(?:Editorial verification note|Frequently asked questions|Guides for this scholarship|Next steps\s*&\s*guides|Explore related programmes|Related hubs|Read next|Get deadlines like this by email|Tell us you['’]re applying|Share this scholarship|Ready to apply\?|Source and checks)\b[\s\S]*/i, "")
@@ -541,6 +544,17 @@ export function extractScholarshipDetails(fullText: string): {
     .replace(/This label does not establish any additional components\.?/gi, "")
     .replace(/Coverage and exclusions are set by the provider; see the full details below and on the official page\.?/gi, "")
     .replace(/Closing time and time zone are not recorded\s*[—–-]\s*check the official page\.?/gi, "")
+    .replace(/The funding information below is recorded in this listing; it does not establish additional covered components\.?/gi, "")
+    .replace(/Review the recorded eligibility, funding and deadline information below\.?/gi, "")
+    .replace(/Confirm the current award conditions on the provider['’]s official source\.?/gi, "")
+    .replace(/Always cross-check eligibility against the sponsor['’]s official site before applying(?:\s*[—–-]\s*sponsor rules can change between intakes)?\.?/gi, "")
+    .replace(/Always confirm final requirements, admission timing, funding and any visa restrictions with the official provider before applying\.?/gi, "")
+    .replace(/The application form is unavailable until opening\.?/gi, "")
+    .replace(/No explicit document checklist is recorded here\.\s*(?:If an application is required, prepare only the materials the provider requests\.?)?/gi, "")
+    .replace(/Follow the provider['’]s stated process\.[\s\S]*/gi, "")
+    .replace(/Consult\s+https?:\/\/\S+\s+to confirm whether consideration is automatic[\s\S]*/gi, "")
+    .replace(/Listed (?:eligibility|deadline information):[\s\S]*/gi, "")
+    .replace(/Provider deadline information:[\s\S]*/gi, "")
     .trim();
 
   const normalized = cleanedRaw.replace(
@@ -610,12 +624,15 @@ export function extractScholarshipDetails(fullText: string): {
   };
 
   const countryMatch = normalized.match(
-    /\b(?:Where\s+you\s+study(?:\s*\(host\s+country\))?|Study\s+in|Host\s+Country|Country|Location)\s*:?\s*([A-Za-z][A-Za-z\s,/-]{1,38})/i
+    /\b(?:Where\s+you\s+study(?:\s*\(host\s+country\))?|Study\s+in|Host\s+Country|Country|Location)\s*:?\s*([^\n]{2,60})/i
   );
+  const rawCountry = countryMatch?.[1]
+    ? countryMatch[1].split(/\b(?:Deadline|Closing|Field|Level|Employment|Salary|Provider|Host|Study|Status|Funding)\b/i)[0]
+    : null;
   const inferredCountry =
-    countryMatch?.[1] ??
+    (rawCountry && rawCountry.trim().length >= 2 ? rawCountry : null) ??
     normalized.match(
-      /\b(United Kingdom|UK|United States|USA|Germany|China|Japan|South Africa|Netherlands|Australia|Sweden|Norway|Finland|Belgium|Italy|Spain|Austria|Denmark|Poland|Portugal|Singapore|Malaysia|Canada|Switzerland|France|India|New Zealand|Korea|Hungary|Turkey|Ireland|Malawi)\b/i
+      /\b(United Kingdom|UK|United States|USA|Germany|China|Japan|South Africa|Netherlands|Australia|Sweden|Norway|Finland|Belgium|Italy|Spain|Austria|Denmark|Poland|Portugal|Singapore|Malaysia|Canada|Switzerland|France|India|New Zealand|Korea|Hungary|Turkey|Turkiye|Türkiye|Ireland|Malawi)\b/i
     )?.[1] ??
     null;
 

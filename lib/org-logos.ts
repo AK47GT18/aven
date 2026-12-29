@@ -30,6 +30,96 @@ const ORG_LOGO_RULES: Array<{ match: RegExp; src: string; shortName: string }> =
     src: "/logos/govmw.ico",
     shortName: "GOV",
   },
+  {
+    match: /\bairtel\b|airtel malawi/i,
+    src: "/logos/airtel.png",
+    shortName: "AIRTEL",
+  },
+  {
+    match: /\btnm\b|telekom networks malawi/i,
+    src: "/logos/tnm.png",
+    shortName: "TNM",
+  },
+  {
+    match: /\bfdh\b|fdh bank|first discount house/i,
+    src: "/logos/fdh.png",
+    shortName: "FDH",
+  },
+  {
+    match: /standard bank/i,
+    src: "/logos/standardbank.png",
+    shortName: "SB",
+  },
+  {
+    match: /\becobank\b/i,
+    src: "/logos/ecobank.png",
+    shortName: "ECO",
+  },
+  {
+    match: /national bank of malawi|\bntb\b|\bnbm\b/i,
+    src: "/logos/natbank.png",
+    shortName: "NBM",
+  },
+  {
+    match: /old mutual/i,
+    src: "/logos/oldmutual.png",
+    shortName: "OM",
+  },
+  {
+    match: /\bnico\b|nico group|nico holdings/i,
+    src: "/logos/nico.png",
+    shortName: "NICO",
+  },
+  {
+    match: /\bnbs bank\b|\bnbs\b/i,
+    src: "/logos/nbs.png",
+    shortName: "NBS",
+  },
+  {
+    match: /\bcdh\b|cdh investment bank/i,
+    src: "/logos/cdh.png",
+    shortName: "CDH",
+  },
+  {
+    match: /\bmaiic\b|malawi agricultural and industrial/i,
+    src: "/logos/maiic.png",
+    shortName: "MAIIC",
+  },
+  {
+    match: /\bmtl\b|malawi telecommunications/i,
+    src: "/logos/mtl.png",
+    shortName: "MTL",
+  },
+  {
+    match: /sun king|sunking/i,
+    src: "/logos/sunking.png",
+    shortName: "SK",
+  },
+  {
+    match: /\bidias\b|idias corporation/i,
+    src: "/logos/idias.png",
+    shortName: "IDIAS",
+  },
+  {
+    match: /press corporation|\bpcl\b/i,
+    src: "/logos/presscorp.png",
+    shortName: "PCL",
+  },
+  {
+    match: /\braiply\b/i,
+    src: "/logos/raiply.png",
+    shortName: "RAIPLY",
+  },
+  {
+    match: /\billovo\b/i,
+    src: "/logos/illovo.png",
+    shortName: "ILLOVO",
+  },
+  {
+    match: /\bmukuru\b/i,
+    src: "/logos/mukuru.png",
+    shortName: "MUKURU",
+  },
 ];
 
 export function getOrganisationLogo(
