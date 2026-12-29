@@ -28,7 +28,31 @@ export interface JobSummary {
   salary: string | null;
   employmentType: string | null;
   deadline: string | null;
+  postedAt?: string | null;
+  createdAt?: string | null;
   closingSoon: boolean;
+}
+
+export function formatRelativeAdded(
+  iso: string | null | undefined
+): { label: string; isNew: boolean } | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const diffMs = Date.now() - d.getTime();
+  if (diffMs < 0) return { label: "Just now", isNew: true };
+  const mins = Math.floor(diffMs / 60_000);
+  const hours = Math.floor(diffMs / 3_600_000);
+  const days = Math.floor(diffMs / 86_400_000);
+  const isNew = hours < 24;
+  if (mins < 2) return { label: "Just now", isNew: true };
+  if (mins < 60) return { label: `${mins}m ago`, isNew };
+  if (hours < 24) return { label: `${hours}h ago`, isNew };
+  if (days < 7) return { label: `${days}d ago`, isNew: false };
+  return {
+    label: d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }),
+    isNew: false,
+  };
 }
 
 export interface ScholarshipItem {
@@ -74,6 +98,7 @@ export function JobCard({
   index?: number;
 }) {
   const logo = getOrganisationLogo(job.company, job.sourceUrl);
+  const addedInfo = formatRelativeAdded(job.createdAt || job.postedAt);
   return (
     <div
       style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
@@ -140,6 +165,18 @@ export function JobCard({
         {job.district && (
           <span className="inline-flex items-center gap-1">
             <MapPin className="w-3.5 h-3.5 text-[#94A3B8]" /> {job.district}
+          </span>
+        )}
+        {addedInfo && (
+          <span
+            className={`inline-flex items-center gap-1 ${
+              addedInfo.isNew ? "text-[#16A34A] font-semibold" : "text-[#64748B]"
+            }`}
+          >
+            {addedInfo.isNew && (
+              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+            )}
+            {addedInfo.isNew ? `New · ${addedInfo.label}` : `Added ${addedInfo.label}`}
           </span>
         )}
       </div>

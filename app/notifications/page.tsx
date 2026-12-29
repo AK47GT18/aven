@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  HiOutlineBellAlert as BellAlert,
   HiOutlineBriefcase as Briefcase,
   HiOutlineChevronRight as ChevronRight,
   HiOutlineClock as Clock,
@@ -13,11 +12,6 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { formatDate, SkeletonCard } from "@/components/OpportunityCards";
 import { fetchWithCache, getCached } from "@/lib/client-cache";
-import {
-  getMobileNotificationPermission,
-  requestMobileNotificationPermission,
-  showMobileNotification,
-} from "@/lib/mobile-notify";
 
 interface ClosingSavedItem {
   id: string;
@@ -42,9 +36,7 @@ export default function NotificationsPage() {
   const [closingSaved, setClosingSaved] = useState<ClosingSavedItem[]>([]);
   const [newJobs, setNewJobs] = useState<NewJobNotice[]>([]);
   const [loading, setLoading] = useState(true);
-  const [pushState, setPushState] = useState<
-    "granted" | "denied" | "default" | "unsupported"
-  >("default");
+  const [markedRead, setMarkedRead] = useState(false);
 
   const loadNotifications = useCallback(async () => {
     setLoading(true);
@@ -114,22 +106,14 @@ export default function NotificationsPage() {
   }, []);
 
   useEffect(() => {
-    getMobileNotificationPermission().then(setPushState);
+    if (typeof window !== "undefined") {
+      const readAt = Number(localStorage.getItem("aven:notifications:readAt") || "0");
+      if (readAt && Date.now() - readAt < 6 * 3600_000) {
+        setMarkedRead(true);
+      }
+    }
     loadNotifications();
   }, [loadNotifications]);
-
-  async function enableMobilePush() {
-    const perm = await requestMobileNotificationPermission();
-    setPushState(perm);
-    if (perm === "granted") {
-      await navigator.serviceWorker?.register("/sw.js").catch(() => null);
-      await showMobileNotification({
-        title: "Aven Malawi Alerts Active",
-        body: "We will notify you when new jobs open or saved items are closing.",
-        url: "/notifications",
-      });
-    }
-  }
 
   return (
     <AppShell
@@ -137,49 +121,34 @@ export default function NotificationsPage() {
       subtitle="Closing deadlines & newly opened positions"
     >
       <div className="space-y-6">
-        {/* Mobile Push Status Card */}
-        <section className="rounded-2xl bg-white border border-[#E2E8F0] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0">
-              <BellAlert className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <h2 className="font-display text-sm font-bold text-[#0F172A]">
-                Mobile Push Notifications
-              </h2>
-              <p className="text-xs text-[#64748B]">
-                {pushState === "granted"
-                  ? "Active on this device for new jobs and 7-day reminders."
-                  : pushState === "denied"
-                  ? "Blocked in browser settings. Allow notifications to receive alerts."
-                  : "Get instant mobile alerts when a matching position opens."}
-              </p>
-            </div>
-          </div>
-          {pushState !== "granted" && pushState !== "unsupported" && (
-            <button
-              type="button"
-              onClick={enableMobilePush}
-              className="rounded-full bg-[#16A34A] text-white px-4 py-2 text-xs font-bold hover:bg-[#15803D] transition"
-            >
-              Enable Alerts
-            </button>
-          )}
-        </section>
-
         {/* Saved Items Closing Soon */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="inline-flex items-center gap-1.5 font-display text-base font-bold text-[#0F172A]">
-              <Flame className="w-4 h-4 text-amber-600" />
-              Saved Jobs &amp; Awards Closing Soon
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="inline-flex items-center gap-1.5 font-display text-sm sm:text-base font-bold text-[#0F172A] truncate">
+              <Flame className="w-4 h-4 text-amber-600 shrink-0" />
+              <span className="truncate">Saved Closing Soon</span>
             </h2>
-            <Link
-              href="/saved"
-              className="text-xs font-semibold text-[#16A34A] hover:underline"
-            >
-              Open Saved
-            </Link>
+            <div className="flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setMarkedRead(true);
+                  localStorage.setItem(
+                    "aven:notifications:readAt",
+                    String(Date.now())
+                  );
+                }}
+                className="text-xs font-semibold text-[#64748B] hover:text-[#0F172A] whitespace-nowrap"
+              >
+                {markedRead ? "All read" : "Mark read"}
+              </button>
+              <Link
+                href="/saved"
+                className="text-xs font-semibold text-[#16A34A] hover:underline whitespace-nowrap"
+              >
+                Open Saved
+              </Link>
+            </div>
           </div>
 
           {loading ? (

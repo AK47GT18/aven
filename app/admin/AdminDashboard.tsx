@@ -42,6 +42,7 @@ type Tab =
   | "users"
   | "content"
   | "reports"
+  | "audits"
   | "rules"
   | "settings";
 
@@ -90,7 +91,7 @@ export default function AdminDashboard({
   const [adminOtpSent, setAdminOtpSent] = useState(false);
   const [adminOtpCode, setAdminOtpCode] = useState("");
   const [systemSettings, setSystemSettings] = useState({
-    cronHoursUtc: "04:00, 08:00, 12:00, 16:00",
+    cronHoursUtc: "04:00, 08:00, 12:00, 16:00, 22:00",
     cronEnabled: true,
     expiryDays: 30,
     maxJobsPerSource: 30,
@@ -120,6 +121,7 @@ export default function AdminDashboard({
   const [sources, setSources] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [reports, setReports] = useState<any[]>([]);
+  const [auditRuns, setAuditRuns] = useState<any[]>([]);
   const [contentItems, setContentItems] = useState<any[]>([]);
   const [fields, setFields] = useState<any[]>([]);
   const [editingField, setEditingField] = useState<any | null>(null);
@@ -290,6 +292,12 @@ export default function AdminDashboard({
           const res = await fetch("/api/admin/reports", { cache: "no-store" });
           if (res.ok) {
             setReports((await res.json()).items);
+            ok = true;
+          }
+        } else if (activeTab === "audits") {
+          const res = await fetch("/api/admin/audits", { cache: "no-store" });
+          if (res.ok) {
+            setAuditRuns((await res.json()).items);
             ok = true;
           }
         } else if (activeTab === "content") {
@@ -796,6 +804,18 @@ export default function AdminDashboard({
     }
   }
 
+  async function deleteReport(id: string) {
+    const res = await fetch(`/api/admin/reports?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setReports((prev) => prev.filter((r) => r.id !== id));
+      pushToast({ tone: "success", title: "Report deleted" });
+    } else {
+      pushToast({ tone: "error", title: "Failed to delete report" });
+    }
+  }
+
   async function saveAdminProfile(e: React.FormEvent) {
     e.preventDefault();
     if (!userId) return;
@@ -974,6 +994,7 @@ export default function AdminDashboard({
     { key: "users", label: "Users", icon: Users },
     { key: "content", label: "Templates & Content", icon: BookOpen },
     { key: "reports", label: "Reports", icon: Flag },
+    { key: "audits", label: "Scrape Audits", icon: Activity },
     { key: "rules", label: "Rules & Fields", icon: Sliders },
     { key: "settings", label: "Settings", icon: Settings },
   ];
@@ -988,8 +1009,8 @@ export default function AdminDashboard({
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#14532D] flex">
-      {/* Left Fixed Sidebar (Refined Tasker/Alvonia) */}
-      <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-white border-r border-[#E8ECEA] px-4 py-5 justify-between sticky top-0 h-screen">
+      {/* Left Fixed Sidebar */}
+      <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-white border-r border-[#E8ECEA] px-4 py-5 justify-between fixed top-0 left-0 h-screen z-30">
         <div className="space-y-6 overflow-y-auto no-scrollbar">
           <Link href="/" className="flex items-center gap-3 px-2">
             <img
@@ -1061,13 +1082,6 @@ export default function AdminDashboard({
                 );
               })}
 
-              <Link
-                href="/admin/audits"
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#4A6355] hover:bg-[#F8FAF9] hover:text-[#0F291A] transition-colors"
-              >
-                <Activity className="w-4 h-4 shrink-0" />
-                <span>Scrape Audits</span>
-              </Link>
             </div>
           </div>
         </div>
@@ -1100,7 +1114,7 @@ export default function AdminDashboard({
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col lg:pl-64">
         {/* Top Bar */}
         <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-[#E5E9E7] px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 flex-1 max-w-md rounded-xl bg-[#F8FAFC] border border-[#E5E9E7] px-3.5 py-2">
@@ -1174,12 +1188,6 @@ export default function AdminDashboard({
               {item.label}
             </button>
           ))}
-          <Link
-            href="/admin/audits"
-            className="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F4F6F5] text-[#4A6355]"
-          >
-            Audits
-          </Link>
         </div>
 
         {/* Workspace Body */}
@@ -1189,24 +1197,22 @@ export default function AdminDashboard({
             <div className="space-y-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <div className="text-[11px] font-medium text-[#6C8575] mb-1">
-                    Workspace / Aven / Overview
-                  </div>
                   <p className="text-xs font-medium text-[#4A6355]">
                     Welcome back, {userName}
                   </p>
                   <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#0F291A]">
-                    Here&apos;s your workspace overview
+                    Overview
                   </h1>
                 </div>
                 <div className="flex gap-2">
-                  <Link
-                    href="/admin/audits"
+                  <button
+                    type="button"
+                    onClick={() => setTab("audits")}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-[#E5E9E7] px-4 py-2 text-xs font-semibold hover:border-[#16A34A]"
                   >
                     <Activity className="w-3.5 h-3.5 text-[#16A34A]" />
                     View Audits
-                  </Link>
+                  </button>
                   <button
                     onClick={() => triggerBackgroundScrape()}
                     disabled={backgroundScraping}
@@ -1595,6 +1601,7 @@ export default function AdminDashboard({
                 { key: "role", label: "Role & Employer" },
                 { key: "field", label: "Field & Level" },
                 { key: "location", label: "Location" },
+                { key: "fetched", label: "Fetched" },
                 { key: "deadline", label: "Deadline" },
                 { key: "status", label: "Status" },
                 { key: "actions", label: "Actions", alignRight: true },
@@ -1631,6 +1638,16 @@ export default function AdminDashboard({
                     </td>
                     <td className="py-3.5 px-4 text-[#3F5C4A]">
                       {job.district || "Malawi"}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono text-[11px] text-[#6C8575] whitespace-nowrap tabular-nums">
+                      {job.createdAt
+                        ? new Date(job.createdAt).toLocaleString("en-GB", {
+                            day: "numeric",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : "—"}
                     </td>
                     <td className="py-3.5 px-4 font-mono text-[11px] text-[#6C8575] tabular-nums">
                       {job.deadline ? new Date(job.deadline).toLocaleDateString() : "Open"}
@@ -1890,12 +1907,13 @@ export default function AdminDashboard({
                 }
                 headerActions={
                   <>
-                    <Link
-                      href="/admin/audits"
+                    <button
+                      type="button"
+                      onClick={() => setTab("audits")}
                       className="rounded-xl border border-[#E5EBE7] bg-white px-3 py-1.5 text-xs font-semibold text-[#3F5C4A] hover:border-[#16A34A]"
                     >
                       Scrape Audits
-                    </Link>
+                    </button>
                     <button
                       type="button"
                       onClick={() => setAddDrawer("source")}
@@ -1992,7 +2010,7 @@ export default function AdminDashboard({
                         className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
                           src.isApproved
                             ? "bg-[#DCFCE7] text-[#15803D]"
-                            : "border border-[#E5E9E7] text-[#4A6355]"
+                            : "bg-amber-50 text-amber-700 border border-amber-200"
                         }`}
                       >
                         {src.isApproved ? "Approved" : "Approve"}
@@ -2006,11 +2024,11 @@ export default function AdminDashboard({
                         }}
                         className={`rounded-lg px-2.5 py-1 text-[11px] font-bold disabled:opacity-40 ${
                           src.enabled
-                            ? "bg-[#16A34A] text-white"
-                            : "border border-[#E5E9E7] text-[#4A6355]"
+                            ? "border border-[#E5E9E7] bg-white text-[#4A6355] hover:border-red-300 hover:text-red-600"
+                            : "bg-[#16A34A] text-white hover:bg-[#15803D]"
                         }`}
                       >
-                        {src.enabled ? "Enabled" : "Disabled"}
+                        {src.enabled ? "Disable" : "Enable"}
                       </button>
                     </td>
                   </tr>
@@ -2495,6 +2513,126 @@ export default function AdminDashboard({
                           </button>
                         </>
                       )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          deleteReport(r.id);
+                        }}
+                        className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-100"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                )}
+              />
+            </div>
+          )}
+
+          {/* SCRAPE AUDITS (Integrated in Dashboard) */}
+          {tab === "audits" && (
+            <div className="space-y-5">
+              <KpiCardRow
+                items={[
+                  {
+                    label: "Total Runs",
+                    value: auditRuns.length,
+                    sublabel: "Recent scrape executions",
+                    icon: <Activity className="w-4 h-4" />,
+                  },
+                  {
+                    label: "Successful",
+                    value: auditRuns.filter((r) => r.status === "success").length,
+                    sublabel: "Completed cleanly",
+                    icon: <CheckCircle className="w-4 h-4" />,
+                  },
+                  {
+                    label: "Empty / Warnings",
+                    value: auditRuns.filter((r) => r.status === "empty").length,
+                    sublabel: "Returned 0 listings",
+                    icon: <ShieldAlert className="w-4 h-4" />,
+                    iconBg: "bg-amber-50 text-amber-600",
+                  },
+                  {
+                    label: "Failed",
+                    value: auditRuns.filter((r) => r.status === "failed").length,
+                    sublabel: "Requires attention",
+                    icon: <ShieldAlert className="w-4 h-4" />,
+                    iconBg: "bg-red-50 text-red-600",
+                  },
+                ]}
+              />
+
+              <AdminTableCard
+                title="Scrape Audit Logs"
+                subtitle="Inspect every scheduled or manual scraper run"
+                rows={auditRuns}
+                loading={syncingTab}
+                searchPlaceholder="Search source or status..."
+                getSearchText={(r) =>
+                  `${r.source?.name ?? "Batch"} ${r.status} ${r.errorMessage ?? ""}`
+                }
+                filterLabel="All statuses"
+                filterOptions={[
+                  { label: "Success", value: "success" },
+                  { label: "Empty", value: "empty" },
+                  { label: "Failed", value: "failed" },
+                ]}
+                getFilterValue={(r) => r.status}
+                headerActions={
+                  <button
+                    type="button"
+                    onClick={() => triggerBackgroundScrape()}
+                    disabled={backgroundScraping}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#16A34A] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#15803D] disabled:opacity-60"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    Run All Enabled
+                  </button>
+                }
+                columns={[
+                  { key: "source", label: "Source" },
+                  { key: "status", label: "Status" },
+                  { key: "counts", label: "Found / Created / Updated" },
+                  { key: "started", label: "Started" },
+                  { key: "error", label: "Notes" },
+                ]}
+                renderRow={(run) => (
+                  <tr key={run.id} className="hover:bg-[#F8FAF9]">
+                    <td className="py-3.5 px-4 font-semibold text-[#0F291A]">
+                      {run.source?.name ?? "Batch Scrape Run"}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span
+                        className={`inline-flex items-center gap-1.5 text-xs font-semibold capitalize ${
+                          run.status === "success"
+                            ? "text-[#15803D]"
+                            : run.status === "failed"
+                              ? "text-red-600"
+                              : "text-amber-700"
+                        }`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            run.status === "success"
+                              ? "bg-[#16A34A]"
+                              : run.status === "failed"
+                                ? "bg-red-500"
+                                : "bg-amber-500"
+                          }`}
+                        />
+                        {run.status}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 font-mono text-xs text-[#3F5C4A] tabular-nums">
+                      {run.itemsFound} / {run.itemsCreated} / {run.itemsUpdated}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono text-[11px] text-[#6C8575] whitespace-nowrap tabular-nums">
+                      {new Date(run.startedAt).toLocaleString()}
+                    </td>
+                    <td className="py-3.5 px-4 text-xs text-[#6C8575] max-w-[260px] truncate">
+                      {run.errorMessage || "—"}
                     </td>
                   </tr>
                 )}
@@ -2592,9 +2730,6 @@ export default function AdminDashboard({
           {tab === "settings" && (
             <div className="space-y-5">
               <div>
-                <div className="text-[11px] font-medium text-[#6C8575] mb-1">
-                  Workspace / Aven / Settings
-                </div>
                 <h1 className="font-display text-xl font-extrabold text-[#0F291A]">
                   Admin Account, OTP &amp; Cron Settings
                 </h1>

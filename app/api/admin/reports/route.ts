@@ -65,3 +65,21 @@ export async function PATCH(request: Request) {
 
   return NextResponse.json({ item: report });
 }
+
+export async function DELETE(request: Request) {
+  const authResult = await requireAdmin(request);
+  if ("error" in authResult) return authResult.error;
+
+  const { searchParams } = new URL(request.url);
+  let id = searchParams.get("id")?.trim() || "";
+  if (!id) {
+    const body = await request.json().catch(() => null);
+    id = typeof body?.id === "string" ? body.id.trim() : "";
+  }
+  if (!id) {
+    return NextResponse.json({ error: "Report id is required" }, { status: 400 });
+  }
+
+  await prisma.report.delete({ where: { id } });
+  return NextResponse.json({ ok: true });
+}

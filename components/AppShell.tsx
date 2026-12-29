@@ -76,6 +76,12 @@ function AppShellInner({
   const [schResults, setSchResults] = useState<QuickSchResult[]>([]);
 
   const [notifOpen, setNotifOpen] = useState(false);
+  const [notifRead, setNotifRead] = useState(false);
+  const [inAppToast, setInAppToast] = useState<{
+    title: string;
+    body: string;
+    url: string;
+  } | null>(null);
   const [notifData, setNotifData] = useState<NotificationPreview>({
     closingSaved: [],
     latestJobs: [],
@@ -147,9 +153,15 @@ function AppShellInner({
 
   useEffect(() => {
     loadHeaderMeta();
+    if (typeof window !== "undefined") {
+      const readAt = Number(localStorage.getItem("aven:notifications:readAt") || "0");
+      if (readAt && Date.now() - readAt < 6 * 3600_000) {
+        setNotifRead(true);
+      }
+    }
   }, [loadHeaderMeta]);
 
-  // Register Service Worker & notify when a new position opens or a saved listing is closing soon
+  // Register Service Worker & poll in real time (every 60s) for newly opened positions or closing saved items
   useEffect(() => {
     if (typeof window === "undefined") return;
     if ("serviceWorker" in navigator) {
@@ -159,7 +171,6 @@ function AppShellInner({
     const checkAlerts = async () => {
       try {
         const perm = await getMobileNotificationPermission();
-        if (perm !== "granted") return;
 
         // 1. Newly opened position
         const res = await fetch("/api/jobs?limit=1");
@@ -172,17 +183,26 @@ function AppShellInner({
               localStorage.setItem("aven:last-notified-job-id", latest.id);
             } else if (lastSeenId !== latest.id) {
               localStorage.setItem("aven:last-notified-job-id", latest.id);
-              await showMobileNotification({
-                title: `New Position: ${latest.title}`,
-                body: `${latest.company}${
-                  latest.district ? ` · ${latest.district}` : ""
-                }`,
-                url: `/jobs/${latest.id}`,
-                tag: `job-${latest.id}`,
-              });
+              localStorage.removeItem("aven:notifications:readAt");
+              setNotifRead(false);
+              const title = `New Position: ${latest.title}`;
+              const body = `${latest.company}${
+                latest.district ? ` · ${latest.district}` : ""
+              }`;
+              setInAppToast({ title, body, url: `/jobs/${latest.id}` });
+              if (perm === "granted") {
+                await showMobileNotification({
+                  title,
+                  body,
+                  url: `/jobs/${latest.id}`,
+                  tag: `job-${latest.id}`,
+                });
+              }
             }
           }
         }
+
+        if (perm !== "granted") return;
 
         // 2. Saved listing closing within 7 days (once per day per item)
         const savedRes = await fetch("/api/saved", { credentials: "include" }).catch(
@@ -224,8 +244,12 @@ function AppShellInner({
       }
     };
 
-    const timer = setTimeout(checkAlerts, 2000);
-    return () => clearTimeout(timer);
+    const initialTimer = setTimeout(checkAlerts, 2000);
+    const interval = setInterval(checkAlerts, 60_000);
+    return () => {
+      clearTimeout(initialTimer);
+      clearInterval(interval);
+    };
   }, []);
 
   useEffect(() => {
@@ -394,25 +418,42 @@ function AppShellInner({
               }`}
             >
               <BellIcon className="w-4 h-4" />
-              {notifCount > 0 && !notifOpen && (
+              {notifCount > 0 && !notifOpen && !notifRead && (
                 <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white" />
               )}
             </button>
 
             {/* Small Notification Popover Menu */}
             {notifOpen && (
-              <div className="absolute right-0 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-white border border-[#E2E8F0] shadow-xl overflow-hidden z-50">
-                <div className="px-4 py-2.5 border-b border-[#F1F5F9] flex items-center justify-between">
+              <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] sm:w-80 rounded-2xl bg-white border border-[#E2E8F0] shadow-xl overflow-hidden z-50">
+                <div className="px-4 py-2.5 border-b border-[#F1F5F9] flex items-center justify-between gap-2">
                   <span className="font-display text-xs font-bold text-[#0F172A]">
                     Notifications
                   </span>
-                  <Link
-                    href="/notifications"
-                    onClick={() => setNotifOpen(false)}
-                    className="text-[11px] font-semibold text-[#16A34A] hover:underline"
-                  >
-                    View all
-                  </Link>
+                  <div className="flex items-center gap-3">
+                    {notifCount > 0 && !notifRead && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotifRead(true);
+                          localStorage.setItem(
+                            "aven:notifications:readAt",
+                            String(Date.now())
+                          );
+                        }}
+                        className="text-[11px] font-semibold text-[#64748B] hover:text-[#0F172A]"
+                      >
+                        Mark read
+                      </button>
+                    )}
+                    <Link
+                      href="/notifications"
+                      onClick={() => setNotifOpen(false)}
+                      className="text-[11px] font-semibold text-[#16A34A] hover:underline"
+                    >
+                      View all
+                    </Link>
+                  </div>
                 </div>
 
                 <div className="max-h-72 overflow-y-auto divide-y divide-[#F1F5F9]">
@@ -607,6 +648,37 @@ function AppShellInner({
       <main className="flex-1 mx-auto w-full max-w-5xl min-w-0 px-4 sm:px-6 pt-4 pb-24 md:pb-12">
         {children}
       </main>
+
+      {/* Real-Time In-App Notification Toast */}
+      {inAppToast && (
+        <div className="fixed bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:w-80 z-50 rounded-2xl bg-white border border-[#E2E8F0] shadow-xl p-3.5 flex items-start gap-3">
+          <img
+            src="/images/aven-logo.jpg"
+            alt="Aven"
+            className="w-9 h-9 rounded-xl object-cover shrink-0 border border-[#E2E8F0]"
+          />
+          <Link
+            href={inAppToast.url}
+            onClick={() => setInAppToast(null)}
+            className="flex-1 min-w-0"
+          >
+            <p className="text-xs font-bold text-[#0F172A] truncate">
+              {inAppToast.title}
+            </p>
+            <p className="text-[11px] text-[#64748B] truncate">
+              {inAppToast.body}
+            </p>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setInAppToast(null)}
+            aria-label="Dismiss notification"
+            className="text-[#94A3B8] hover:text-[#0F172A]"
+          >
+            <XIcon className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Full-Width Docked Bottom Navigation (Mobile Primary) */}
       <nav

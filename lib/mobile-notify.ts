@@ -1,21 +1,34 @@
 "use client";
 
+interface LocalNotificationsPlugin {
+  checkPermissions: () => Promise<{ display: string }>;
+  requestPermissions: () => Promise<{ display: string }>;
+  createChannel?: (opts: {
+    id: string;
+    name: string;
+    description?: string;
+    importance?: number;
+    visibility?: number;
+    lights?: boolean;
+    vibration?: boolean;
+  }) => Promise<void>;
+  schedule: (opts: {
+    notifications: Array<{
+      id: number;
+      title: string;
+      body: string;
+      channelId?: string;
+      smallIcon?: string;
+      largeIcon?: string;
+      extra?: Record<string, unknown>;
+    }>;
+  }) => Promise<void>;
+}
+
 interface CapacitorGlobal {
   isNativePlatform?: () => boolean;
   Plugins?: {
-    LocalNotifications?: {
-      checkPermissions: () => Promise<{ display: string }>;
-      requestPermissions: () => Promise<{ display: string }>;
-      schedule: (opts: {
-        notifications: Array<{
-          id: number;
-          title: string;
-          body: string;
-          smallIcon?: string;
-          extra?: Record<string, unknown>;
-        }>;
-      }) => Promise<void>;
-    };
+    LocalNotifications?: LocalNotificationsPlugin;
   };
 }
 
@@ -25,6 +38,28 @@ function getCap(): CapacitorGlobal | null {
   return w.Capacitor ?? null;
 }
 
+function isAndroidWebView(): boolean {
+  if (typeof window === "undefined") return false;
+  const cap = getCap();
+  if (cap?.isNativePlatform?.()) return true;
+  return Boolean(cap?.Plugins?.LocalNotifications);
+}
+
+async function ensureAndroidChannel(localNotif: LocalNotificationsPlugin) {
+  if (!localNotif.createChannel) return;
+  await localNotif
+    .createChannel({
+      id: "aven_alerts",
+      name: "Aven Malawi Job & Deadline Alerts",
+      description: "Real-time new job openings and closing deadline reminders",
+      importance: 5,
+      visibility: 1,
+      lights: true,
+      vibration: true,
+    })
+    .catch(() => null);
+}
+
 export async function getMobileNotificationPermission(): Promise<
   "granted" | "denied" | "default" | "unsupported"
 > {
@@ -32,7 +67,7 @@ export async function getMobileNotificationPermission(): Promise<
   const cap = getCap();
   const localNotif = cap?.Plugins?.LocalNotifications;
 
-  if (cap?.isNativePlatform?.() && localNotif) {
+  if (isAndroidWebView() && localNotif) {
     try {
       const res = await localNotif.checkPermissions();
       if (res.display === "granted") return "granted";
@@ -54,10 +89,14 @@ export async function requestMobileNotificationPermission(): Promise<
   const cap = getCap();
   const localNotif = cap?.Plugins?.LocalNotifications;
 
-  if (cap?.isNativePlatform?.() && localNotif) {
+  if (isAndroidWebView() && localNotif) {
     try {
       const res = await localNotif.requestPermissions();
-      return res.display === "granted" ? "granted" : "denied";
+      if (res.display === "granted") {
+        await ensureAndroidChannel(localNotif);
+        return "granted";
+      }
+      return "denied";
     } catch {
       return "denied";
     }
@@ -77,15 +116,18 @@ export async function showMobileNotification(opts: {
   const cap = getCap();
   const localNotif = cap?.Plugins?.LocalNotifications;
 
-  if (cap?.isNativePlatform?.() && localNotif) {
+  if (isAndroidWebView() && localNotif) {
     try {
+      await ensureAndroidChannel(localNotif);
       await localNotif.schedule({
         notifications: [
           {
             id: Math.floor(Date.now() % 2_000_000_000),
             title: opts.title,
             body: opts.body,
+            channelId: "aven_alerts",
             smallIcon: "ic_launcher",
+            largeIcon: "ic_launcher",
             extra: { url: opts.url || "/notifications" },
           },
         ],

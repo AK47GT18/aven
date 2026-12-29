@@ -45,8 +45,6 @@ export default function JobsPage() {
   const [savedIds, setSavedIds] = useState<Record<string, string>>({});
   const [signedIn, setSignedIn] = useState(false);
 
-  const [profileDefaultApplied, setProfileDefaultApplied] = useState(false);
-
   const activeFilterCount =
     (level ? 1 : 0) +
     (category ? 1 : 0) +
@@ -106,7 +104,7 @@ export default function JobsPage() {
         const data = await fetchWithCache(
           cacheKey,
           () => fetch(`/api/jobs?${qsStr}`).then((r) => r.json()),
-          120_000
+          20_000
         );
         setPage(data.pagination?.page ?? 1);
         setTotalPages(data.pagination?.totalPages ?? 1);
@@ -128,24 +126,7 @@ export default function JobsPage() {
     if (q) setQuery(q);
     if (f) setCategory(f);
     loadSaved();
-
-    if (!q && !f && !profileDefaultApplied) {
-      fetchWithCache(
-        "shell:profile",
-        () =>
-          fetch("/api/profile", { credentials: "include" })
-            .then((r) => (r.ok ? r.json() : null))
-            .catch(() => null),
-        180_000
-      ).then((prof) => {
-        setProfileDefaultApplied(true);
-        const userField = prof?.profile?.field;
-        if (userField && userField !== "General") {
-          setCategory(userField);
-        }
-      });
-    }
-  }, [loadSaved, profileDefaultApplied]);
+  }, [loadSaved]);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {

@@ -143,24 +143,28 @@ export default function HomePage() {
       return;
     }
     setCheckingOnboarding(false);
-    getMobileNotificationPermission().then((perm) =>
-      setPushReady(perm === "granted")
-    );
+    const dismissed = localStorage.getItem("aven:alerts:dismissed");
+    if (dismissed) {
+      setPushReady(true);
+    } else {
+      getMobileNotificationPermission().then((perm) =>
+        setPushReady(perm === "granted")
+      );
+    }
     loadData();
   }, [loadData, router]);
 
   async function enableQuickAlerts() {
+    localStorage.setItem("aven:alerts:dismissed", "1");
+    setPushReady(true);
     const perm = await requestMobileNotificationPermission();
     if (perm === "granted") {
-      setPushReady(true);
       await navigator.serviceWorker?.register("/sw.js").catch(() => null);
       await showMobileNotification({
         title: "Aven Malawi Alerts Active",
         body: "You will get alerts when new jobs open or saved listings are closing.",
         url: "/notifications",
       });
-    } else {
-      router.push("/notifications");
     }
   }
 

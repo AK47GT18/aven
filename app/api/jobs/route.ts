@@ -131,7 +131,7 @@ export async function GET(request: Request) {
   const [items, total] = await Promise.all([
     prisma.job.findMany({
       where,
-      orderBy: [{ deadline: "asc" }, { createdAt: "desc" }],
+      orderBy: [{ createdAt: "desc" }, { postedAt: "desc" }],
       skip: (page - 1) * limit,
       take: limit,
       select: {

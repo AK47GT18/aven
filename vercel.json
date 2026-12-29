@@ -18,6 +18,10 @@
       "schedule": "0 16 * * *"
     },
     {
+      "path": "/api/cron/scrape",
+      "schedule": "0 22 * * *"
+    },
+    {
       "path": "/api/cron/notify",
       "schedule": "0 6 * * *"
     }

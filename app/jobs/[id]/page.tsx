@@ -66,6 +66,10 @@ function JobDetailContent({
   const [savedId, setSavedId] = useState<string | null>(null);
   const [signedIn, setSignedIn] = useState(false);
   const [showAllLinks, setShowAllLinks] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("Expired or already closed");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportSending, setReportSending] = useState(false);
   const [reportStatus, setReportStatus] = useState<string | null>(null);
 
   useEffect(() => {
@@ -123,15 +127,30 @@ function JobDetailContent({
     }
   }
 
-  async function handleReport(reason: string) {
-    const res = await fetch("/api/reports", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ itemType: "job", jobId: id, reason }),
-    });
-    setReportStatus(
-      res.ok ? "Report sent to admins. Thank you!" : "Could not submit report."
-    );
+  async function handleReportSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setReportSending(true);
+    try {
+      const res = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          itemType: "job",
+          jobId: id,
+          reason: reportReason,
+          details: reportDetails.trim() || null,
+        }),
+      });
+      if (res.ok) {
+        setReportStatus("Anonymous report sent to admins. Thank you!");
+        setReportOpen(false);
+        setReportDetails("");
+      } else {
+        setReportStatus("Could not submit report.");
+      }
+    } finally {
+      setReportSending(false);
+    }
   }
 
   if (loading) {
@@ -493,17 +512,72 @@ function JobDetailContent({
           </div>
         </section>
 
-        {/* Report */}
-        <div className="flex items-center justify-between text-xs pt-1">
-          <button
-            type="button"
-            onClick={() => handleReport("Expired or suspected scam")}
-            className="inline-flex items-center gap-1.5 text-red-600 font-semibold hover:underline"
-          >
-            <Flag className="w-3.5 h-3.5" /> Report listing
-          </button>
-          {reportStatus && (
-            <span className="text-[#16A34A] font-semibold">{reportStatus}</span>
+        {/* Anonymous Report */}
+        <div className="space-y-3 pt-1">
+          <div className="flex items-center justify-between text-xs">
+            <button
+              type="button"
+              onClick={() => setReportOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 text-red-600 font-semibold hover:underline"
+            >
+              <Flag className="w-3.5 h-3.5" /> Report listing
+            </button>
+            {reportStatus && (
+              <span className="text-[#16A34A] font-semibold">{reportStatus}</span>
+            )}
+          </div>
+
+          {reportOpen && (
+            <form
+              onSubmit={handleReportSubmit}
+              className="rounded-2xl bg-white border border-[#E2E8F0] p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#0F172A]">
+                  Report this listing (anonymous)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setReportOpen(false)}
+                  className="text-xs text-[#64748B]"
+                >
+                  Cancel
+                </button>
+              </div>
+              <select
+                value={reportReason}
+                onChange={(e) => setReportReason(e.target.value)}
+                className="w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#0F172A] outline-none focus:border-[#16A34A]"
+              >
+                <option value="Expired or already closed">
+                  Expired or already closed
+                </option>
+                <option value="Suspected scam or asking for money">
+                  Suspected scam or asking for money
+                </option>
+                <option value="Broken or wrong application link">
+                  Broken or wrong application link
+                </option>
+                <option value="Wrong details or duplicate listing">
+                  Wrong details or duplicate listing
+                </option>
+                <option value="Other issue">Other issue</option>
+              </select>
+              <textarea
+                rows={2}
+                placeholder="Optional details (no personal info needed)..."
+                value={reportDetails}
+                onChange={(e) => setReportDetails(e.target.value)}
+                className="w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:border-[#16A34A]"
+              />
+              <button
+                type="submit"
+                disabled={reportSending}
+                className="rounded-full bg-red-600 text-white px-4 py-2 text-xs font-bold hover:bg-red-700 disabled:opacity-60"
+              >
+                {reportSending ? "Sending..." : "Submit Anonymous Report"}
+              </button>
+            </form>
           )}
         </div>
       </div>

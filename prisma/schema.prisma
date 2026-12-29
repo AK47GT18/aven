@@ -358,7 +358,7 @@ model InstitutionProgramme {
 
 model SystemSettings {
   id                  String   @id @default("default")
-  cronHoursUtc        String   @default("04:00, 08:00, 12:00, 16:00")
+  cronHoursUtc        String   @default("04:00, 08:00, 12:00, 16:00, 22:00")
   cronEnabled         Boolean  @default(true)
   expiryDays          Int      @default(30)
   maxJobsPerSource    Int      @default(30)
