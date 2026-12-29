@@ -91,7 +91,7 @@ export default function AdminDashboard({
   const [adminOtpSent, setAdminOtpSent] = useState(false);
   const [adminOtpCode, setAdminOtpCode] = useState("");
   const [systemSettings, setSystemSettings] = useState({
-    cronHoursUtc: "04:00, 08:00, 12:00, 16:00, 22:00",
+    cronHoursUtc: "04:00, 06:00, 08:00, 10:00, 12:00, 14:00, 16:00, 18:00",
     cronEnabled: true,
     expiryDays: 30,
     maxJobsPerSource: 30,

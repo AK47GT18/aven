@@ -8,6 +8,7 @@ import {
 } from "../jobs-maintenance";
 import { SCRAPER_REGISTRY } from "./index";
 import {
+  extractExperienceYears,
   inferField,
   isAllowedByRobots,
   isNonJobDocumentTitle,
@@ -160,6 +161,11 @@ export async function runScrapeBatch(options?: {
             skipped += 1;
             continue;
           }
+          const inferredExp =
+            job.experienceYears ??
+            extractExperienceYears(
+              `${job.requirements ?? ""}\n${job.description}`
+            );
           await prisma.job.update({
             where: { id: existing.id },
             data: {
@@ -170,6 +176,7 @@ export async function runScrapeBatch(options?: {
               level: job.level ?? undefined,
               field: job.field ?? undefined,
               district: job.district ?? undefined,
+              experienceYears: inferredExp ?? undefined,
               deadline: job.deadline ?? null,
               postedAt: job.postedAt ?? undefined,
               applyUrl: job.applyUrl ?? undefined,
@@ -228,7 +235,11 @@ export async function runScrapeBatch(options?: {
               level: job.level ?? null,
               field: job.field ?? null,
               district: job.district ?? null,
-              experienceYears: job.experienceYears ?? null,
+              experienceYears:
+                job.experienceYears ??
+                extractExperienceYears(
+                  `${job.requirements ?? ""}\n${job.description}`
+                ),
               salary: job.salary ?? null,
               employmentType: job.employmentType ?? null,
               deadline: job.deadline ?? null,

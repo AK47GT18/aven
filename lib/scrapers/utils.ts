@@ -433,30 +433,100 @@ export function inferLevel(text: string): string | null {
 
 export function inferField(text: string): string | null {
   const rules: Array<[RegExp, string]> = [
-    [/\b(?:ict|it\s+officer|it\s+support|information\s+technology|techops|technology\s+operations|software|developer|programmer|database|dba|infrastructure|network|cybersecurity|data\s+scientist|data\s+analyst|systems?\s+admin|business\s+intelligence|coremis|echannels|helpdesk|devops|cloud|web\s+developer)\b/gi, "ICT and Computer Science"],
-    [/\b(?:accountant|accounting|auditor|audit|finance|financial|tax|payroll|budget|treasury|credit\s+origination|loan\s+officer|debt\s+recovery)\b/gi, "Accounting and Finance"],
-    [/\b(?:nurse|midwife|clinical\s+officer|medical|doctor|gynaecologist|obstetrician|pharmac|laboratory|public\s+health|nutrition|caregiver|health)\b/gi, "Medicine and Health"],
-    [/\b(?:human\s+resources?|hr\b|recruitment|talent|people\s+operations)\b/gi, "Human Resource Management"],
-    [/\b(?:procurement|logistics|supply\s+chain|stores|warehous(?:e|ing))\b/gi, "Procurement and Logistics"],
-    [/\b(?:marketing|communications|public\s+relations|sales|brand|cashier|shop\s+assistant|retail|merchandiser|social\s+media|digital\s+and\s+events)\b/gi, "Marketing and Communications"],
-    [/\b(?:teacher|lecturer|education|tutor|headteacher|professor|academic)\b/gi, "Education"],
-    [/\b(?:civil\s+engineer|electrical\s+engineer|mechanical\s+engineer|quantity\s+surveyor|architect|engineering)\b/gi, "Engineering"],
-    [/\b(?:agricult|agronom|livestock|veterinary|forestry|fisheries|farm\s+worker|gardener|irrigation)\b/gi, "Agriculture"],
-    [/\b(?:lawyer|legal|advocate|paralegal|compliance|shariah)\b/gi, "Law"],
-    [/\b(?:driver|chauffeur|courier|transport|rider|delivery|truck|bus\s+driver|heavy\s+goods|forklift|psv)\b/gi, "Transport and Logistics"],
-    [/\b(?:maid|housekeeper|househelp|house\s+help|nanny|domestic|cleaner|janitor|laundry|cook|chef|kitchen|waiter|waitress|steward|hospitality|hotel|lodge|caretaker|front\s+desk)\b/gi, "Hospitality and Domestic"],
-    [/\b(?:carpenter|plumber|electrician|welder|mechanic|bricklayer|mason|painter|tailor|artisan|technician|handyman|maintenance|fitter|operator)\b/gi, "Trades and Technical"],
-    [/\b(?:security\s+guard|watchman|messenger|office\s+assistant|receptionist|clerk|general\s+worker|labourer|laborer|porter|attendant|administration\s+officer|administrative\s+officer)\b/gi, "General and Support"],
+    [
+      /\b(?:ict|it\s+officer|it\s+support|information\s+technology|techops|technology\s+operations|software|developer|programmer|database|dba|infrastructure|network|cybersecurity|data\s+scientist|data\s+analyst|systems?\s+admin|business\s+intelligence|coremis|echannels|helpdesk|devops|cloud|web\s+developer)\b/gi,
+      "ICT and Computer Science",
+    ],
+    [
+      /\b(?:land\s+registrar|land\s+administration|land\s+economy|land\s+management|land\s+survey(?:or|ing)?|real\s+estate|quantity\s+survey(?:or|ing)?|architect(?:ure)?|urban\s+planning|town\s+planning|built\s+environment|construction)\b/gi,
+      "Construction and Built Environment",
+    ],
+    [
+      /\b(?:food\s+security|food\s+and\s+economic\s+security|livelihoods?|humanitarian|nutrition(?:ist)?|resilience\s+programme|cash\s+programming)\b/gi,
+      "Food Security and Nutrition (FSN)",
+    ],
+    [
+      /\b(?:accountant|accounting|auditor|internal\s+audit|finance\s+manager|finance\s+officer|financial\s+controller|tax\b|payroll|budget\s+officer|treasury|credit\s+origination|loan\s+officer|debt\s+recovery)\b/gi,
+      "Accounting and Finance",
+    ],
+    [
+      /\b(?:nurse|midwife|clinical\s+officer|medical\s+officer|doctor|gynaecologist|obstetrician|pharmac(?:ist|y)|laboratory\s+technician|public\s+health|caregiver)\b/gi,
+      "Medicine and Health",
+    ],
+    [
+      /\b(?:human\s+resources?|hr\s+(?:officer|manager|assistant|business\s+partner)|recruitment|talent\s+acquisition|people\s+operations)\b/gi,
+      "Human Resource Management",
+    ],
+    [
+      /\b(?:procurement|logistics|supply\s+chain|stores\s+officer|warehous(?:e|ing))\b/gi,
+      "Procurement and Logistics",
+    ],
+    [
+      /\b(?:marketing|communications|public\s+relations|sales\s+(?:officer|manager|representative|executive)|brand\s+manager|cashier|shop\s+assistant|retail|merchandiser|social\s+media|digital\s+and\s+events)\b/gi,
+      "Marketing and Communications",
+    ],
+    [
+      /\b(?:teacher|lecturer|tutor|headteacher|professor|vice-chancellor|dean\b|secondary\s+school|primary\s+school)\b/gi,
+      "Education",
+    ],
+    [
+      /\b(?:civil\s+engineer|electrical\s+engineer|mechanical\s+engineer|agricultural\s+engineer|water\s+engineer|structural\s+engineer|engineering)\b/gi,
+      "Engineering",
+    ],
+    [
+      /\b(?:agricult(?:ure|ural)|agronom(?:y|ist)|livestock|veterinary|forestry|fisheries|farm\s+worker|gardener|irrigation)\b/gi,
+      "Agriculture and Natural Resources",
+    ],
+    [
+      /\b(?:lawyer|legal\s+(?:clerk|officer|counsel|advisor|manager)|advocate|paralegal|company\s+secretary|magistrate|attorney|shariah\s+compliance)\b/gi,
+      "Law",
+    ],
+    [
+      /\b(?:social\s+sciences?|development\s+studies|monitoring\s+and\s+evaluation|\bmeal\b|social\s+protection|community\s+development|gender\s+(?:analysis|officer)|child\s+protection|program(?:me)?\s+(?:officer|coordinator|manager))\b/gi,
+      "Social Sciences and Development",
+    ],
+    [
+      /\b(?:business\s+administration|business\s+development|operations\s+manager|director\s+[\-–]\s+operations|office\s+manager|general\s+manager)\b/gi,
+      "Business and Management",
+    ],
+    [
+      /\b(?:driver|chauffeur|courier|transport|rider|delivery|truck|bus\s+driver|heavy\s+goods|forklift|psv)\b/gi,
+      "Transport and Logistics",
+    ],
+    [
+      /\b(?:maid|housekeeper|househelp|house\s+help|nanny|domestic|cleaner|janitor|laundry|cook|chef|kitchen|waiter|waitress|steward|hospitality|hotel|lodge|caretaker|front\s+desk)\b/gi,
+      "Hospitality and Domestic",
+    ],
+    [
+      /\b(?:carpenter|plumber|electrician|welder|mechanic|bricklayer|mason|painter|tailor|artisan|technician|handyman|maintenance|fitter|operator)\b/gi,
+      "Trades and Technical",
+    ],
+    [
+      /\b(?:security\s+guard|watchman|messenger|office\s+assistant|receptionist|clerk|general\s+worker|labourer|laborer|porter|attendant|administration\s+officer|administrative\s+officer)\b/gi,
+      "General and Support",
+    ],
   ];
 
   // 1. Prioritize the job title line so org names or body words don't override the role itself.
-  const titleHead = (text.split(/\r?\n/)[0] ?? text).slice(0, 120).toLowerCase();
+  const titleHead = (text.split(/\r?\n/)[0] ?? text).slice(0, 140).toLowerCase();
   for (const [pattern, field] of rules) {
     pattern.lastIndex = 0;
     if (pattern.test(titleHead)) return field;
   }
 
-  // 2. Fall back to frequency scoring across the full text
+  // 2. Check explicit qualification/degree line before general body text
+  const qualMatch = text.match(
+    /(?:degree|diploma|certificate|qualification)[^\n]{0,140}/i
+  );
+  if (qualMatch) {
+    const qualText = qualMatch[0].toLowerCase();
+    for (const [pattern, field] of rules) {
+      pattern.lastIndex = 0;
+      if (pattern.test(qualText)) return field;
+    }
+  }
+
+  // 3. Fall back to frequency scoring across the full text
   const lower = text.toLowerCase();
   let bestField: string | null = null;
   let bestCount = 0;
@@ -476,6 +546,68 @@ const SCRAPER_EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 const SCRAPER_PHONE_RE = /(?:\+265|0)(?:[\s-]?\d){8,10}/g;
 const SCRAPER_POSTAL_RE =
   /\b(?:P\.?\s*O\.?\s*Box|Private\s+Bag)\s+[A-Z0-9\-/]+(?:,\s*[A-Za-z\s]+)?/gi;
+
+const WORD_NUMBERS: Record<string, number> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  fifteen: 15,
+};
+
+/**
+ * Extracts minimum required years of experience from numeric ("3+ years", "1 - 2 years")
+ * or worded ("three years", "at least two (2) years") text.
+ */
+export function extractExperienceYears(text: string | undefined | null): number | null {
+  if (!text) return null;
+  const normalized = text.replace(/[–—]/g, "-");
+
+  // e.g. "1 - 2 years experience", "at least 5+ years of experience", "minimum of 3 yrs"
+  const numMatch = normalized.match(
+    /(?:at\s+least|minimum(?:\s+of)?|with)?\s*(\d{1,2})\s*(?:\+|(?:\s*-\s*\d{1,2}))?\s*(?:years?|yrs?)(?:\s+of)?\s+(?:relevant\s+|practical\s+|professional\s+|work\s+|technical\s+)?experienc/i
+  );
+  if (numMatch) {
+    const n = Number(numMatch[1]);
+    if (n >= 0 && n <= 25) return n;
+  }
+
+  // e.g. "experience: 3 years" or "experience of 2+ years"
+  const revNumMatch = normalized.match(
+    /experienc(?:e|ing)\s*(?:of|:|for)?\s*(?:at\s+least|minimum\s+of)?\s*(\d{1,2})\s*(?:\+|(?:\s*-\s*\d{1,2}))?\s*(?:years?|yrs?)/i
+  );
+  if (revNumMatch) {
+    const n = Number(revNumMatch[1]);
+    if (n >= 0 && n <= 25) return n;
+  }
+
+  // Worded numbers: "three (3) years", "at least five years of experience"
+  const wordMatch = normalized.match(
+    /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen)\s*(?:\(\s*\d{1,2}\s*\))?\s*(?:years?|yrs?)(?:\s+of)?\s+(?:relevant\s+|practical\s+|professional\s+|work\s+|technical\s+)?experienc/i
+  );
+  if (wordMatch) {
+    const n = WORD_NUMBERS[wordMatch[1].toLowerCase()];
+    if (n !== undefined) return n;
+  }
+
+  const revWordMatch = normalized.match(
+    /experienc(?:e|ing)\s*(?:of|:|for)?\s*(?:at\s+least|minimum\s+of)?\s*\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen)\b\s*(?:\(\s*\d{1,2}\s*\))?\s*(?:years?|yrs?)/i
+  );
+  if (revWordMatch) {
+    const n = WORD_NUMBERS[revWordMatch[1].toLowerCase()];
+    if (n !== undefined) return n;
+  }
+
+  return null;
+}
 
 export function extractClosingDeadline(text: string | undefined | null): Date | null {
   if (!text) return null;

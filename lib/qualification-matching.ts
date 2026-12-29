@@ -51,9 +51,11 @@ export const QUALIFICATION_LINK_RULES: QualificationLinkRule[] = [
   {
     pattern: /\b(?:business\s+admin|commerce|bba|mba|management|entrepreneur|economics|public\s+admin)/i,
     relatedFields: [
+      "Business and Management",
       "Business Administration",
       "General and Support",
       "Accounting and Finance",
+      "Banking and Insurance",
       "Marketing and Communications",
       "Human Resource Management",
       "Procurement and Logistics",
@@ -158,7 +160,14 @@ export const QUALIFICATION_LINK_RULES: QualificationLinkRule[] = [
   },
   {
     pattern: /\b(?:nurs|medic|health|clinic|pharmac|lab|public\s+health|nutrition|mbbs|doctor)/i,
-    relatedFields: ["Medicine and Health"],
+    relatedFields: [
+      "Medicine and Health",
+      "Nursing and Midwifery",
+      "Medicine and Clinical Sciences",
+      "Pharmacy and Laboratory",
+      "Public Health",
+      "Food Security and Nutrition (FSN)",
+    ],
     keywords: [
       "nurse",
       "midwife",
@@ -175,8 +184,16 @@ export const QUALIFICATION_LINK_RULES: QualificationLinkRule[] = [
     ],
   },
   {
-    pattern: /\b(?:engineer|civil|electrical|mechanical|architect|quantity\s+survey|artisan|trade|technic)/i,
-    relatedFields: ["Engineering", "Trades and Technical", "ICT and Computer Science"],
+    pattern: /\b(?:engineer|civil|electrical|mechanical|architect|quantity\s+survey|land\s+survey|land\s+admin|land\s+economy|real\s+estate|built\s+environment|construction|artisan|trade|technic)/i,
+    relatedFields: [
+      "Engineering",
+      "Civil Engineering",
+      "Electrical Engineering",
+      "Mechanical Engineering",
+      "Construction and Built Environment",
+      "Trades and Technical",
+      "ICT and Computer Science",
+    ],
     keywords: [
       "engineer",
       "engineering",
@@ -184,6 +201,11 @@ export const QUALIFICATION_LINK_RULES: QualificationLinkRule[] = [
       "electrical",
       "mechanical",
       "quantity surveyor",
+      "land surveyor",
+      "land administration",
+      "land economy",
+      "land registrar",
+      "real estate",
       "architect",
       "technician",
       "maintenance",
@@ -220,8 +242,16 @@ export const QUALIFICATION_LINK_RULES: QualificationLinkRule[] = [
     ],
   },
   {
-    pattern: /\b(?:agric|agronom|livestock|veterinar|forest|fisheries|environ|natural\s+resources)/i,
-    relatedFields: ["Agriculture"],
+    pattern: /\b(?:agric|agronom|livestock|veterinar|forest|fisheries|environ|natural\s+resources|food\s+security|livelihood|humanitarian|social\s+science|development\s+studies)/i,
+    relatedFields: [
+      "Agriculture and Natural Resources",
+      "Agriculture",
+      "Food Security and Nutrition (FSN)",
+      "Social Sciences and Development",
+      "Environmental Management",
+      "Veterinary and Fisheries",
+      "Water and Sanitation",
+    ],
     keywords: [
       "agriculture",
       "agricultural",
@@ -232,6 +262,12 @@ export const QUALIFICATION_LINK_RULES: QualificationLinkRule[] = [
       "forestry",
       "irrigation",
       "field officer",
+      "food security",
+      "livelihoods",
+      "humanitarian",
+      "resilience",
+      "monitoring and evaluation",
+      "program officer",
     ],
   },
   {

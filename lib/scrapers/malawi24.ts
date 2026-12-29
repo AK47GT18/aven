@@ -117,9 +117,19 @@ export const scrapeMalawi24Jobs: SiteScraper = async () => {
           ? "Internship"
           : "Full-time";
 
-        const extApply = d$("a[href^='mailto:'], a[href*='apply']")
-          .first()
-          .attr("href");
+        const extApply = d$("a[href^='mailto:'], a[href]")
+          .map((_, el) => d$(el).attr("href") || "")
+          .get()
+          .find((href) => {
+            if (!href) return false;
+            if (href.startsWith("mailto:")) return true;
+            if (!/apply|careers|jobs|recruit|forms\.gle|docs\.google\.com\/forms/i.test(href)) {
+              return false;
+            }
+            return !/wa\.me|whatsapp\.com|facebook\.com|twitter\.com|x\.com|linkedin\.com\/share|t\.me\/share|malawi24\.com/i.test(
+              href
+            );
+          });
         if (extApply) {
           job.applyUrl = extApply.startsWith("mailto:")
             ? extApply

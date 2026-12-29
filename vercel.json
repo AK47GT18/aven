@@ -7,19 +7,31 @@
     },
     {
       "path": "/api/cron/scrape?batch=1",
-      "schedule": "0 8 * * *"
+      "schedule": "0 6 * * *"
     },
     {
       "path": "/api/cron/scrape?batch=2",
-      "schedule": "0 12 * * *"
+      "schedule": "0 8 * * *"
     },
     {
       "path": "/api/cron/scrape?batch=3",
+      "schedule": "0 10 * * *"
+    },
+    {
+      "path": "/api/cron/scrape?batch=0",
+      "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/cron/scrape?batch=1",
+      "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/cron/scrape?batch=2",
       "schedule": "0 16 * * *"
     },
     {
-      "path": "/api/cron/scrape",
-      "schedule": "0 20 * * *"
+      "path": "/api/cron/scrape?batch=3",
+      "schedule": "0 18 * * *"
     },
     {
       "path": "/api/cron/notify",
