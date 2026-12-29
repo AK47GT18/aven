@@ -347,28 +347,26 @@ export async function runScrapeBatch(options?: {
       const itemsFound = jobs.length + scholarships.length;
       const status = itemsFound === 0 ? "empty" : "success";
 
-      await prisma.$transaction([
-        prisma.scrapeRun.create({
-          data: {
-            sourceId: source.id,
-            startedAt: runStarted,
-            finishedAt: new Date(),
-            status,
-            itemsFound,
-            itemsCreated: created,
-            itemsUpdated: updated,
-            itemsSkipped: skipped,
-            duplicatesFlagged,
-          },
-        }),
-        prisma.source.update({
-          where: { id: source.id },
-          data: {
-            lastScrapedAt: new Date(),
-            lastStatus: status,
-          },
-        }),
-      ]);
+      await prisma.scrapeRun.create({
+        data: {
+          sourceId: source.id,
+          startedAt: runStarted,
+          finishedAt: new Date(),
+          status,
+          itemsFound,
+          itemsCreated: created,
+          itemsUpdated: updated,
+          itemsSkipped: skipped,
+          duplicatesFlagged,
+        },
+      });
+      await prisma.source.update({
+        where: { id: source.id },
+        data: {
+          lastScrapedAt: new Date(),
+          lastStatus: status,
+        },
+      });
 
       results.push({
         source: source.name,

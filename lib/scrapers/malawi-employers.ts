@@ -51,6 +51,17 @@ function createHtmlEmployerScraper(cfg: EmployerConfig): SiteScraper {
         return;
       }
 
+      const uploadDateMatch = href.match(/\/uploads\/(20\d{2})\/(\d{2})\//);
+      const inferredPostedAt = uploadDateMatch
+        ? new Date(
+            Date.UTC(
+              Number(uploadDateMatch[1]),
+              Number(uploadDateMatch[2]) - 1,
+              15
+            )
+          )
+        : undefined;
+
       seen.add(href);
       jobs.push({
         title: title.replace(/\s+More Details$/i, "").trim(),
@@ -59,6 +70,7 @@ function createHtmlEmployerScraper(cfg: EmployerConfig): SiteScraper {
         district: inferDistrict(containerText) ?? cfg.defaultDistrict ?? "Malawi",
         deadline:
           extractClosingDeadline(containerText) ?? parseDateLoose(containerText),
+        postedAt: inferredPostedAt,
         applyUrl: href,
         sourceUrl: href,
       });
