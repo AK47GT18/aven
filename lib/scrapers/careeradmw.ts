@@ -123,8 +123,8 @@ export const scrapeCareerAdMw: SiteScraper = async () => {
         const formatted = formatJobDetailsWithContacts(cleaned);
         job.description = formatted.description;
         job.requirements = formatted.requirements;
-        job.level = job.level ?? inferLevel(cleaned);
-        job.field = job.field ?? inferField(cleaned);
+        job.level = inferLevel(`${job.title} ${cleaned}`) ?? job.level;
+        job.field = inferField(`${job.title} ${cleaned}`) ?? job.field;
         job.district = job.district ?? inferDistrict(cleaned);
         job.deadline =
           extractClosingDeadline(cleaned) ??

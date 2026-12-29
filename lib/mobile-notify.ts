@@ -106,6 +106,21 @@ export async function requestMobileNotificationPermission(): Promise<
   return Notification.requestPermission();
 }
 
+let notifSeq = 1;
+
+function nextNotifId(tag?: string): number {
+  if (tag) {
+    let hash = 0;
+    for (let i = 0; i < tag.length; i++) {
+      hash = (hash * 31 + tag.charCodeAt(i)) | 0;
+    }
+    const positive = Math.abs(hash) % 1_900_000_000;
+    if (positive > 0) return positive;
+  }
+  notifSeq = (notifSeq + 1) % 10000;
+  return Math.floor((Date.now() % 1_000_000_000) + notifSeq);
+}
+
 export async function showMobileNotification(opts: {
   title: string;
   body: string;
@@ -122,7 +137,7 @@ export async function showMobileNotification(opts: {
       await localNotif.schedule({
         notifications: [
           {
-            id: Math.floor(Date.now() % 2_000_000_000),
+            id: nextNotifId(opts.tag),
             title: opts.title,
             body: opts.body,
             channelId: "aven_alerts",

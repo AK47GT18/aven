@@ -172,31 +172,127 @@ function AppShellInner({
       try {
         const perm = await getMobileNotificationPermission();
 
-        // 1. Newly opened position
-        const res = await fetch("/api/jobs?limit=1");
-        if (res.ok) {
-          const data = await res.json();
-          const latest = data?.items?.[0];
-          if (latest?.id) {
-            const lastSeenId = localStorage.getItem("aven:last-notified-job-id");
-            if (!lastSeenId) {
-              localStorage.setItem("aven:last-notified-job-id", latest.id);
-            } else if (lastSeenId !== latest.id) {
-              localStorage.setItem("aven:last-notified-job-id", latest.id);
-              localStorage.removeItem("aven:notifications:readAt");
-              setNotifRead(false);
-              const title = `New Position: ${latest.title}`;
-              const body = `${latest.company}${
-                latest.district ? ` · ${latest.district}` : ""
-              }`;
-              setInAppToast({ title, body, url: `/jobs/${latest.id}` });
-              if (perm === "granted") {
-                await showMobileNotification({
-                  title,
-                  body,
-                  url: `/jobs/${latest.id}`,
-                  tag: `job-${latest.id}`,
-                });
+        // 1. Check role/qualification-matched jobs first for signed-in users
+        let handledMatched = false;
+        const matchRes = await fetch("/api/matches", {
+          credentials: "include",
+          cache: "no-store",
+        }).catch(() => null);
+
+        if (matchRes && matchRes.ok) {
+          const matchData = await matchRes.json().catch(() => null);
+          const matchedJobs: Array<{
+            id: string;
+            title: string;
+            company: string;
+            district?: string | null;
+            createdAt?: string;
+          }> = [
+            ...(matchData?.exactJobs ?? []),
+            ...(matchData?.relatedJobs ?? []),
+          ];
+
+          if (matchData?.profileComplete && matchedJobs.length > 0) {
+            handledMatched = true;
+            const rawSeen = localStorage.getItem("aven:notified-match-ids");
+            const seenIds: string[] = rawSeen ? JSON.parse(rawSeen) : [];
+            const seenSet = new Set(seenIds);
+
+            if (!rawSeen) {
+              // First initialization: notify at most 1 very recent match (<6h), seed the rest
+              const sixHoursAgo = Date.now() - 6 * 60 * 60 * 1000;
+              const fresh = matchedJobs.find(
+                (j) => j.createdAt && new Date(j.createdAt).getTime() >= sixHoursAgo
+              );
+              localStorage.setItem(
+                "aven:notified-match-ids",
+                JSON.stringify(matchedJobs.map((j) => j.id).slice(0, 100))
+              );
+              if (fresh) {
+                localStorage.removeItem("aven:notifications:readAt");
+                setNotifRead(false);
+                const title = `Role Match: ${fresh.title}`;
+                const body = `${fresh.company}${
+                  fresh.district ? ` · ${fresh.district}` : ""
+                }`;
+                setInAppToast({ title, body, url: `/jobs/${fresh.id}` });
+                if (perm === "granted") {
+                  await showMobileNotification({
+                    title,
+                    body,
+                    url: `/jobs/${fresh.id}`,
+                    tag: `match-${fresh.id}`,
+                  });
+                }
+              }
+            } else {
+              const unseen = matchedJobs.filter((j) => !seenSet.has(j.id));
+              if (unseen.length > 0) {
+                const updatedIds = [
+                  ...unseen.map((j) => j.id),
+                  ...seenIds,
+                ].slice(0, 100);
+                localStorage.setItem(
+                  "aven:notified-match-ids",
+                  JSON.stringify(updatedIds)
+                );
+                localStorage.removeItem("aven:notifications:readAt");
+                setNotifRead(false);
+
+                const top = unseen[0];
+                const title =
+                  unseen.length > 1
+                    ? `${unseen.length} New Matches: ${top.title}`
+                    : `Role Match: ${top.title}`;
+                const body = `${top.company}${
+                  top.district ? ` · ${top.district}` : ""
+                }`;
+                setInAppToast({ title, body, url: `/jobs/${top.id}` });
+
+                if (perm === "granted") {
+                  for (const job of unseen.slice(0, 3)) {
+                    await showMobileNotification({
+                      title: `Role Match: ${job.title}`,
+                      body: `${job.company}${
+                        job.district ? ` · ${job.district}` : ""
+                      }`,
+                      url: `/jobs/${job.id}`,
+                      tag: `match-${job.id}`,
+                    });
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // Fallback for guests or incomplete profiles: newest general job
+        if (!handledMatched) {
+          const res = await fetch("/api/jobs?limit=1", { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            const latest = data?.items?.[0];
+            if (latest?.id) {
+              const lastSeenId = localStorage.getItem("aven:last-notified-job-id");
+              if (!lastSeenId) {
+                localStorage.setItem("aven:last-notified-job-id", latest.id);
+              } else if (lastSeenId !== latest.id) {
+                localStorage.setItem("aven:last-notified-job-id", latest.id);
+                localStorage.removeItem("aven:notifications:readAt");
+                setNotifRead(false);
+                const title = `New Position: ${latest.title}`;
+                const body = `${latest.company}${
+                  latest.district ? ` · ${latest.district}` : ""
+                }`;
+                setInAppToast({ title, body, url: `/jobs/${latest.id}` });
+                if (perm === "granted") {
+                  await showMobileNotification({
+                    title,
+                    body,
+                    url: `/jobs/${latest.id}`,
+                    tag: `job-${latest.id}`,
+                  });
+                }
               }
             }
           }
@@ -246,9 +342,18 @@ function AppShellInner({
 
     const initialTimer = setTimeout(checkAlerts, 2000);
     const interval = setInterval(checkAlerts, 60_000);
+    const onResume = () => {
+      if (document.visibilityState === "visible") {
+        void checkAlerts();
+      }
+    };
+    document.addEventListener("visibilitychange", onResume);
+    window.addEventListener("focus", onResume);
     return () => {
       clearTimeout(initialTimer);
       clearInterval(interval);
+      document.removeEventListener("visibilitychange", onResume);
+      window.removeEventListener("focus", onResume);
     };
   }, []);
 

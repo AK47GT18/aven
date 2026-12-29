@@ -432,27 +432,44 @@ export function inferLevel(text: string): string | null {
 }
 
 export function inferField(text: string): string | null {
-  const lower = text.toLowerCase();
   const rules: Array<[RegExp, string]> = [
-    [/accountant|accounting|auditor|audit|finance|financial|tax\b|payroll|budget/, "Accounting and Finance"],
-    [/software|developer|programmer|ict\b|\bit\b|network|cybersecurity|data scientist|systems admin/, "ICT and Computer Science"],
-    [/nurse|midwife|clinical officer|medical|doctor|pharmac|laboratory|public health|nutrition/, "Medicine and Health"],
-    [/human resource|\bhr\b|recruitment|talent|people operations/, "Human Resource Management"],
-    [/procurement|logistics|supply chain|stores|warehouse/, "Procurement and Logistics"],
-    [/marketing|communications|public relations|sales|brand|cashier|shop assistant|retail|merchandiser/, "Marketing and Communications"],
-    [/teacher|lecturer|education|tutor|headteacher/, "Education"],
-    [/civil engineer|electrical engineer|mechanical engineer|quantity surveyor|architect/, "Engineering"],
-    [/agricult|agronom|livestock|veterinary|forestry|fisheries|farm\s+worker|gardener/, "Agriculture"],
-    [/lawyer|legal|advocate|paralegal|compliance/, "Law"],
-    [/driver|chauffeur|courier|transport|rider|delivery|truck|bus\s+driver|heavy\s+goods|forklift|psv\b/, "Transport and Logistics"],
-    [/maid|housekeeper|househelp|house\s+help|nanny|domestic|cleaner|janitor|laundry|cook|chef|kitchen|waiter|waitress|steward|hospitality|hotel|lodge|caretaker/, "Hospitality and Domestic"],
-    [/carpenter|plumber|electrician|welder|mechanic|bricklayer|mason|painter|tailor|artisan|technician|handyman|maintenance|fitter/, "Trades and Technical"],
-    [/security\s+guard|watchman|messenger|office\s+assistant|receptionist|clerk|general\s+worker|labourer|laborer|cleaner|porter|attendant/, "General and Support"],
+    [/\b(?:ict|it\s+officer|it\s+support|information\s+technology|techops|technology\s+operations|software|developer|programmer|database|dba|infrastructure|network|cybersecurity|data\s+scientist|data\s+analyst|systems?\s+admin|business\s+intelligence|coremis|echannels|helpdesk|devops|cloud|web\s+developer)\b/gi, "ICT and Computer Science"],
+    [/\b(?:accountant|accounting|auditor|audit|finance|financial|tax|payroll|budget|treasury|credit\s+origination|loan\s+officer|debt\s+recovery)\b/gi, "Accounting and Finance"],
+    [/\b(?:nurse|midwife|clinical\s+officer|medical|doctor|gynaecologist|obstetrician|pharmac|laboratory|public\s+health|nutrition|caregiver|health)\b/gi, "Medicine and Health"],
+    [/\b(?:human\s+resources?|hr\b|recruitment|talent|people\s+operations)\b/gi, "Human Resource Management"],
+    [/\b(?:procurement|logistics|supply\s+chain|stores|warehous(?:e|ing))\b/gi, "Procurement and Logistics"],
+    [/\b(?:marketing|communications|public\s+relations|sales|brand|cashier|shop\s+assistant|retail|merchandiser|social\s+media|digital\s+and\s+events)\b/gi, "Marketing and Communications"],
+    [/\b(?:teacher|lecturer|education|tutor|headteacher|professor|academic)\b/gi, "Education"],
+    [/\b(?:civil\s+engineer|electrical\s+engineer|mechanical\s+engineer|quantity\s+surveyor|architect|engineering)\b/gi, "Engineering"],
+    [/\b(?:agricult|agronom|livestock|veterinary|forestry|fisheries|farm\s+worker|gardener|irrigation)\b/gi, "Agriculture"],
+    [/\b(?:lawyer|legal|advocate|paralegal|compliance|shariah)\b/gi, "Law"],
+    [/\b(?:driver|chauffeur|courier|transport|rider|delivery|truck|bus\s+driver|heavy\s+goods|forklift|psv)\b/gi, "Transport and Logistics"],
+    [/\b(?:maid|housekeeper|househelp|house\s+help|nanny|domestic|cleaner|janitor|laundry|cook|chef|kitchen|waiter|waitress|steward|hospitality|hotel|lodge|caretaker|front\s+desk)\b/gi, "Hospitality and Domestic"],
+    [/\b(?:carpenter|plumber|electrician|welder|mechanic|bricklayer|mason|painter|tailor|artisan|technician|handyman|maintenance|fitter|operator)\b/gi, "Trades and Technical"],
+    [/\b(?:security\s+guard|watchman|messenger|office\s+assistant|receptionist|clerk|general\s+worker|labourer|laborer|porter|attendant|administration\s+officer|administrative\s+officer)\b/gi, "General and Support"],
   ];
+
+  // 1. Prioritize the job title line so org names or body words don't override the role itself.
+  const titleHead = (text.split(/\r?\n/)[0] ?? text).slice(0, 120).toLowerCase();
   for (const [pattern, field] of rules) {
-    if (pattern.test(lower)) return field;
+    pattern.lastIndex = 0;
+    if (pattern.test(titleHead)) return field;
   }
-  return null;
+
+  // 2. Fall back to frequency scoring across the full text
+  const lower = text.toLowerCase();
+  let bestField: string | null = null;
+  let bestCount = 0;
+  for (const [pattern, field] of rules) {
+    pattern.lastIndex = 0;
+    const matches = lower.match(pattern);
+    const count = matches ? matches.length : 0;
+    if (count > bestCount) {
+      bestCount = count;
+      bestField = field;
+    }
+  }
+  return bestField;
 }
 
 const SCRAPER_EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
@@ -487,7 +504,14 @@ export function formatJobDetailsWithContacts(fullText: string): {
   description: string;
   requirements: string | null;
 } {
-  const split = splitJobDescriptionAndRequirements(fullText);
+  const sectioned = fullText
+    .replace(
+      /\s+(?=(?:Background|About\s+the\s+Project|Position\s+Overview|Job\s+Summary|Objective\s+of\s+the\s+Assignment|Duties\s+and\s+Responsibilities|Key\s+Responsibilities|Responsibilities|Minimum\s+Requirements|Qualifications?\s*(?:&|and)\s*Experience|Person\s+Specification|Key\s+Competencies|Deliverables|Reporting|Duration|How\s+to\s+Apply|Method\s+of\s+Application)\b)/gi,
+      "\n\n"
+    )
+    .trim();
+
+  const split = splitJobDescriptionAndRequirements(sectioned);
   const emails = Array.from(
     new Set((fullText.match(SCRAPER_EMAIL_RE) ?? []).map((e) => e.toLowerCase()))
   );
