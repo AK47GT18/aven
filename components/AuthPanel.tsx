@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   LuChevronLeft as ChevronLeft,
   LuEye as Eye,
@@ -15,6 +16,13 @@ import {
   LuX as X,
 } from "react-icons/lu";
 import { invalidateCache } from "@/lib/client-cache";
+import {
+  evaluatePassword,
+  sanitizeNameInput,
+  validateEmail,
+  validateName,
+  validateOtp,
+} from "@/lib/auth-validation";
 
 type AuthView =
   | "login"
@@ -39,7 +47,6 @@ interface ReferenceField {
   relatedFields: string[];
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LEVELS = [
   "JCE",
   "MSCE",
@@ -128,6 +135,7 @@ export function AuthPanel({
   onSuccess: (ctx: { isNewSignup: boolean }) => void | Promise<void>;
   onSkip?: () => void;
 }) {
+  const router = useRouter();
   const [view, setView] = useState<AuthView>(initialView);
   const [signupStep, setSignupStep] = useState<1 | 2 | 3>(1);
 
@@ -151,6 +159,13 @@ export function AuthPanel({
   const [skillsList, setSkillsList] = useState<string[]>([]);
 
   const [otp, setOtp] = useState("");
+  const [touched, setTouched] = useState<{
+    name?: boolean;
+    email?: boolean;
+    password?: boolean;
+    confirmPassword?: boolean;
+    otp?: boolean;
+  }>({});
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -219,6 +234,13 @@ export function AuthPanel({
     };
   }, [signupProgramme, refProgrammes, refFields]);
 
+  const nameCheck = useMemo(() => validateName(name), [name]);
+  const emailCheck = useMemo(() => validateEmail(email), [email]);
+  const passwordEval = useMemo(() => evaluatePassword(password), [password]);
+  const otpCheck = useMemo(() => validateOtp(otp), [otp]);
+  const passwordsMatch =
+    confirmPassword.length > 0 && password === confirmPassword;
+
   const triggerError = (message: string) => {
     setError(message);
     setShakeKey((k) => k + 1);
@@ -227,14 +249,17 @@ export function AuthPanel({
   const switchView = (next: AuthView) => {
     setError(null);
     setInfo(null);
+    setTouched({});
     setSignupStep(1);
     setView(next);
   };
 
   const validEmail = () => {
     const clean = email.trim().toLowerCase();
-    if (!EMAIL_RE.test(clean)) {
-      triggerError("Please enter a valid email address.");
+    const res = validateEmail(clean);
+    if (!res.valid) {
+      setTouched((t) => ({ ...t, email: true }));
+      triggerError(res.error || "Please enter a valid email address.");
       return null;
     }
     return clean;
@@ -297,13 +322,22 @@ export function AuthPanel({
     setError(null);
 
     if (signupStep === 1) {
-      if (name.trim().length < 2) {
-        triggerError("Please enter your full name.");
+      setTouched((t) => ({
+        ...t,
+        name: true,
+        email: true,
+        password: true,
+        confirmPassword: true,
+      }));
+      if (!nameCheck.valid) {
+        triggerError(nameCheck.error || "Please enter a valid full name.");
         return;
       }
       if (!validEmail()) return;
-      if (password.length < 8) {
-        triggerError("Password must be at least 8 characters.");
+      if (!passwordEval.valid) {
+        triggerError(
+          "Password must be 8+ chars with uppercase, lowercase, number, special character, and no spaces."
+        );
         return;
       }
       if (password !== confirmPassword) {
@@ -375,25 +409,25 @@ export function AuthPanel({
         }),
       }).catch(() => null);
 
+      // Always send email verification OTP on signup and route to dedicated /verify-otp page
       try {
-        const settingsRes = await fetch("/api/admin/settings");
-        const settingsData = settingsRes.ok
-          ? await settingsRes.json().catch(() => null)
-          : null;
-        if (settingsData?.settings?.requireEmailOtp) {
-          await postAuth("/api/auth/email-otp/send-verification-otp", {
-            email: cleanEmail,
-            type: "email-verification",
-          });
-          setInfo(
-            `Account created! We sent a 6-digit verification code to ${cleanEmail}.`
+        await postAuth("/api/auth/email-otp/send-verification-otp", {
+          email: cleanEmail,
+          type: "email-verification",
+        });
+        try {
+          sessionStorage.setItem(
+            "aven:pending-otp",
+            JSON.stringify({ mode: "email-verification", email: cleanEmail })
           );
-          setOtp("");
-          setView("verify-signup-otp");
-          return;
-        }
+        } catch {}
+        invalidateCache();
+        router.push(
+          `/verify-otp?mode=email-verification&email=${encodeURIComponent(cleanEmail)}`
+        );
+        return;
       } catch {
-        // Proceed if OTP check is unavailable
+        // Proceed if OTP dispatch fails transiently
       }
 
       invalidateCache();
@@ -418,9 +452,15 @@ export function AuthPanel({
         email: cleanEmail,
         type: "sign-in",
       });
-      setInfo(`We sent a 6-digit sign-in code to ${cleanEmail}.`);
-      setOtp("");
-      setView("otp-verify");
+      try {
+        sessionStorage.setItem(
+          "aven:pending-otp",
+          JSON.stringify({ mode: "sign-in", email: cleanEmail })
+        );
+      } catch {}
+      router.push(
+        `/verify-otp?mode=sign-in&email=${encodeURIComponent(cleanEmail)}`
+      );
     } catch (err) {
       triggerError(
         err instanceof Error ? err.message : "Failed to send OTP code."
@@ -435,8 +475,9 @@ export function AuthPanel({
     setError(null);
     const cleanEmail = validEmail();
     if (!cleanEmail) return;
-    if (otp.trim().length < 6) {
-      triggerError("Enter the 6-digit code from your email.");
+    if (!otpCheck.valid) {
+      setTouched((t) => ({ ...t, otp: true }));
+      triggerError(otpCheck.error || "Enter the 6-digit code from your email.");
       return;
     }
     setSubmitting(true);
@@ -460,8 +501,9 @@ export function AuthPanel({
     setError(null);
     const cleanEmail = validEmail();
     if (!cleanEmail) return;
-    if (otp.trim().length < 6) {
-      triggerError("Enter the 6-digit verification code.");
+    if (!otpCheck.valid) {
+      setTouched((t) => ({ ...t, otp: true }));
+      triggerError(otpCheck.error || "Enter the 6-digit verification code.");
       return;
     }
     setSubmitting(true);
@@ -491,11 +533,15 @@ export function AuthPanel({
       await postAuth("/api/auth/email-otp/request-password-reset", {
         email: cleanEmail,
       });
-      setInfo(`If ${cleanEmail} exists, a 6-digit reset code has been sent.`);
-      setOtp("");
-      setPassword("");
-      setConfirmPassword("");
-      setView("forgot-reset");
+      try {
+        sessionStorage.setItem(
+          "aven:pending-otp",
+          JSON.stringify({ mode: "reset-password", email: cleanEmail })
+        );
+      } catch {}
+      router.push(
+        `/verify-otp?mode=reset-password&email=${encodeURIComponent(cleanEmail)}`
+      );
     } catch (err) {
       triggerError(
         err instanceof Error ? err.message : "Could not send reset code."
@@ -510,12 +556,16 @@ export function AuthPanel({
     setError(null);
     const cleanEmail = validEmail();
     if (!cleanEmail) return;
-    if (otp.trim().length < 6) {
-      triggerError("Enter the 6-digit reset code.");
+    if (!otpCheck.valid) {
+      setTouched((t) => ({ ...t, otp: true }));
+      triggerError(otpCheck.error || "Enter the 6-digit reset code.");
       return;
     }
-    if (password.length < 8) {
-      triggerError("New password must be at least 8 characters.");
+    if (!passwordEval.valid) {
+      setTouched((t) => ({ ...t, password: true }));
+      triggerError(
+        "New password must be 8+ chars with uppercase, lowercase, number, special character, and no spaces."
+      );
       return;
     }
     if (password !== confirmPassword) {
@@ -760,112 +810,133 @@ export function AuthPanel({
             )}
 
             <form onSubmit={submitHandler} noValidate className="space-y-3.5">
-              {/* STEP 1 OF REGISTER: Account Details (Larger Inputs) */}
+              {/* STEP 1 OF REGISTER: Account Details (Larger Inputs + Inline Validation) */}
               {view === "register" && signupStep === 1 && (
-                <>
+                <div className="space-y-1">
                   <div
                     className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
-                      error ? "border-red-400" : "border-transparent"
+                      touched.name && !nameCheck.valid
+                        ? "border-red-400 bg-red-50/40"
+                        : touched.name && nameCheck.valid
+                          ? "border-[#16A34A]"
+                          : "border-transparent"
                     }`}
                   >
                     <User className="w-5 h-5 text-[#6C8575] shrink-0" />
                     <input
                       type="text"
+                      name="name"
+                      autoComplete="name"
+                      maxLength={80}
                       placeholder="Full Name"
                       value={name}
-                      onChange={(e) => setName(e.target.value)}
+                      onBlur={() => setTouched((t) => ({ ...t, name: true }))}
+                      onChange={(e) => setName(sanitizeNameInput(e.target.value))}
                       className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
                     />
                   </div>
-                </>
+                  {touched.name && !nameCheck.valid && (
+                    <p className="px-2 text-[11px] font-medium text-red-600">
+                      {nameCheck.error}
+                    </p>
+                  )}
+                </div>
               )}
 
               {(view === "login" ||
                 (view === "register" && signupStep === 1) ||
                 view === "otp-request" ||
                 view === "forgot-email") && (
-                <div
-                  className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
-                    error ? "border-red-400" : "border-transparent"
-                  }`}
-                >
-                  <Mail className="w-5 h-5 text-[#6C8575] shrink-0" />
-                  <input
-                    type="email"
-                    placeholder="Enter Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
-                  />
+                <div className="space-y-1">
+                  <div
+                    className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
+                      touched.email && !emailCheck.valid
+                        ? "border-red-400 bg-red-50/40"
+                        : touched.email && emailCheck.valid
+                          ? "border-[#16A34A]"
+                          : "border-transparent"
+                    }`}
+                  >
+                    <Mail className="w-5 h-5 text-[#6C8575] shrink-0" />
+                    <input
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      spellCheck={false}
+                      maxLength={254}
+                      placeholder="Enter Email"
+                      value={email}
+                      onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                      onChange={(e) => setEmail(e.target.value.replace(/\s/g, ""))}
+                      className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
+                    />
+                  </div>
+                  {touched.email && !emailCheck.valid && (
+                    <p className="px-2 text-[11px] font-medium text-red-600">
+                      {emailCheck.error}
+                    </p>
+                  )}
                 </div>
               )}
 
               {(view === "otp-verify" ||
                 view === "verify-signup-otp" ||
                 view === "forgot-reset") && (
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder="6-Digit OTP"
-                  value={otp}
-                  onChange={(e) =>
-                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
-                  }
-                  className={`w-full text-center font-[family-name:var(--font-mono)] tracking-[0.45em] text-lg font-bold rounded-2xl bg-[#EFF3F1] text-[#0F291A] border px-4 py-3.5 outline-none transition-all focus:bg-white focus:border-[#16A34A] ${
-                    error ? "border-red-400" : "border-transparent"
-                  }`}
-                />
-              )}
-
-              {view === "login" && (
-                <div
-                  className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
-                    error ? "border-red-400" : "border-transparent"
-                  }`}
-                >
-                  <Lock className="w-5 h-5 text-[#6C8575] shrink-0" />
+                <div className="space-y-1">
                   <input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
+                    type="text"
+                    name="otp"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="\d{6}"
+                    maxLength={6}
+                    placeholder="6-Digit OTP"
+                    value={otp}
+                    onBlur={() => setTouched((t) => ({ ...t, otp: true }))}
+                    onChange={(e) =>
+                      setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                    }
+                    className={`w-full text-center font-[family-name:var(--font-mono)] tracking-[0.45em] text-lg font-bold rounded-2xl bg-[#EFF3F1] text-[#0F291A] border px-4 py-3.5 outline-none transition-all focus:bg-white focus:border-[#16A34A] ${
+                      touched.otp && !otpCheck.valid
+                        ? "border-red-400 bg-red-50/40"
+                        : touched.otp && otpCheck.valid
+                          ? "border-[#16A34A]"
+                          : "border-transparent"
+                    }`}
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    className="text-[#6C8575] hover:text-[#0F291A]"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-5 h-5" />
-                    ) : (
-                      <Eye className="w-5 h-5" />
-                    )}
-                  </button>
+                  {touched.otp && !otpCheck.valid && (
+                    <p className="px-2 text-[11px] font-medium text-red-600">
+                      {otpCheck.error}
+                    </p>
+                  )}
                 </div>
               )}
 
-              {((view === "register" && signupStep === 1) ||
-                view === "forgot-reset") && (
-                <>
+              {view === "login" && (
+                <div className="space-y-1">
                   <div
                     className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
-                      error ? "border-red-400" : "border-transparent"
+                      touched.password && password.length < 8
+                        ? "border-red-400 bg-red-50/40"
+                        : "border-transparent"
                     }`}
                   >
                     <Lock className="w-5 h-5 text-[#6C8575] shrink-0" />
                     <input
                       type={showPassword ? "text" : "password"}
-                      placeholder={
-                        view === "forgot-reset" ? "New Password" : "Password"
-                      }
+                      name="password"
+                      autoComplete="current-password"
+                      spellCheck={false}
+                      maxLength={128}
+                      placeholder="Password"
                       value={password}
+                      onBlur={() => setTouched((t) => ({ ...t, password: true }))}
                       onChange={(e) => setPassword(e.target.value)}
                       className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
                     />
                     <button
                       type="button"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
                       onClick={() => setShowPassword((v) => !v)}
                       className="text-[#6C8575] hover:text-[#0F291A]"
                     >
@@ -876,31 +947,156 @@ export function AuthPanel({
                       )}
                     </button>
                   </div>
+                  {touched.password && password.length < 8 && (
+                    <p className="px-2 text-[11px] font-medium text-red-600">
+                      Password must be at least 8 characters.
+                    </p>
+                  )}
+                </div>
+              )}
 
-                  <div
-                    className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
-                      error ? "border-red-400" : "border-transparent"
-                    }`}
-                  >
-                    <Lock className="w-5 h-5 text-[#6C8575] shrink-0" />
-                    <input
-                      type={showConfirm ? "text" : "password"}
-                      placeholder="Confirm password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirm((v) => !v)}
-                      className="text-[#6C8575] hover:text-[#0F291A]"
+              {((view === "register" && signupStep === 1) ||
+                view === "forgot-reset") && (
+                <>
+                  <div className="space-y-1.5">
+                    <div
+                      className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
+                        touched.password && !passwordEval.valid
+                          ? "border-red-400 bg-red-50/40"
+                          : password.length > 0 && passwordEval.valid
+                            ? "border-[#16A34A]"
+                            : "border-transparent"
+                      }`}
                     >
-                      {showConfirm ? (
-                        <EyeOff className="w-5 h-5" />
-                      ) : (
-                        <Eye className="w-5 h-5" />
-                      )}
-                    </button>
+                      <Lock className="w-5 h-5 text-[#6C8575] shrink-0" />
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        name="new-password"
+                        autoComplete="new-password"
+                        spellCheck={false}
+                        maxLength={128}
+                        placeholder={
+                          view === "forgot-reset" ? "New Password" : "Password"
+                        }
+                        value={password}
+                        onBlur={() =>
+                          setTouched((t) => ({ ...t, password: true }))
+                        }
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
+                      />
+                      <button
+                        type="button"
+                        aria-label={
+                          showPassword ? "Hide password" : "Show password"
+                        }
+                        onClick={() => setShowPassword((v) => !v)}
+                        className="text-[#6C8575] hover:text-[#0F291A]"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-5 h-5" />
+                        ) : (
+                          <Eye className="w-5 h-5" />
+                        )}
+                      </button>
+                    </div>
+
+                    {(password.length > 0 || touched.password) && (
+                      <div className="px-1.5 space-y-1.5">
+                        <div className="flex items-center gap-1.5">
+                          {[1, 2, 3, 4, 5].map((bar) => (
+                            <span
+                              key={bar}
+                              className={`h-1 flex-1 rounded-full transition-colors ${
+                                passwordEval.score >= bar
+                                  ? passwordEval.valid
+                                    ? "bg-[#16A34A]"
+                                    : passwordEval.score >= 3
+                                      ? "bg-amber-500"
+                                      : "bg-red-500"
+                                  : "bg-[#E2E8F0]"
+                              }`}
+                            />
+                          ))}
+                          <span className="text-[10px] font-bold text-[#64748B] ml-1">
+                            {passwordEval.label}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px] font-medium">
+                          {[
+                            { ok: passwordEval.checks.length, label: "8+ chars" },
+                            { ok: passwordEval.checks.upper, label: "A–Z" },
+                            { ok: passwordEval.checks.lower, label: "a–z" },
+                            { ok: passwordEval.checks.number, label: "0–9" },
+                            { ok: passwordEval.checks.special, label: "Symbol" },
+                            { ok: passwordEval.checks.noSpaces, label: "No spaces" },
+                          ].map((rule) => (
+                            <span
+                              key={rule.label}
+                              className={
+                                rule.ok ? "text-[#16A34A]" : "text-[#94A3B8]"
+                              }
+                            >
+                              {rule.ok ? "✓" : "•"} {rule.label}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-1">
+                    <div
+                      className={`flex items-center gap-3 rounded-2xl bg-[#EFF3F1] border px-4 py-3.5 transition-all focus-within:bg-white focus-within:border-[#16A34A] ${
+                        (touched.confirmPassword || confirmPassword.length > 0) &&
+                        !passwordsMatch
+                          ? "border-red-400 bg-red-50/40"
+                          : passwordsMatch
+                            ? "border-[#16A34A]"
+                            : "border-transparent"
+                      }`}
+                    >
+                      <Lock className="w-5 h-5 text-[#6C8575] shrink-0" />
+                      <input
+                        type={showConfirm ? "text" : "password"}
+                        name="confirm-password"
+                        autoComplete="new-password"
+                        spellCheck={false}
+                        maxLength={128}
+                        placeholder="Confirm password"
+                        value={confirmPassword}
+                        onBlur={() =>
+                          setTouched((t) => ({ ...t, confirmPassword: true }))
+                        }
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="w-full bg-transparent text-[15px] text-[#0F291A] placeholder:text-[#7A9184] outline-none"
+                      />
+                      <button
+                        type="button"
+                        aria-label={
+                          showConfirm ? "Hide password" : "Show password"
+                        }
+                        onClick={() => setShowConfirm((v) => !v)}
+                        className="text-[#6C8575] hover:text-[#0F291A]"
+                      >
+                        {showConfirm ? (
+                          <EyeOff className="w-5 h-5" />
+                        ) : (
+                          <Eye className="w-5 h-5" />
+                        )}
+                      </button>
+                    </div>
+                    {(touched.confirmPassword || confirmPassword.length > 0) && (
+                      <p
+                        className={`px-2 text-[11px] font-medium ${
+                          passwordsMatch ? "text-[#16A34A]" : "text-red-600"
+                        }`}
+                      >
+                        {passwordsMatch
+                          ? "Passwords match"
+                          : "Passwords do not match"}
+                      </p>
+                    )}
                   </div>
                 </>
               )}

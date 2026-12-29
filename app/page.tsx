@@ -47,7 +47,6 @@ export default function HomePage() {
   const [savedSchIds, setSavedSchIds] = useState<Record<string, string>>({});
   const [signedIn, setSignedIn] = useState(false);
   const [pushReady, setPushReady] = useState(true);
-  const [checkingOnboarding, setCheckingOnboarding] = useState(true);
   const [loading, setLoading] = useState(true);
 
   const loadData = useCallback(async () => {
@@ -137,12 +136,6 @@ export default function HomePage() {
   }, [selectedField, closingOnly]);
 
   useEffect(() => {
-    const seen = localStorage.getItem("aven:onboarding:seen");
-    if (!seen) {
-      router.replace("/onboarding");
-      return;
-    }
-    setCheckingOnboarding(false);
     const dismissed = localStorage.getItem("aven:alerts:dismissed");
     if (dismissed) {
       setPushReady(true);
@@ -152,7 +145,7 @@ export default function HomePage() {
       );
     }
     loadData();
-  }, [loadData, router]);
+  }, [loadData]);
 
   async function enableQuickAlerts() {
     localStorage.setItem("aven:alerts:dismissed", "1");
@@ -195,18 +188,6 @@ export default function HomePage() {
     invalidateCache("jobs:saved");
     invalidateCache("notifications:saved");
     loadData();
-  }
-
-  if (checkingOnboarding) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <img
-          src="/images/aven-logo.jpg?v=2"
-          alt="Aven Malawi"
-          className="w-12 h-12 rounded-2xl object-cover animate-pulse"
-        />
-      </div>
-    );
   }
 
   return (
@@ -310,6 +291,24 @@ export default function HomePage() {
             <Flame className="w-3.5 h-3.5" /> Closing soon
           </button>
         </section>
+
+        {!signedIn && !loading && (
+          <section className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-[#475569]">
+              Browsing all listings.{" "}
+              <span className="font-semibold text-[#0F172A]">
+                Sign in or create a profile
+              </span>{" "}
+              to get jobs matched to your qualifications, licence, and district.
+            </p>
+            <Link
+              href="/onboarding"
+              className="shrink-0 rounded-full bg-[#16A34A] text-white px-4 py-1.5 text-xs font-bold hover:bg-[#15803D] transition"
+            >
+              Sign in / Match
+            </Link>
+          </section>
+        )}
 
         {/* Exact Matches */}
         {exactJobs.length > 0 && !selectedField && !closingOnly && (
