@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   LuFlame as Flame,
@@ -14,6 +14,7 @@ import {
   SkeletonCard,
 } from "@/components/OpportunityCards";
 import { fetchWithCache, getCached, invalidateCache } from "@/lib/client-cache";
+import { loadListState, restoreScrollY, saveListState } from "@/lib/scroll-state";
 
 const LEVELS = ["Diploma", "Bachelors", "Masters", "PhD"];
 
@@ -30,6 +31,8 @@ export default function ScholarshipsPage() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [savedIds, setSavedIds] = useState<Record<string, string>>({});
   const [signedIn, setSignedIn] = useState(false);
+  const restoredScrollRef = useRef<number | null>(null);
+  const skipNextFetchRef = useRef(false);
 
   const loadSaved = useCallback(async () => {
     const data = await fetchWithCache(
@@ -93,6 +96,25 @@ export default function ScholarshipsPage() {
   );
 
   useEffect(() => {
+    const saved = loadListState<{
+      items: ScholarshipItem[];
+      page: number;
+      totalPages: number;
+      query: string;
+      level: string;
+      closingSoon: boolean;
+    }>("scholarships");
+    if (saved && saved.items?.length > 0) {
+      skipNextFetchRef.current = true;
+      setQuery(saved.query || "");
+      setLevel(saved.level || "");
+      setClosingSoon(Boolean(saved.closingSoon));
+      setItems(saved.items);
+      setPage(saved.page || 1);
+      setTotalPages(saved.totalPages || 1);
+      setLoading(false);
+      restoredScrollRef.current = saved.scrollY;
+    }
     invalidateCache("scholarships:saved");
     invalidateCache("notifications:saved");
     invalidateCache("home:saved");
@@ -100,9 +122,37 @@ export default function ScholarshipsPage() {
   }, [loadSaved]);
 
   useEffect(() => {
+    if (skipNextFetchRef.current) {
+      skipNextFetchRef.current = false;
+      if (restoredScrollRef.current !== null) {
+        restoreScrollY(restoredScrollRef.current);
+        restoredScrollRef.current = null;
+      }
+      return;
+    }
     const t = setTimeout(() => loadScholarships(1, false), 220);
     return () => clearTimeout(t);
   }, [loadScholarships]);
+
+  useEffect(() => {
+    if (loading || items.length === 0) return;
+    const persist = () =>
+      saveListState("scholarships", {
+        items,
+        page,
+        totalPages,
+        query,
+        level,
+        closingSoon,
+      });
+    window.addEventListener("scroll", persist, { passive: true });
+    window.addEventListener("pagehide", persist);
+    return () => {
+      persist();
+      window.removeEventListener("scroll", persist);
+      window.removeEventListener("pagehide", persist);
+    };
+  }, [loading, items, page, totalPages, query, level, closingSoon]);
 
   async function toggleSave(scholarshipId: string) {
     if (!signedIn) {

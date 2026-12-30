@@ -29,7 +29,7 @@ export async function GET(request: Request) {
         : {}),
     },
     orderBy: { createdAt: "desc" },
-    take: 100,
+    take: 1000,
     include: { source: { select: { name: true } } },
   });
 

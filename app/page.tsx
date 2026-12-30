@@ -18,6 +18,7 @@ import {
   SkeletonCard,
 } from "@/components/OpportunityCards";
 import { fetchWithCache, getCached, invalidateCache } from "@/lib/client-cache";
+import { loadListState, restoreScrollY, saveListState } from "@/lib/scroll-state";
 import {
   getMobileNotificationPermission,
   requestMobileNotificationPermission,
@@ -136,6 +137,11 @@ export default function HomePage() {
   }, [selectedField, closingOnly]);
 
   useEffect(() => {
+    const saved = loadListState<{ selectedField: string; closingOnly: boolean }>("home");
+    if (saved) {
+      if (saved.selectedField) setSelectedField(saved.selectedField);
+      if (saved.closingOnly) setClosingOnly(saved.closingOnly);
+    }
     const dismissed = localStorage.getItem("aven:alerts:dismissed");
     if (dismissed) {
       setPushReady(true);
@@ -144,8 +150,22 @@ export default function HomePage() {
         setPushReady(perm === "granted")
       );
     }
-    loadData();
+    loadData().then(() => {
+      if (saved?.scrollY) restoreScrollY(saved.scrollY);
+    });
   }, [loadData]);
+
+  useEffect(() => {
+    if (loading) return;
+    const persist = () => saveListState("home", { selectedField, closingOnly });
+    window.addEventListener("scroll", persist, { passive: true });
+    window.addEventListener("pagehide", persist);
+    return () => {
+      persist();
+      window.removeEventListener("scroll", persist);
+      window.removeEventListener("pagehide", persist);
+    };
+  }, [loading, selectedField, closingOnly]);
 
   async function enableQuickAlerts() {
     localStorage.setItem("aven:alerts:dismissed", "1");

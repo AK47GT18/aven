@@ -59,6 +59,7 @@ export async function GET(request: Request) {
     ])
   );
 
+  const now = new Date();
   const [levelRows, fieldRows, jobs, scholarships] = await Promise.all([
     prisma.qualificationLevel.findMany({ orderBy: { rank: "asc" } }),
     allUserFields.length > 0
@@ -67,14 +68,21 @@ export async function GET(request: Request) {
         })
       : Promise.resolve([]),
     prisma.job.findMany({
-      where: { status: "approved" },
-      orderBy: [{ deadline: "asc" }, { createdAt: "desc" }],
-      take: 100,
+      where: {
+        status: "approved",
+        isDuplicate: false,
+        OR: [{ deadline: { gte: now } }, { deadline: null }],
+      },
+      orderBy: [{ createdAt: "desc" }, { deadline: "asc" }],
+      take: 300,
     }),
     prisma.scholarship.findMany({
-      where: { status: "approved" },
-      orderBy: [{ deadline: "asc" }, { createdAt: "desc" }],
-      take: 50,
+      where: {
+        status: "approved",
+        OR: [{ deadline: { gte: now } }, { deadline: null }],
+      },
+      orderBy: [{ createdAt: "desc" }, { deadline: "asc" }],
+      take: 150,
     }),
   ]);
 

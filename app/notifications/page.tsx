@@ -73,6 +73,16 @@ export default function NotificationsPage() {
         ),
       ]);
 
+      const getDismissed = (): Set<string> => {
+        try {
+          const raw = localStorage.getItem("aven:notifications:dismissedIds");
+          return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+        } catch {
+          return new Set();
+        }
+      };
+      const dismissed = getDismissed();
+
       const now = Date.now();
       const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
       const urgent: ClosingSavedItem[] = [];
@@ -80,6 +90,7 @@ export default function NotificationsPage() {
       for (const s of savedRes?.items ?? []) {
         const target = s.job || s.scholarship;
         if (!target?.deadline) continue;
+        if (dismissed.has(`closing:${s.id}`)) continue;
         const deadlineMs = new Date(target.deadline).getTime();
         const diff = deadlineMs - now;
         if (diff > 0 && diff <= sevenDaysMs) {
@@ -99,11 +110,41 @@ export default function NotificationsPage() {
 
       urgent.sort((a, b) => a.daysLeft - b.daysLeft);
       setClosingSaved(urgent);
-      setNewJobs(jobsRes?.items ?? []);
+      setNewJobs(
+        ((jobsRes?.items ?? []) as NewJobNotice[]).filter(
+          (j) => !dismissed.has(`job:${j.id}`)
+        )
+      );
     } finally {
       setLoading(false);
     }
   }, []);
+
+  const clearNotifications = useCallback(
+    (scope: "all" | "closing" | "jobs") => {
+      try {
+        const raw = localStorage.getItem("aven:notifications:dismissedIds");
+        const prev: string[] = raw ? JSON.parse(raw) : [];
+        const next = new Set(prev);
+        if (scope === "all" || scope === "closing") {
+          for (const item of closingSaved) next.add(`closing:${item.id}`);
+          setClosingSaved([]);
+        }
+        if (scope === "all" || scope === "jobs") {
+          for (const job of newJobs) next.add(`job:${job.id}`);
+          setNewJobs([]);
+        }
+        localStorage.setItem(
+          "aven:notifications:dismissedIds",
+          JSON.stringify(Array.from(next).slice(-300))
+        );
+        localStorage.setItem("aven:notifications:readAt", String(Date.now()));
+      } catch {}
+      setMarkedRead(true);
+      window.dispatchEvent(new Event("aven:notifications-updated"));
+    },
+    [closingSaved, newJobs]
+  );
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -111,6 +152,12 @@ export default function NotificationsPage() {
       if (readAt && Date.now() - readAt < 6 * 3600_000) {
         setMarkedRead(true);
       }
+      const onSync = () => {
+        void loadNotifications();
+      };
+      window.addEventListener("aven:notifications-updated", onSync);
+      loadNotifications();
+      return () => window.removeEventListener("aven:notifications-updated", onSync);
     }
     loadNotifications();
   }, [loadNotifications]);
@@ -129,19 +176,17 @@ export default function NotificationsPage() {
               <span className="truncate">Saved Closing Soon</span>
             </h2>
             <div className="flex items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setMarkedRead(true);
-                  localStorage.setItem(
-                    "aven:notifications:readAt",
-                    String(Date.now())
-                  );
-                }}
-                className="text-xs font-semibold text-[#64748B] hover:text-[#0F172A] whitespace-nowrap"
-              >
-                {markedRead ? "All read" : "Mark read"}
-              </button>
+              {(closingSaved.length > 0 || newJobs.length > 0) && (
+                <button
+                  type="button"
+                  onClick={() => clearNotifications("all")}
+                  className="text-xs font-semibold text-[#64748B] hover:text-[#0F172A] whitespace-nowrap"
+                >
+                  {markedRead && closingSaved.length === 0 && newJobs.length === 0
+                    ? "Cleared"
+                    : "Mark read & clear"}
+                </button>
+              )}
               <Link
                 href="/saved"
                 className="text-xs font-semibold text-[#16A34A] hover:underline whitespace-nowrap"
@@ -205,17 +250,28 @@ export default function NotificationsPage() {
 
         {/* New Job Listings */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="inline-flex items-center gap-1.5 font-display text-base font-bold text-[#0F172A]">
               <Briefcase className="w-4 h-4 text-[#16A34A]" />
               New Job Listings
             </h2>
-            <Link
-              href="/jobs"
-              className="text-xs font-semibold text-[#16A34A] hover:underline"
-            >
-              Browse All
-            </Link>
+            <div className="flex items-center gap-3 shrink-0">
+              {newJobs.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => clearNotifications("jobs")}
+                  className="text-xs font-semibold text-[#64748B] hover:text-[#0F172A]"
+                >
+                  Clear
+                </button>
+              )}
+              <Link
+                href="/jobs"
+                className="text-xs font-semibold text-[#16A34A] hover:underline"
+              >
+                Browse All
+              </Link>
+            </div>
           </div>
 
           {loading ? (

@@ -10,6 +10,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { JobCard, JobSummary, SkeletonCard } from "@/components/OpportunityCards";
 import { fetchWithCache, getCached, invalidateCache } from "@/lib/client-cache";
+import { loadListState, restoreScrollY, saveListState } from "@/lib/scroll-state";
 
 const LEVELS = ["JCE", "MSCE", "Certificate", "Diploma", "Bachelors", "Masters", "PhD"];
 const CATEGORIES = [
@@ -49,6 +50,8 @@ export default function JobsPage() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [savedIds, setSavedIds] = useState<Record<string, string>>({});
   const [signedIn, setSignedIn] = useState(false);
+  const restoredScrollRef = useRef<number | null>(null);
+  const skipNextFetchRef = useRef(false);
 
   const activeFilterCount =
     (level ? 1 : 0) +
@@ -128,8 +131,36 @@ export default function JobsPage() {
     const params = new URLSearchParams(window.location.search);
     const q = params.get("q");
     const f = params.get("field");
-    if (q) setQuery(q);
-    if (f) setCategory(f);
+    if (q || f) {
+      if (q) setQuery(q);
+      if (f) setCategory(f);
+    } else {
+      const saved = loadListState<{
+        jobs: JobSummary[];
+        page: number;
+        totalPages: number;
+        query: string;
+        level: string;
+        category: string;
+        district: string;
+        dateWindow: "30d" | "all";
+        closingSoon: boolean;
+      }>("jobs");
+      if (saved && saved.jobs?.length > 0) {
+        skipNextFetchRef.current = true;
+        setQuery(saved.query || "");
+        setLevel(saved.level || "");
+        setCategory(saved.category || "");
+        setDistrict(saved.district || "");
+        setDateWindow(saved.dateWindow || "30d");
+        setClosingSoon(Boolean(saved.closingSoon));
+        setJobs(saved.jobs);
+        setPage(saved.page || 1);
+        setTotalPages(saved.totalPages || 1);
+        setLoading(false);
+        restoredScrollRef.current = saved.scrollY;
+      }
+    }
     loadSaved();
   }, [loadSaved]);
 
@@ -154,9 +185,41 @@ export default function JobsPage() {
   }, []);
 
   useEffect(() => {
+    if (skipNextFetchRef.current) {
+      skipNextFetchRef.current = false;
+      if (restoredScrollRef.current !== null) {
+        restoreScrollY(restoredScrollRef.current);
+        restoredScrollRef.current = null;
+      }
+      return;
+    }
     const t = setTimeout(() => loadJobs(1, false), 160);
     return () => clearTimeout(t);
   }, [loadJobs]);
+
+  useEffect(() => {
+    if (loading || jobs.length === 0) return;
+    const persist = () =>
+      saveListState("jobs", {
+        jobs,
+        page,
+        totalPages,
+        query,
+        level,
+        category,
+        district,
+        dateWindow,
+        closingSoon,
+      });
+    const onScroll = () => persist();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pagehide", persist);
+    return () => {
+      persist();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pagehide", persist);
+    };
+  }, [loading, jobs, page, totalPages, query, level, category, district, dateWindow, closingSoon]);
 
   // Infinite scroll observer
   useEffect(() => {

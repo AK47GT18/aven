@@ -99,7 +99,31 @@ export default function AdminDashboard({
     requireEmailOtp: false,
   });
 
-  const [tab, setTab] = useState<Tab>(initialTab);
+  const VALID_TABS: Tab[] = [
+    "overview",
+    "jobs",
+    "scholarships",
+    "sources",
+    "users",
+    "content",
+    "reports",
+    "audits",
+    "rules",
+    "settings",
+  ];
+
+  const [tab, setTabState] = useState<Tab>(initialTab);
+  const setTab = useCallback((nextTab: Tab) => {
+    setTabState(nextTab);
+    if (typeof window !== "undefined") {
+      try {
+        sessionStorage.setItem("aven:admin:tab", nextTab);
+        const url = new URL(window.location.href);
+        url.searchParams.set("tab", nextTab);
+        window.history.replaceState(null, "", url.toString());
+      } catch {}
+    }
+  }, []);
   const [globalSearch, setGlobalSearch] = useState("");
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [backgroundScraping, setBackgroundScraping] = useState(false);
@@ -330,8 +354,17 @@ export default function AdminDashboard({
   );
 
   useEffect(() => {
-    Promise.all([checkSession(), loadTabData(initialTab, true)]);
-  }, [checkSession, initialTab, loadTabData]);
+    let resolvedTab: Tab = initialTab;
+    if (typeof window !== "undefined") {
+      const qp = new URLSearchParams(window.location.search).get("tab") as Tab | null;
+      const saved = sessionStorage.getItem("aven:admin:tab") as Tab | null;
+      if (qp && VALID_TABS.includes(qp)) resolvedTab = qp;
+      else if (saved && VALID_TABS.includes(saved)) resolvedTab = saved;
+      if (resolvedTab !== tab) setTabState(resolvedTab);
+    }
+    Promise.all([checkSession(), loadTabData(resolvedTab, true)]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (authState === "admin") {

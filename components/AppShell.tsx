@@ -127,12 +127,23 @@ function AppShellInner({
       setUserName(profData.user.name.split(" ")[0]);
     }
 
+    const getDismissed = (): Set<string> => {
+      try {
+        const raw = localStorage.getItem("aven:notifications:dismissedIds");
+        return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+      } catch {
+        return new Set();
+      }
+    };
+    const dismissed = getDismissed();
+
     const now = Date.now();
     const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
     const closingSaved: NotificationPreview["closingSaved"] = [];
     for (const s of savedData?.items ?? []) {
       const target = s.job || s.scholarship;
       if (!target?.deadline) continue;
+      if (dismissed.has(`closing:${s.id}`)) continue;
       const diff = new Date(target.deadline).getTime() - now;
       if (diff > 0 && diff <= sevenDaysMs) {
         closingSaved.push({
@@ -145,11 +156,33 @@ function AppShellInner({
       }
     }
 
+    const latestJobs = ((jobsData?.items ?? []) as NotificationPreview["latestJobs"]).filter(
+      (j) => !dismissed.has(`job:${j.id}`)
+    );
+
     setNotifData({
       closingSaved: closingSaved.slice(0, 3),
-      latestJobs: (jobsData?.items ?? []).slice(0, 3),
+      latestJobs: latestJobs.slice(0, 3),
     });
   }, []);
+
+  const clearVisibleNotifications = useCallback(() => {
+    try {
+      const raw = localStorage.getItem("aven:notifications:dismissedIds");
+      const prev: string[] = raw ? JSON.parse(raw) : [];
+      const next = new Set(prev);
+      for (const item of notifData.closingSaved) next.add(`closing:${item.id}`);
+      for (const job of notifData.latestJobs) next.add(`job:${job.id}`);
+      localStorage.setItem(
+        "aven:notifications:dismissedIds",
+        JSON.stringify(Array.from(next).slice(-300))
+      );
+      localStorage.setItem("aven:notifications:readAt", String(Date.now()));
+    } catch {}
+    setNotifRead(true);
+    setNotifData({ closingSaved: [], latestJobs: [] });
+    window.dispatchEvent(new Event("aven:notifications-updated"));
+  }, [notifData]);
 
   useEffect(() => {
     loadHeaderMeta();
@@ -158,6 +191,11 @@ function AppShellInner({
       if (readAt && Date.now() - readAt < 6 * 3600_000) {
         setNotifRead(true);
       }
+      const onSync = () => {
+        void loadHeaderMeta();
+      };
+      window.addEventListener("aven:notifications-updated", onSync);
+      return () => window.removeEventListener("aven:notifications-updated", onSync);
     }
   }, [loadHeaderMeta]);
 
@@ -536,19 +574,13 @@ function AppShellInner({
                     Notifications
                   </span>
                   <div className="flex items-center gap-3">
-                    {notifCount > 0 && !notifRead && (
+                    {notifCount > 0 && (
                       <button
                         type="button"
-                        onClick={() => {
-                          setNotifRead(true);
-                          localStorage.setItem(
-                            "aven:notifications:readAt",
-                            String(Date.now())
-                          );
-                        }}
+                        onClick={clearVisibleNotifications}
                         className="text-[11px] font-semibold text-[#64748B] hover:text-[#0F172A]"
                       >
-                        Mark read
+                        Clear
                       </button>
                     )}
                     <Link
