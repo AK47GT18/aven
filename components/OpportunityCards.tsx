@@ -82,6 +82,7 @@ export function formatDate(
         day: "numeric",
         month: "short",
         year: "numeric",
+        timeZone: "Africa/Blantyre",
       });
     }
   }
