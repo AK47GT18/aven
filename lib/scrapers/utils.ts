@@ -329,10 +329,10 @@ export function parseDateLoose(text: string | undefined | null): Date | null {
   const cleaned = cleanText(text);
   if (!cleaned) return null;
 
-  // Try ISO YYYY-MM-DD first
+  // Try ISO YYYY-MM-DD first (21:59:59Z = 23:59:59 CAT so Malawi dates never shift +1 day)
   const isoMatch = cleaned.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
   if (isoMatch) {
-    const d = new Date(`${isoMatch[1]}T23:59:59Z`);
+    const d = new Date(`${isoMatch[1]}T21:59:59Z`);
     if (!Number.isNaN(d.getTime())) return d;
   }
 
@@ -341,7 +341,7 @@ export function parseDateLoose(text: string | undefined | null): Date | null {
     /\b(\d{1,2})(?:st|nd|rd|th)?\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?),?\s+(20\d{2})\b/i
   );
   if (dmyMatch) {
-    const d = new Date(`${dmyMatch[1]} ${dmyMatch[2]} ${dmyMatch[3]} 23:59:59 UTC`);
+    const d = new Date(`${dmyMatch[1]} ${dmyMatch[2]} ${dmyMatch[3]} 21:59:59 UTC`);
     if (!Number.isNaN(d.getTime())) return d;
   }
 
@@ -350,7 +350,7 @@ export function parseDateLoose(text: string | undefined | null): Date | null {
     /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/i
   );
   if (mdyMatch) {
-    const d = new Date(`${mdyMatch[1]} ${mdyMatch[2]} ${mdyMatch[3]} 23:59:59 UTC`);
+    const d = new Date(`${mdyMatch[1]} ${mdyMatch[2]} ${mdyMatch[3]} 21:59:59 UTC`);
     if (!Number.isNaN(d.getTime())) return d;
   }
 
@@ -361,7 +361,7 @@ export function parseDateLoose(text: string | undefined | null): Date | null {
     const month = Number(slashMatch[2]);
     const year = Number(slashMatch[3]);
     if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
-      const d = new Date(Date.UTC(year, month - 1, day, 23, 59, 59));
+      const d = new Date(Date.UTC(year, month - 1, day, 21, 59, 59));
       if (!Number.isNaN(d.getTime())) return d;
     }
   }
@@ -378,16 +378,16 @@ export function parseDateLoose(text: string | undefined | null): Date | null {
   const monthStr = yearlessMdy?.[1] ?? yearlessDmy?.[2];
   const dayStr = yearlessMdy?.[2] ?? yearlessDmy?.[1];
   if (monthStr && dayStr) {
-    let candidate = new Date(`${dayStr} ${monthStr} ${currentYear} 23:59:59 UTC`);
+    let candidate = new Date(`${dayStr} ${monthStr} ${currentYear} 21:59:59 UTC`);
     if (!Number.isNaN(candidate.getTime())) {
       const sixtyDaysMs = 60 * 24 * 60 * 60 * 1000;
       const hundredEightyDaysMs = 180 * 24 * 60 * 60 * 1000;
       // If it's >60 days in the past (e.g. Dec 2026 parsing "Jan 11"), roll forward to next year
       if (candidate.getTime() < now.getTime() - sixtyDaysMs) {
-        candidate = new Date(`${dayStr} ${monthStr} ${currentYear + 1} 23:59:59 UTC`);
+        candidate = new Date(`${dayStr} ${monthStr} ${currentYear + 1} 21:59:59 UTC`);
       } else if (candidate.getTime() > now.getTime() + hundredEightyDaysMs) {
         // If it's >180 days in the future (e.g. Jan 2027 parsing "Dec 28"), it belongs to last year
-        candidate = new Date(`${dayStr} ${monthStr} ${currentYear - 1} 23:59:59 UTC`);
+        candidate = new Date(`${dayStr} ${monthStr} ${currentYear - 1} 21:59:59 UTC`);
       }
       if (!Number.isNaN(candidate.getTime())) return candidate;
     }
@@ -681,7 +681,7 @@ export function inferEmploymentType(text: string | undefined | null): string {
 export function extractClosingDeadline(text: string | undefined | null): Date | null {
   if (!text) return null;
   const match = text.match(
-    /(?:closing\s+date(?:\s+of\s+receiving\s+applications)?|deadline(?:\s+on)?|listing\s+expires|expires|apply\s+before|due\s+date)\s*[:\-]?[\s\r\n]*(?:is\s+)?([^\n\r.;]{4,45})/i
+    /(?:closing\s+date(?:\s+of\s+receiving\s+applications)?|deadline(?:\s+on)?|listing\s+expires|expires|apply\s+before|due\s+date|not\s+later\s+than|on\s+or\s+before)\s*[:\-]?[\s\r\n]*(?:is\s+)?([^\n\r.;]{4,45})/i
   );
   if (match) {
     const parsed = parseDateLoose(match[1]);

@@ -23,7 +23,7 @@ const BASE_URLS = [
 function extractCareerAdCompany(headerText: string, title: string): string | null {
   const withoutTitle = headerText
     .replace(title, "")
-    .replace(/\b(?:Back to Jobs|Job opportunity|Featured|Service|Pinned)\b/gi, "")
+    .replace(/\b(?:Back to Jobs|Job opportunity|Featured|Pinned)\b/gi, "")
     .trim();
   const beforeMeta = withoutTitle
     .split(/\b(?:Posted|Apply by|Closes|Full time|Part time|Contract|Internship|Lilongwe|Blantyre|Mzuzu|Zomba|Malawi)\b/i)[0]
@@ -118,6 +118,9 @@ export const scrapeCareerAdMw: SiteScraper = async () => {
         const cleaned = sourceText
           .replace(/\bBack to Jobs\b/gi, "")
           .replace(/\bFree\s+Share\s+WhatsApp\s+Facebook\s+X\s+LinkedIn\s+Copy Link\s+Copied\b/gi, "")
+          .replace(/\bNo description provided\.?/gi, "")
+          .replace(/\bCategories\b[\s\S]*?(?=\bKey\s+Responsibilities|\bDuties|\bMinimum\s+Requirements|\bQualifications|\bHow\s+to\s+Apply|$)/gi, "")
+          .replace(/\bSimilar\s+jobs\b[\s\S]*$/gi, "")
           .trim();
 
         const formatted = formatJobDetailsWithContacts(cleaned);
