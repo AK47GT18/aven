@@ -71,6 +71,9 @@ export async function runScrapeBatch(options?: {
     error?: string;
   }> = [];
 
+  let totalJobsCreated = 0;
+  let totalScholarshipsCreated = 0;
+
   for (const source of targetSources) {
     if (Date.now() - startedAt > MAX_RUN_MS) {
       break;
@@ -263,6 +266,7 @@ export async function runScrapeBatch(options?: {
             },
           });
           created += 1;
+          totalJobsCreated += 1;
         }
       }
 
@@ -362,6 +366,7 @@ export async function runScrapeBatch(options?: {
             },
           });
           created += 1;
+          totalScholarshipsCreated += 1;
         }
       }
 
@@ -439,6 +444,9 @@ export async function runScrapeBatch(options?: {
   return {
     durationMs: Date.now() - startedAt,
     sourcesProcessed: results.length,
+    totalCreated: totalJobsCreated + totalScholarshipsCreated,
+    jobsCreated: totalJobsCreated,
+    scholarshipsCreated: totalScholarshipsCreated,
     cleanup,
     results,
   };

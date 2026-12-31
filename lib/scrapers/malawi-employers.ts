@@ -1,4 +1,5 @@
 import {
+  buildPdfJobDescription,
   cleanText,
   extractClosingDeadline,
   fetchHtml,
@@ -7,6 +8,7 @@ import {
   inferDistrict,
   inferField,
   inferLevel,
+  isPdfOlderThanOneMonth,
   mapWithConcurrency,
   parseDateLoose,
   resolveUrl,
@@ -62,11 +64,20 @@ function createHtmlEmployerScraper(cfg: EmployerConfig): SiteScraper {
           )
         : undefined;
 
+      const isPdf = href.toLowerCase().endsWith(".pdf");
+      if (isPdf && isPdfOlderThanOneMonth(href, `${title} ${containerText}`)) {
+        skipped += 1;
+        return;
+      }
+
+      const cleanTitle = title.replace(/\s+More Details$/i, "").trim();
       seen.add(href);
       jobs.push({
-        title: title.replace(/\s+More Details$/i, "").trim(),
+        title: cleanTitle,
         company: cfg.company,
-        description: containerText || title,
+        description: isPdf
+          ? buildPdfJobDescription(cleanTitle, cfg.company, href, containerText)
+          : containerText || cleanTitle,
         district: inferDistrict(containerText) ?? cfg.defaultDistrict ?? "Malawi",
         deadline:
           extractClosingDeadline(containerText) ?? parseDateLoose(containerText),

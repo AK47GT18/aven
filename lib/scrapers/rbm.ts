@@ -1,9 +1,11 @@
 import {
+  buildPdfJobDescription,
   cleanText,
   fetchHtml,
   inferField,
   inferLevel,
   isLikelyListingUrl,
+  isPdfOlderThanOneMonth,
   parseDateLoose,
   resolveUrl,
   ScrapedJob,
@@ -32,11 +34,19 @@ export const scrapeRbmVacancies: SiteScraper = async () => {
       seen.add(sourceUrl);
 
       const text = cleanText($(el).text()) || title;
+      if (isPdfOlderThanOneMonth(sourceUrl, `${title} ${text}`)) {
+        skipped += 1;
+        return;
+      }
+
       const postedAt = parseDateLoose(text);
+      const isPdf = sourceUrl.toLowerCase().endsWith(".pdf");
       const candidate: ScrapedJob = {
         title,
         company: "Reserve Bank of Malawi (RBM)",
-        description: `${text} (Official RBM vacancy notice.)`,
+        description: isPdf
+          ? buildPdfJobDescription(title, "Reserve Bank of Malawi (RBM)", sourceUrl, text)
+          : `${text} (Official RBM vacancy notice.)`,
         level: inferLevel(`${title} ${text}`),
         field: inferField(`${title} ${text}`),
         district: "Lilongwe",

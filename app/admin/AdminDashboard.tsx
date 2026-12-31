@@ -415,6 +415,11 @@ export default function AdminDashboard({
         const failed = results.filter((r) => r.status === "failed");
         const created = results.reduce((acc, r) => acc + (r.created || 0), 0);
         const found = results.reduce((acc, r) => acc + (r.found || 0), 0);
+        const jobsAdded = Number(data.jobsCreated ?? created);
+        const schAdded = Number(data.scholarshipsCreated ?? 0);
+        const pruned =
+          Number(data.cleanup?.duplicatesDeleted ?? 0) +
+          Number(data.cleanup?.expiredOver30DaysDeleted ?? 0);
 
         pushToast({
           tone: failed.length > 0 && created === 0 ? "error" : "success",
@@ -422,7 +427,7 @@ export default function AdminDashboard({
             failed.length > 0
               ? `Finished with ${failed.length} error(s)`
               : "Background scrape complete",
-          detail: `Checked ${results.length} source(s): ${found} found, ${created} new added.`,
+          detail: `Checked ${results.length} source(s): ${found} found · +${jobsAdded} jobs, +${schAdded} scholarships${pruned > 0 ? ` · ${pruned} expired/dup pruned` : ""}.`,
         });
         tabCacheRef.current.delete("jobs");
         tabCacheRef.current.delete("scholarships");

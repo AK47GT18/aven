@@ -149,7 +149,7 @@ export function isNonJobDocumentTitle(title: string, url?: string | null): boole
   const lowerUrl = (url ?? "").toLowerCase();
 
   if (
-    /\/(?:scholarships?|tenders?|procurement|blogs?|articles?|news|about|how-it-works|hubs?|interviews?|smart-hr)(?:\/|\?|$)/i.test(
+    /\/(?:scholarships?|tenders?|procurement|blogs?|articles?|news|about|how-it-works|hubs?|interviews?|smart-hr|ati)(?:\/|\?|$)/i.test(
       lowerUrl
     )
   ) {
@@ -176,13 +176,17 @@ export function isNonJobDocumentTitle(title: string, url?: string | null): boole
   }
 
   if (
-    /\b(?:act|bill|policy|policies|regulation|regulations|gazette|amendment|strategic\s+plan|annual\s+report|guidelines|code\s+of\s+conduct|constitution|standing\s+orders|tender|request\s+for\s+proposals|rfp|rfq|expression\s+of\s+interest|eoi|press\s+release|speech)\b/i.test(
+    /\b(?:act|bill|policy|policies|regulation|regulations|gazette|amendment|strategic\s+plan|annual\s+report|guidelines|code\s+of\s+conduct|constitution|standing\s+orders|tender|request\s+for\s+proposals|rfp|rfq|expression\s+of\s+interest|eoi|press\s+release|speech|access\s+to\s+information|request\s+form|application\s+form|declaration\s+form|manual|handbook|brochure)\b/i.test(
       lowerTitle
     ) &&
     !/\b(?:officer|manager|coordinator|assistant|director|specialist|engineer|clerk|analyst|driver|guard|cleaner|intern|consultant)\b/i.test(
       lowerTitle
     )
   ) {
+    return true;
+  }
+
+  if (/^(?:vacancies|careers|jobs|opportunities|current\s+vacancies)$/i.test(lowerTitle)) {
     return true;
   }
 
@@ -676,6 +680,48 @@ export function inferEmploymentType(text: string | undefined | null): string {
     return "Contract";
   }
   return "Full-time";
+}
+
+export function isPdfOlderThanOneMonth(
+  pdfUrl: string,
+  contextText?: string | null,
+  now = new Date()
+): boolean {
+  const oneMonthMs = 30 * 24 * 60 * 60 * 1000;
+  const uploadMatch = pdfUrl.match(/\/uploads\/(20\d{2})\/(\d{2})\//);
+  if (uploadMatch) {
+    const approxDate = new Date(
+      Date.UTC(Number(uploadMatch[1]), Number(uploadMatch[2]) - 1, 28, 21, 59, 59)
+    );
+    if (approxDate.getTime() < now.getTime() - oneMonthMs) {
+      return true;
+    }
+  }
+  const parsed = parseDateLoose(contextText);
+  if (parsed && parsed.getTime() < now.getTime() - oneMonthMs) {
+    return true;
+  }
+  return false;
+}
+
+export function buildPdfJobDescription(
+  title: string,
+  company: string,
+  pdfUrl: string,
+  extraContext?: string | null
+): string {
+  const lines = [
+    `Position: ${title}`,
+    `Employer: ${company}`,
+    "",
+    "All vacancy details, minimum qualifications, responsibilities, and application instructions are provided in the official PDF notice.",
+  ];
+  const cleanExtra = cleanText(extraContext);
+  if (cleanExtra && cleanExtra.toLowerCase() !== title.toLowerCase() && cleanExtra.length > 15) {
+    lines.push("", cleanExtra);
+  }
+  lines.push("", `Official PDF Notice:\n${pdfUrl}`);
+  return lines.join("\n");
 }
 
 export function extractClosingDeadline(text: string | undefined | null): Date | null {
