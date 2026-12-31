@@ -366,8 +366,41 @@ export function parseDateLoose(text: string | undefined | null): Date | null {
     }
   }
 
-  const direct = new Date(cleaned);
-  return Number.isNaN(direct.getTime()) ? null : direct;
+  // Try yearless Month DD or DD Month (e.g. "Jan 11", "Closes Dec 31", "15 Jan")
+  const now = new Date();
+  const currentYear = now.getUTCFullYear();
+  const yearlessMdy = cleaned.match(
+    /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?\b/i
+  );
+  const yearlessDmy = cleaned.match(
+    /\b(\d{1,2})(?:st|nd|rd|th)?\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\b/i
+  );
+  const monthStr = yearlessMdy?.[1] ?? yearlessDmy?.[2];
+  const dayStr = yearlessMdy?.[2] ?? yearlessDmy?.[1];
+  if (monthStr && dayStr) {
+    let candidate = new Date(`${dayStr} ${monthStr} ${currentYear} 23:59:59 UTC`);
+    if (!Number.isNaN(candidate.getTime())) {
+      const sixtyDaysMs = 60 * 24 * 60 * 60 * 1000;
+      const hundredEightyDaysMs = 180 * 24 * 60 * 60 * 1000;
+      // If it's >60 days in the past (e.g. Dec 2026 parsing "Jan 11"), roll forward to next year
+      if (candidate.getTime() < now.getTime() - sixtyDaysMs) {
+        candidate = new Date(`${dayStr} ${monthStr} ${currentYear + 1} 23:59:59 UTC`);
+      } else if (candidate.getTime() > now.getTime() + hundredEightyDaysMs) {
+        // If it's >180 days in the future (e.g. Jan 2027 parsing "Dec 28"), it belongs to last year
+        candidate = new Date(`${dayStr} ${monthStr} ${currentYear - 1} 23:59:59 UTC`);
+      }
+      if (!Number.isNaN(candidate.getTime())) return candidate;
+    }
+  }
+
+  // Only allow direct Date parsing if an explicit 4-digit year is present (prevents V8 defaulting to 2001)
+  if (/\b20\d{2}\b/.test(cleaned)) {
+    const direct = new Date(cleaned);
+    if (!Number.isNaN(direct.getTime()) && direct.getUTCFullYear() >= 2010) {
+      return direct;
+    }
+  }
+  return null;
 }
 
 export function inferDistrict(text: string): string | null {

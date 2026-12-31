@@ -13,6 +13,10 @@ const config: CapacitorConfig = {
     PushNotifications: {
       presentationOptions: ["badge", "sound", "alert"],
     },
+    LocalNotifications: {
+      smallIcon: "ic_stat_aven",
+      iconColor: "#16A34A",
+    },
     SplashScreen: {
       launchShowDuration: 1500,
       backgroundColor: "#FFFFFF",

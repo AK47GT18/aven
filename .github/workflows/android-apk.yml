@@ -71,6 +71,12 @@ jobs:
               resized.save(f"{d}/ic_launcher_round.png")
               resized.save(f"{d}/ic_launcher_foreground.png")
 
+          # White monochrome notification smallIcon (transparent background so Android doesn't render a white square)
+          notif_dir = "android/app/src/main/res/drawable"
+          os.makedirs(notif_dir, exist_ok=True)
+          with open(os.path.join(notif_dir, "ic_stat_aven.xml"), "w") as f:
+              f.write("<vector xmlns:android=\"http://schemas.android.com/apk/res/android\" android:width=\"24dp\" android:height=\"24dp\" android:viewportWidth=\"64\" android:viewportHeight=\"64\">\n    <path android:fillColor=\"#FFFFFF\" android:pathData=\"M32,10L14,50H23L27,40H37L41,50H50L32,10ZM29.2,33.5L32,26.2L34.8,33.5H29.2Z\"/>\n</vector>\n")
+
           # White adaptive icon background
           bg_path = "android/app/src/main/res/values/ic_launcher_background.xml"
           os.makedirs(os.path.dirname(bg_path), exist_ok=True)

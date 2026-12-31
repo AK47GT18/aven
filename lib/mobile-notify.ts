@@ -141,9 +141,19 @@ export async function showMobileNotification(opts: {
             title: opts.title,
             body: opts.body,
             channelId: "aven_alerts",
-            smallIcon: "ic_launcher",
+            smallIcon: "ic_stat_aven",
             largeIcon: "ic_launcher",
+            iconColor: "#16A34A",
             extra: { url: opts.url || "/notifications" },
+          } as {
+            id: number;
+            title: string;
+            body: string;
+            channelId?: string;
+            smallIcon?: string;
+            largeIcon?: string;
+            iconColor?: string;
+            extra?: Record<string, unknown>;
           },
         ],
       });
