@@ -117,10 +117,49 @@ function normalizeCompanyName(company?: string | null): string {
   if (!company) return "";
   return company
     .toLowerCase()
-    .replace(/\b(?:limited|ltd|plc|inc|malawi|corp|corporation|company|co)\b/g, "")
+    .replace(
+      /\b(?:limited|ltd|plc|inc|malawi|corp|corporation|company|co|trust|foundation|group|holdings|services|lilongwe|blantyre|mzuzu|zomba)\b/g,
+      ""
+    )
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
+
+function bigramSimilarity(a: string, b: string): number {
+  if (a === b) return 1;
+  if (a.length < 2 || b.length < 2) return 0;
+  const getBigrams = (s: string) => {
+    const set = new Set<string>();
+    for (let i = 0; i < s.length - 1; i++) set.add(s.slice(i, i + 2));
+    return set;
+  };
+  const ba = getBigrams(a);
+  const bb = getBigrams(b);
+  let overlap = 0;
+  for (const bg of ba) {
+    if (bb.has(bg)) overlap += 1;
+  }
+  return (2 * overlap) / (ba.size + bb.size);
+}
+
+function companiesLikelySame(rawA?: string | null, rawB?: string | null): boolean {
+  const a = normalizeCompanyName(rawA);
+  const b = normalizeCompanyName(rawB);
+  if (!a || !b) return false;
+  if (a === b || a.includes(b) || b.includes(a)) return true;
+  // Shared primary brand token (e.g. "sunbird lilongwe" vs "sunbird tourism")
+  const firstA = a.split(/\s+/)[0] ?? "";
+  const firstB = b.split(/\s+/)[0] ?? "";
+  if (firstA.length >= 4 && firstA === firstB) return true;
+  // Typo-tolerant similarity (e.g. "mthunzi" vs "mnthuzi")
+  if (bigramSimilarity(a.replace(/\s+/g, ""), b.replace(/\s+/g, "")) >= 0.72) {
+    return true;
+  }
+  return false;
+}
+
+const GENERIC_MULTI_ROLE_RE =
+  /^(?:multiple\s+(?:positions?|vacancies|roles)|various\s+(?:vacancies|positions)|vacancies|general\s+worker|field\s+officers?)$/i;
 
 function extractDescriptionSentences(desc?: string | null): Set<string> {
   if (!desc) return new Set();
@@ -151,19 +190,30 @@ export function isLikelyDuplicateJob(
   const normB = normalizeJobTitle(b.title);
   if (!normA || !normB) return false;
 
-  const compA = normalizeCompanyName(a.company);
-  const compB = normalizeCompanyName(b.company);
   const bothKnown =
-    !isGenericCompany(a.company) &&
-    !isGenericCompany(b.company) &&
-    compA.length >= 3 &&
-    compB.length >= 3;
-  const sameCompany =
-    bothKnown &&
-    (compA === compB || compA.includes(compB) || compB.includes(compA));
+    !isGenericCompany(a.company) && !isGenericCompany(b.company);
+  const sameCompany = bothKnown && companiesLikelySame(a.company, b.company);
 
-  // Never treat jobs from two clearly different employers as duplicates
+  // Never treat generic multi-role titles ("Multiple Positions") from different companies as duplicates
+  if (bothKnown && !sameCompany && (GENERIC_MULTI_ROLE_RE.test(normA) || GENERIC_MULTI_ROLE_RE.test(normB))) {
+    return false;
+  }
+
+  // If both companies are clearly different AND descriptions don't overlap, skip
   if (bothKnown && !sameCompany) {
+    if (a.description && b.description) {
+      const sentA = extractDescriptionSentences(a.description);
+      const sentB = extractDescriptionSentences(b.description);
+      if (sentA.size >= 2 && sentB.size >= 2) {
+        let shared = 0;
+        for (const s of sentA) {
+          if (sentB.has(s)) shared += 1;
+        }
+        if (shared >= 2 || shared / Math.min(sentA.size, sentB.size) >= 0.35) {
+          return normA === normB || jaccardSimilarity(tokenizeMeaningful(a.title), tokenizeMeaningful(b.title)) >= 0.5;
+        }
+      }
+    }
     return false;
   }
 
