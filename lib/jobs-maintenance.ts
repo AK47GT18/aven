@@ -42,13 +42,13 @@ export function isStaleHistoricalPosting(
     return true;
   }
 
-  // If there is no future deadline, reject titles/snippets that clearly reference an old year (2000..currentYear-1)
+  // If there is no future deadline, reject titles/snippets that clearly reference an old archive year (< currentYear - 1, e.g. 2015..2025 in 2027)
   if (!params.deadline || params.deadline.getTime() <= now.getTime()) {
     const currentYear = now.getUTCFullYear();
     const yearMatches = `${params.title} ${(params.description ?? "").slice(0, 220)}`.match(
       /\b(20\d{2})\b/g
     );
-    if (yearMatches && yearMatches.some((y) => Number(y) < currentYear)) {
+    if (yearMatches && yearMatches.some((y) => Number(y) < currentYear - 1)) {
       return true;
     }
   }
@@ -133,10 +133,15 @@ function extractDescriptionSentences(desc?: string | null): Set<string> {
   return new Set(sentences);
 }
 
+function isGenericCompany(company?: string | null): boolean {
+  if (!company) return true;
+  return /^(?:employer\s+on|listed\s+on|unknown|not\s+confirmed)/i.test(company.trim());
+}
+
 /**
  * Pure text pattern-recognition duplicate detector (no AI):
- * checks exact normalized title, meaningful-token Jaccard similarity,
- * same-company + title overlap, and description sentence overlap.
+ * checks exact normalized title + company compatibility, meaningful-token Jaccard similarity,
+ * and description sentence overlap so different employers with similar titles are never merged.
  */
 export function isLikelyDuplicateJob(
   a: { title: string; company?: string | null; description?: string | null },
@@ -145,6 +150,23 @@ export function isLikelyDuplicateJob(
   const normA = normalizeJobTitle(a.title);
   const normB = normalizeJobTitle(b.title);
   if (!normA || !normB) return false;
+
+  const compA = normalizeCompanyName(a.company);
+  const compB = normalizeCompanyName(b.company);
+  const bothKnown =
+    !isGenericCompany(a.company) &&
+    !isGenericCompany(b.company) &&
+    compA.length >= 3 &&
+    compB.length >= 3;
+  const sameCompany =
+    bothKnown &&
+    (compA === compB || compA.includes(compB) || compB.includes(compA));
+
+  // Never treat jobs from two clearly different employers as duplicates
+  if (bothKnown && !sameCompany) {
+    return false;
+  }
+
   if (normA === normB) return true;
 
   const tokA = tokenizeMeaningful(a.title);
@@ -152,13 +174,6 @@ export function isLikelyDuplicateJob(
   const titleSim = jaccardSimilarity(tokA, tokB);
 
   if (titleSim >= 0.78) return true;
-
-  const compA = normalizeCompanyName(a.company);
-  const compB = normalizeCompanyName(b.company);
-  const sameCompany =
-    compA.length >= 3 &&
-    compB.length >= 3 &&
-    (compA === compB || compA.includes(compB) || compB.includes(compA));
 
   if (sameCompany && titleSim >= 0.52) return true;
 
@@ -288,23 +303,14 @@ export async function cleanupRedundantJobs() {
   });
 
   const groups: Array<typeof allJobs> = [];
-  const exactMap = new Map<string, typeof allJobs>();
   for (const job of allJobs) {
     const key = normalizeJobTitle(job.title);
     if (!key) continue;
-    const exact = exactMap.get(key);
-    if (exact) {
-      exact.push(job);
-      continue;
-    }
-    const fuzzy = groups.find((g) => isLikelyDuplicateJob(job, g[0]));
-    if (fuzzy) {
-      fuzzy.push(job);
-      exactMap.set(key, fuzzy);
+    const matchGroup = groups.find((g) => isLikelyDuplicateJob(job, g[0]));
+    if (matchGroup) {
+      matchGroup.push(job);
     } else {
-      const createdGroup = [job];
-      groups.push(createdGroup);
-      exactMap.set(key, createdGroup);
+      groups.push([job]);
     }
   }
 

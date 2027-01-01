@@ -16,6 +16,9 @@ export async function GET(request: Request) {
   const status = searchParams.get("status")?.trim() || "";
   const q = searchParams.get("q")?.trim() || "";
 
+  const now = new Date();
+  await prisma.scholarship.deleteMany({ where: { deadline: { lt: now } } }).catch(() => null);
+
   const items = await prisma.scholarship.findMany({
     where: {
       ...(status ? { status } : {}),
